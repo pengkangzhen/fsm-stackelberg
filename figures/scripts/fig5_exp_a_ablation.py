@@ -7,6 +7,8 @@ results/p4_grid/summary.json -> plants.meforcezero.agg.
 Panel (b): seed-level alignment audit of the random arm: first-probe hit vs.
 omega_1 aligned to the true root (model_expert), from the per-seed
 run_manifest.json files. The two binary rows must coincide seed-for-seed.
+Filled markers = hit / aligned, hollow = miss / misaligned (in-axes legend
+with all four marker combinations).
 
 Run:  uv run --no-sync python figures/scripts/fig5_exp_a_ablation.py
 """
@@ -19,6 +21,7 @@ sys.path.insert(0, str(Path.home() / ".agents/skills/figure-plotter/scripts"))
 from figstyle import load_style, save_fig
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 load_style()
 
@@ -91,11 +94,12 @@ def draw_panel_a(ax, table):
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_ylabel("Rate")
     ax.legend(
-        ncol=3, loc="lower left", bbox_to_anchor=(0.0, 1.02), borderaxespad=0.0,
+        ncol=3, loc="upper right", bbox_to_anchor=(1.0, 0.95),
         handlelength=1.1, handletextpad=0.4, columnspacing=0.9,
     )
-    ax.annotate("(a)", xy=(-0.20, 1.08), xycoords="axes fraction",
-                fontsize=9, fontweight="bold", annotation_clip=False)
+    ax.annotate("(a)", xy=(0.5, -0.26), xycoords="axes fraction",
+                fontsize=9, fontweight="bold", annotation_clip=False,
+                ha="center", va="top")
 
 
 # ---------------------------------------------------------------- panel (b)
@@ -173,12 +177,29 @@ def draw_panel_b(ax, records):
                         for s in seeds])
     ax.tick_params(axis="x", labelsize=6)
     ax.set_xlim(0.4, len(records) + 0.6)
-    ax.set_ylim(-0.6, 1.6)
+    ax.set_ylim(-0.6, 1.9)
     ax.set_yticks([1, 0])
     ax.set_yticklabels(["first-probe\nhit", r"$\omega_1 =$" + "\ntrue root"])
     ax.set_xlabel("Random-arm seed")
-    ax.annotate("(b)", xy=(-0.26, 1.16), xycoords="axes fraction",
-                fontsize=9, fontweight="bold", annotation_clip=False)
+    legend_handles = [
+        Line2D([], [], marker="o", linestyle="none", markersize=4.5,
+               markerfacecolor=C_CAUSAL, markeredgecolor=C_CAUSAL,
+               label="hit"),
+        Line2D([], [], marker="s", linestyle="none", markersize=4.2,
+               markerfacecolor=C_RANDOM, markeredgecolor=C_RANDOM,
+               label="aligned"),
+        Line2D([], [], marker="o", linestyle="none", markersize=4.5,
+               markerfacecolor="none", markeredgecolor=C_GRAY,
+               markeredgewidth=0.7, label="miss"),
+        Line2D([], [], marker="s", linestyle="none", markersize=4.2,
+               markerfacecolor="none", markeredgecolor=C_GRAY,
+               markeredgewidth=0.7, label="misaligned"),
+    ]
+    ax.legend(handles=legend_handles, ncol=2, loc="upper right",
+              bbox_to_anchor=(1.0, 0.95), handletextpad=0.4, columnspacing=0.9)
+    ax.annotate("(b)", xy=(0.5, -0.26), xycoords="axes fraction",
+                fontsize=9, fontweight="bold", annotation_clip=False,
+                ha="center", va="top")
 
 
 def main():
@@ -190,14 +211,29 @@ def main():
           f"(skipped): {skipped}")
     check_panel_b(records)
 
-    fig = plt.figure(figsize=(5.5, 2.3))
+    fig = plt.figure(figsize=(5.5, 2.25))
     gs = fig.add_gridspec(
-        1, 2, left=0.100, right=0.985, bottom=0.185, top=0.845, wspace=0.31
+        1, 2, left=0.100, right=0.985, bottom=0.245, top=0.955, wspace=0.31
     )
     ax_a = fig.add_subplot(gs[0, 0])
     ax_b = fig.add_subplot(gs[0, 1])
     draw_panel_a(ax_a, table)
     draw_panel_b(ax_b, records)
+
+    # hard gate: every legend must sit fully inside its own axes
+    fig.canvas.draw()
+    for ax, name in ((ax_a, "panel a"), (ax_b, "panel b")):
+        leg = ax.get_legend()
+        if leg is None:
+            continue
+        lb = leg.get_window_extent()
+        ab = ax.get_window_extent()
+        slack_l, slack_r = lb.x0 - ab.x0, ab.x1 - lb.x1
+        print(f"[legend gate] {name}: slack left {slack_l:.1f}px, right {slack_r:.1f}px")
+        if slack_l < 0 or slack_r < 0:
+            raise RuntimeError(
+                f"{name} legend overflows its axes "
+                f"(left slack {slack_l:.1f}px, right slack {slack_r:.1f}px)")
 
     save_fig(fig, "fig5_exp_a_ablation", outdir="figures")
 

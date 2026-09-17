@@ -23,7 +23,7 @@ DATA = REPO / "results" / "p4_grid" / "summary.json"
 
 # (row label, json group, json key) -- rows: ME block first, then PD, then DE.
 ROWS = [
-    ("ME plant (smoke)", "plants", "meforcezero"),
+    ("ME plant (main)", "plants", "meforcezero"),
     ("ME instance H4·Ω10", "instances", "famH4O10_mefz"),
     ("ME instance H6·Ω5", "instances", "famH6O5_mefz"),
     ("PD plant", "plants", "pdbal"),

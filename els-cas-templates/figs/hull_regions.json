@@ -1,0 +1,33 @@
+{
+  "remove_id_prefix": "hull_",
+  "buffer_px": 34,
+  "two_point_half_width": 30,
+  "resolution": 8,
+  "style": {
+    "fill_color": "#FDF3E3",
+    "stroke_color": "#E69F00",
+    "stroke_width": 1.5,
+    "dashed": true,
+    "opacity": 35
+  },
+  "regions": [
+    {
+      "id": "hull_H2",
+      "label": "hull2",
+      "nodes": [
+        "`L_1`",
+        "`L_2`"
+      ]
+    },
+    {
+      "id": "hull_H3",
+      "label": "hull3",
+      "nodes": [
+        "`L_3`",
+        "`L_4`",
+        "`L_5`",
+        "`L_6`"
+      ]
+    }
+  ]
+}
