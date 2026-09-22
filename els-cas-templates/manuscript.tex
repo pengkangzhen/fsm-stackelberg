@@ -777,37 +777,48 @@ edge class --- heaviest for the forward chain, medium dark for the
 diagnosis--repair cycle, whose diagnosis verdict
 $\hat{\ell}^{\star}$ selects the backward state and whose return
 transition $\delta^{-}$ routes on the executed Stackelberg verdict
-(Section~\ref{sec:stackelberg}), and thinnest gray for the on-demand
-knowledge branch; all states operate inside the shared
-blackboard $\Scal$ (outer frame), each reading its inputs from $\Scal$ and
+(Section~\ref{sec:stackelberg}); all states exchange data only through
+the shared blackboard $\Scal$, each reading its inputs from $\Scal$ and
 writing its outputs back, and the append-by-field history constitutes the
 evidence base $\Ecal$ of the inspection game.
 
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{fig_fsm.pdf}
-\caption{The extended finite-state machine $M=(\Qcal,q_0,\Delta,\Scal,K)$.}
+\caption{The extended finite-state machine $M=(\Qcal,q_0,\Delta,\Scal,K)$;
+the on-demand knowledge branch (states $q_{\textsc{kl}}$) and the exact
+per-layer routing of accepted repairs are omitted for clarity --- both are
+given in Table~\ref{tab:fsm_transitions}.}
 \label{fig:fsm}
 \end{figure}
 
 Transitions are pure functions of the blackboard. The transition
 map $\Delta$ is realized by five routing functions, each a pure map
-$\Scal\to\Qcal$:
-\begin{itemize}
-    \item $\delta_{\textsc{me}}$: after $q_{\textsc{me}}$, branch to
-    $q_{\textsc{kl}}$ if $a_{\textsc{me}}$ requests not-yet-loaded modules,
-    else to $q_{\textsc{pd}}$;
-    \item $\delta_{\textsc{kl}}$: after $q_{\textsc{kl}}$, return to
-    $q_{\textsc{me}}$ if new knowledge was added, else proceed to
-    $q_{\textsc{pd}}$;
-    \item $\delta_{\textsc{se}}$: after $q_{\textsc{se}}$, terminate on
-    success or budget exhaustion, otherwise route to $q_{\textsc{dg}}$;
-    \item $\delta_{\textsc{dg}}$: after $q_{\textsc{dg}}$, route to the
-    backward state of the implicated agent (the diagnosis verdict);
-    \item $\delta^{-}$: after a backward step, either resume the pipeline
-    downstream from the repaired agent, re-enter diagnosis, or terminate,
-    depending on whether the repair was accepted and which agent was repaired.
-\end{itemize}
+$\Scal\to\Qcal$; Table~\ref{tab:fsm_transitions} lists the source,
+guard, and target of each.
+
+\begin{table}[pos=htbp]
+\centering
+\small
+\caption{Routing functions realizing the transition map $\Delta$.}
+\label{tab:fsm_transitions}
+\begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X l}
+\toprule
+Routing function & Source & Guard on $\Scal$ & Target \\
+\midrule
+$\delta_{\textsc{me}}$ & $q_{\textsc{me}}$ & $a_{\textsc{me}}$ requests not-yet-loaded modules & $q_{\textsc{kl}}$ \\
+ & & otherwise & $q_{\textsc{pd}}$ \\
+$\delta_{\textsc{kl}}$ & $q_{\textsc{kl}}$ & new knowledge was added & $q_{\textsc{me}}$ \\
+ & & otherwise & $q_{\textsc{pd}}$ \\
+$\delta_{\textsc{se}}$ & $q_{\textsc{se}}$ & success or budget exhaustion & $\textsc{End}$ \\
+ & & otherwise & $q_{\textsc{dg}}$ \\
+$\delta_{\textsc{dg}}$ & $q_{\textsc{dg}}$ & diagnosis verdict $\hat{\ell}^{\star}$ & $q_{\hat{\ell}^{\star}}^{-}$ \\
+$\delta^{-}$ & a backward state & repair accepted & downstream of the repaired agent \\
+ & & repair rejected & $q_{\textsc{dg}}$ or $\textsc{End}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 The retry budget $K$ (\texttt{max\_retries}) bounds the number of
 diagnosis--repair cycles, i.e., it is the FSM's transition budget over the
 diagnostic sub-graph.
