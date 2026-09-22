@@ -27,6 +27,12 @@ ENV/
 .idea/
 .DS_Store
 
+# Local assistant-tool state
+.mimosa/
+
+# Local figure-preview working files
+*_preview.png
+
 # Experiment outputs
 results/
 logs/
