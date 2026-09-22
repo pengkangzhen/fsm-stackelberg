@@ -1156,26 +1156,20 @@ faults. The measured comply/deflect profile (Section~\ref{sec:exp_diag})
 is therefore read as evidence of how closely the implemented agents
 approximate this intended equilibrium, not as a proof of it.
 
-\paragraph{What the game formalism contributes.}
-The engineering substrate of the mechanism --- a symptom-informed layer
-ranking plus executed re-solve verification --- is by itself sufficient
-to reproduce every measured number in Section~\ref{sec:experiments}, and
-no arm in the campaign ablates the game semantics while retaining the
-substrate: the commitment-order ablation isolates the \emph{order}, not
-the framing. The inspection-game formulation therefore earns its place
-as an organizing analysis rather than an empirically isolated cause. It
-supplies (i)~the comply/deflect response typology and its payoff
-analysis, whose observable signature --- guilty-layer first-contact
-compliance under commitment, deflections concentrated on innocent
-layers and surviving only when truthful --- is what
-Section~\ref{sec:exp_diag} tests; and (ii)~the commitment reading of the
-probing order (a leader's fixed, observable policy), which separates the
-design audit from outcome-side confirmation in
-Section~\ref{sec:exp_metrics}. A control arm with the identical ranker,
-descent, and re-solve loop but no inspection semantics is the registered
-experiment that would isolate the framing itself; until it is run, the
-game-theoretic reading organizes the mechanism but is not claimed as a
-measured causal factor.
+\paragraph{Scope of the game-theoretic reading.}
+The inspection-game formulation is the design and analysis language of
+the mechanism. It fixes the comply/deflect response typology and the
+payoff analysis whose behavioral signature --- guilty-layer
+first-contact compliance under commitment, deflections concentrated on
+innocent downstream layers --- is examined in
+Section~\ref{sec:exp_diag}, and it supplies the commitment reading of
+the probing order (a leader's fixed, observable policy) that underlies
+the audit-versus-outcome metric separation of
+Section~\ref{sec:exp_metrics}. The claims of this paper attach to the
+committed mechanism as a whole (evidence-ranked probing with executed
+refutation) and to the order contrasts its ablation isolates; the
+game-theoretic reading organizes the design and the claims and is not
+itself an ablated experimental factor.
 
 \subsubsection{Proposition}
 \label{sec:proposition}
@@ -2239,9 +2233,7 @@ second-engine spot-check covers five boards), $K$ is capped at three
 (five for the Reflexion challenger), and each fault layer is represented
 by one plant, so visibility is a property of the tested plant families
 rather than of layers as such; the verdict rule is priced in the
-oracle-$z^{\star}$ regime, and no ablation arm isolates the
-game-theoretic framing from its engineering substrate. Within those
-bounds the
+oracle-$z^{\star}$ regime. Within those bounds the
 contribution stands as a mechanism, a proposition with matching
 dynamics, and a measured protocol: commitment buys naming accuracy and
 cheaper verifiable attribution precisely when the committed ranking can
