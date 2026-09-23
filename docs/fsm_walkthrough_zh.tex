@@ -1,0 +1,138 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\Qcal}{\mathcal{Q}}
+\newcommand{\Scal}{\mathcal{S}}
+\newcommand{\Vcal}{\mathcal{V}}
+\newcommand{\Ecal}{\mathcal{E}}
+\newcommand{\tri}{\;\triangleright\;}
+
+\begin{document}
+
+\title{FSM 流程导读：结合符号与 Fig.~2}
+\author{项目内部讲义}
+\date{2026 年 9 月}
+\maketitle
+
+\noindent\textbf{一句话总览.} 五个 AI 角色排成一条流水线，把运筹问题变成能跑的求解器代码；
+成品检验不过时，由诊断角色按事先承诺的因果顺序逐个传唤工位返工，每次返工是否算数，
+由\emph{重新跑一遍求解器}裁决。整张图就是扩展有限状态机
+$M=(\Qcal,\Sigma,\Delta,q_0,\Vcal)$，泡在共享黑板 $\Scal$ 里。
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{../els-cas-templates/figs/fig_fsm.pdf}
+\caption{Fig.~2 原图：顶部 forward 链与双圈终态 End，右下诊断员 $q_{\textsc{dg}}$，
+左下三个浅色修复态，底色区域为共享黑板 $\Scal$。}
+\end{figure}
+
+\section{起步：$q_0=q_{\textsc{de}}$}
+
+入口箭头标着 start $q_0$。\textbf{进入一个状态 $=$ 对应 agent 做一次活}：从黑板上读自己需要的输入，
+干完把输出\textbf{追加}写回黑板（只增不覆盖）。历史 $\{(x^{(i)},y^{(i)})\}$ 越攒越全，
+构成图右上角 history 芯片里的证据基 $\Ecal$——事后审计的依据。
+
+\section{顶部：forward 链（最粗黑箭头）}
+
+\[
+q_{\textsc{de}} \tri q_{\textsc{me}} \tri q_{\textsc{pd}} \tri q_{\textsc{se}}
+\]
+
+这四步\textbf{无条件推进}：不消费任何事件符号，黑板写什么它都照走。
+数据工程师整理参数 $\to$ 建模专家出模型（需要参考资料时在\textbf{自己这一次工作内部}查手册，
+不占图上的工位）$\to$ 程序员写求解器代码 $\to$ 执行员跑代码。
+
+\section{第一个分岔：$q_{\textsc{se}}$ 发出 $\textsf{pass}/\textsf{fail}$}
+
+执行员干完，产生字母表 $\Sigma$ 中属于它的两个符号，$\delta_{\textsc{se}}$ 开始路由：
+
+\begin{itemize}
+\item $\textsf{pass}$（或 $\textsf{fail}$ 且计数器 $\mathrm{r}=K$）$\to$ 双圈终态 $\textsc{End}$；
+\item $\textsf{fail}$ 且 $\mathrm{r}<K$ $\to$ 沿标着 \emph{failure} 的边下坠进 $q_{\textsc{dg}}$。
+\end{itemize}
+
+这里第一次用到 $\Vcal=\{\mathrm{r},\mathrm{n}\}$：$\mathrm{r}$ 是诊断--修复轮数计数器，
+$K$ 只以 guard 常数身份出现（``$\mathrm{r}<K$''）。黑板左上角 control 芯片
+（retry $\cdot$ round $\cdot$ implicated agent $\cdot$ $K$）就是 $\Sigma$ 与 $\Vcal$ 的物理载体。
+
+\section{右下：$q_{\textsc{dg}}$ 发出 verdict $\hat{\ell}^{\star}$}
+
+诊断员读 $\Ecal$（栈痕迹、各层输入输出对），给出根因层估计
+$\hat{\ell}^{\star}\in\{\textsc{de},\textsc{me},\textsc{pd}\}$。
+图上标着 \emph{verdict $\hat{\ell}^{\star}$} 的左向边把它送进修复区对应的浅色框：
+\[
+\hat{\ell}^{\star}=\textsc{de}\to q_{\textsc{de}}^{-},\qquad
+\textsc{me}\to q_{\textsc{me}}^{-},\qquad
+\textsc{pd}\to q_{\textsc{pd}}^{-}.
+\]
+带帽表示\textbf{估计}（可能错），带星表示\textbf{根因真值} $\ell^{\star}$；
+$\hat{\ell}^{\star}$ 即``对真值的当前估计''，整个博弈的目标函数
+$u_I=\mathbf{1}[\hat{\ell}^{\star}=\ell^{\star}]-\lambda_I\,\mathrm{cost}$
+就是把它对齐到真值。
+
+\section{左下修复区：inspectee 回应，$\delta^{-}$ 三岔}
+
+浅色框的上标 $-$ 表示同一 agent 的\textbf{修复模式} $a^{-}$（框上标着 inspectee、accept $\cdot$ rebut）。
+被传唤的 agent 要么认领修复、要么辩解；随后\textbf{当场重解}（executed refutation），
+发出完整 verdict $v=(\beta,\hat{\ell}^{\star})$，$\delta^{-}$ 路由在 $\beta$ 上：
+
+\begin{enumerate}
+\item $\textsf{accept}$（$\beta=0$，图上 \emph{$\beta{=}0$ (accepted): resume downstream}）：
+三条阶梯形上扬边
+$q_{\textsc{de}}^{-}\!\to q_{\textsc{me}}$、
+$q_{\textsc{me}}^{-}\!\to q_{\textsc{pd}}$、
+$q_{\textsc{pd}}^{-}\!\to q_{\textsc{se}}$。
+修好谁，就从谁\textbf{下游第一个工位}重跑：数据修了要重建模，模型修了要重写码，码修了要重执行。
+\item $\textsf{reject}$ 且 $\mathrm{r}<K$（图底 \emph{$\beta{=}1$ (rejected): re-diagnose}，挂 $\mathrm{r}<K$）：
+沿底边绕回 $q_{\textsc{dg}}$，诊断员沿因果序探查下一层——这一层被洗清了。
+\item $\textsf{reject}$ 且 $\mathrm{r}=K$（\emph{terminate}）：预算耗尽，直达 End。
+\end{enumerate}
+
+\section{一条完整失败轨迹的符号流}
+
+\begin{align*}
+q_{\textsc{de}}\tri q_{\textsc{me}}\tri q_{\textsc{pd}}\tri q_{\textsc{se}}
+&\xrightarrow{\ \textsf{fail}\ } q_{\textsc{dg}}
+ \xrightarrow{\ \hat{\ell}^{\star}=\textsc{pd}\ } q_{\textsc{pd}}^{-}\\[2pt]
+&\xrightarrow{\ \textsf{reject}\ } q_{\textsc{dg}}
+ \xrightarrow{\ \hat{\ell}^{\star}=\textsc{me}\ } q_{\textsc{me}}^{-}
+ \xrightarrow{\ \textsf{accept}\ } q_{\textsc{pd}}\tri q_{\textsc{se}}
+ \xrightarrow{\ \textsf{pass}\ } \textsc{End}
+\end{align*}
+
+读法：首轮失败 $\to$ 先指认代码层，修了重跑仍不过（该层洗清）$\to$ 再指认模型层，
+修复被接受 $\to$ 下游重跑 $\to$ 通过结案。整个 run 就是事件序列
+$\textsf{fail},\hat{\ell}^{\star}_{\textsc{pd}},\textsf{reject},
+\hat{\ell}^{\star}_{\textsc{me}},\textsf{accept},\textsf{pass}\in\Sigma^{*}$，
+每个符号由刚执行完的状态产生，$M$ 在这个序列上走完一生。
+图底部 Stackelberg callout 面板提醒的是：verdict 与 accept/reject 不是环境噪声，
+而是检查博弈（诊断员承诺探查顺序、被指认者回应、重解裁决）的均衡输出。
+
+\section{图区与符号对照}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Fig.~2 视觉元素 & 符号 & 含义 \\
+\midrule
+四个彩色/白框（上排） & $q_{\textsc{de}},q_{\textsc{me}},q_{\textsc{pd}},q_{\textsc{se}}$ & forward 状态，各绑一个 agent \\
+双圈 & $\textsc{End}$ & 唯一终态 \\
+黑框（右下） & $q_{\textsc{dg}}$ & 诊断员 \\
+三个浅色框（左下） & $q_{\textsc{de}}^{-},q_{\textsc{me}}^{-},q_{\textsc{pd}}^{-}$ & 修复态（inspectee 候审） \\
+最粗黑箭头 & 无事件 & forward 链无条件推进 \\
+边上的小字 & $\textsf{pass}/\textsf{fail}$、$\hat{\ell}^{\star}$、$\textsf{accept}/\textsf{reject}$ & $\Sigma$ 的事件符号 \\
+$\mathrm{r}<K$ 小标 & $\Vcal=\{\mathrm{r},\mathrm{n}\}$、$K$ & 计数器与预算 guard \\
+整图底色 + 三枚芯片 & $\Scal$、$\Ecal$ & 黑板与证据基 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{收束一句.} 状态机本身不做任何智能判断——所有智能在方框里的角色身上；
+$M$ 只保证流程公平（重解裁决）、可审计（黑板只增）、可控（预算 $K$ 封顶）。
+
+\end{document}
