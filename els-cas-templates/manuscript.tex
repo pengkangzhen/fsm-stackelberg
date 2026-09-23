@@ -1316,8 +1316,9 @@ commitment-order ablation, a unified baseline comparison (internal and
 external protocols), and mechanism diagnostics. Tables marked
 \emph{measured} report the evidence-informed redesign
 (\texttt{omega\_source}=\texttt{evidence\_rank}, hybrid rank under the
-force-zero plant); tables marked \emph{preliminary} are from the earlier
-status-prior $\rho$ implementation and do not substitute for the redesign.
+force-zero plant); the earlier status-prior $\rho$ implementation and its
+tables are collected in Appendix~\ref{sec:appendix_prelim} and do not
+substitute for the redesign.
 External Debate/Reflexion ran later under the same engine and snapshot
 protocol (measured below); Exp-C adds no new runs: its diagnostics are an
 offline re-analysis of the same grid (Section~\ref{sec:exp_diag}).
@@ -1556,7 +1557,8 @@ order exceeded $1/5$ in the ablation
 (Table~\ref{tab:exp_ablation_prelim}). The recorded response was a
 redesign of the commitment apparatus (evidence-informed ranking plus
 verified attribution accounting), not a re-labeling of the old runs; the
-status-prior tables are retained below only as preliminary context. The
+status-prior tables are retained in Appendix~\ref{sec:appendix_prelim}
+only as preliminary context. The
 grid was run under sequential disclosure: an $n{=}3$ feasibility pass, an
 interim inspection at $n{=}5$, an expanded $n{=}20$ campaign, and a further
 densification to $n{=}30$, all with unchanged expectations; freeze-phase
@@ -1837,36 +1839,11 @@ Instance & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop token
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:exp_ablation_prelim} records the preliminary results of the
-earlier status-prior run (real $n{=}5$; last-comply attribution): the
-first-probe ordering is already directional
-(causal $4/5$, random $3/5$, reverse $0/5$), but attribution collapses
-across all orders (at most $1/5$): probing a layer and observing its
-backward response does not by itself establish guilt, including for the
-order that named the guilty layer first most often. Two limits of that
-apparatus follow. First, last-comply credit is not an attribution
-mechanism: the single reverse-order hit is last-comply credit, not a
-verified identification. Second, the status prior reads the failure
-surface, and surfaces mark symptom loci: on crash surfaces it points at
-the code layer regardless of where the defect was planted. Both limits
-motivated the evidence-informed redesign; the table is superseded as the
-primary Exp-A result by Table~\ref{tab:exp_ablation}.
-
-\begin{table}[t]
-\centering
-\caption{Exp-A preliminary.}
-\label{tab:exp_ablation_prelim}
-\label{tab:exp_i_prelim}
-\begin{tabular}{@{}l c c c c@{}}
-\toprule
-$\rho$ & First-probe hit & Attr.\ hit & SSR@$K$ & Mean tokens \\
-\midrule
-causal  & $4/5$ (0.80) & $0/5$ & $1/5$ & $1.38{\times}10^{5}$ \\
-random  & $3/5$ (0.60) & $0/5$ & $0/5$ & $1.38{\times}10^{5}$ \\
-reverse & $0/5$ (0.00) & $1/5$ & $1/5$ & $1.40{\times}10^{5}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+The earlier status-prior run of this experiment (real $n{=}5$) failed
+its registered attribution expectation: last-comply attribution did not
+exceed $1/5$ for any order. Appendix~\ref{sec:appendix_prelim} records
+the run and the two apparatus limits that motivated the evidence-informed
+redesign.
 
 \subsection{Exp-B: Baselines (internal and external)}
 \label{sec:exp_baselines}
@@ -1999,33 +1976,11 @@ External & reflexion (memory critique)
 \end{tabular}
 \end{table}
 
-The preliminary results (status-prior; real $n{=}5$, internal only) are in
-Table~\ref{tab:exp_baselines_prelim}: last-comply attribution was $0/5$ for
-all three methods, while SSR diverged (sequential repaired $2/5$ blind,
-stackelberg $1/5$, adversarial $0/5$). The attribution failure is uniform
-across protocol families (single-judge accusation, committed causal
-probing, blind reverse-chain repair), so no protocol's comply/deflect
-responses identified the planted layer under last-comply accounting;
-conversely, sequential's blind-repair SSR shows that eventual repair is
-likewise uninformative about root cause. These two observations motivated
-the verified attribution accounting and the evidence-informed rank of the
-redesign. External baselines were not run in that preliminary pass.
-
-\begin{table}[t]
-\centering
-\caption{Exp-B preliminary internal baselines.}
-\label{tab:exp_baselines_prelim}
-\label{tab:exp_ii_prelim}
-\begin{tabular}{@{}l c c c c@{}}
-\toprule
-Method & Attr.\ hit & First-probe hit & SSR@$K$ & Mean tokens \\
-\midrule
-stackelberg (causal) & 0/5 (0.00) & 4/5 (0.80) & 1/5 & $1.38{\times}10^{5}$ \\
-adversarial & 0/5 (0.00) & 2/5 (0.40) & 0/5 & $2.35{\times}10^{5}$ \\
-sequential & 0/5 (0.00) & 0/4 (0.00) & 2/5 & $0.86{\times}10^{5}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
+The status-prior predecessor of this comparison (real $n{=}5$, internal
+methods only) collapsed under last-comply accounting, $0/5$ for every
+method. Appendix~\ref{sec:appendix_prelim} records the run and the two
+observations that motivated the verified attribution accounting and the
+evidence-informed rank.
 
 \subsection{Exp-C: Inspection diagnostics}
 \label{sec:exp_diag}
@@ -2283,6 +2238,79 @@ registered next steps.
 \section*{Code availability}
 The pipeline implementation will be publicly released upon acceptance at
 \url{https://github.com/pengkangzhen/fsm-stackelberg}.
+
+%==============================================================================
+\appendix
+\setcounter{table}{0}
+\renewcommand{\thetable}{A.\arabic{table}}
+\section{Status-prior preliminary runs}
+\label{sec:appendix_prelim}
+
+This appendix preserves the iteration record behind the measured
+campaign. The first implementation of the commitment apparatus differed
+from the redesign of Section~\ref{sec:exp_reporting} in both components:
+the leader ranked the layers by a status prior read off the failure
+surface rather than by an evidence-informed rank, and attribution was
+credited by last-comply accounting rather than by executed refutation.
+The two tables below come from that implementation (real $n{=}5$,
+internal methods only, reference instance) and are preliminary context:
+they do not substitute for the measured results.
+
+Table~\ref{tab:exp_ablation_prelim} records the ablation side. The
+first-probe ordering is already directional (causal $4/5$, random $3/5$,
+reverse $0/5$), but attribution collapses across all orders (at most
+$1/5$): probing a layer and observing its backward response does not by
+itself establish guilt, including for the order that named the guilty
+layer first most often. Two limits of that apparatus follow. First,
+last-comply credit is not an attribution mechanism: the single
+reverse-order hit is last-comply credit, not a verified identification.
+Second, the status prior reads the failure surface, and surfaces mark
+symptom loci: on crash surfaces it points at the code layer regardless
+of where the defect was planted. Both limits motivated the
+evidence-informed redesign; the table is superseded as the primary Exp-A
+result by Table~\ref{tab:exp_ablation}.
+
+\begin{table}[htbp]
+\centering
+\caption{Exp-A preliminary.}
+\label{tab:exp_ablation_prelim}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+$\rho$ & First-probe hit & Attr.\ hit & SSR@$K$ & Mean tokens \\
+\midrule
+causal  & $4/5$ (0.80) & $0/5$ & $1/5$ & $1.38{\times}10^{5}$ \\
+random  & $3/5$ (0.60) & $0/5$ & $0/5$ & $1.38{\times}10^{5}$ \\
+reverse & $0/5$ (0.00) & $1/5$ & $1/5$ & $1.40{\times}10^{5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:exp_baselines_prelim} records the baseline side:
+last-comply attribution was $0/5$ for all three methods, while SSR
+diverged (sequential repaired $2/5$ blind, stackelberg $1/5$, adversarial
+$0/5$). The attribution failure is uniform across protocol families
+(single-judge accusation, committed causal probing, blind reverse-chain
+repair), so no protocol's comply/deflect responses identified the planted
+layer under last-comply accounting; conversely, sequential's blind-repair
+SSR shows that eventual repair is likewise uninformative about root
+cause. These two observations motivated the verified attribution
+accounting and the evidence-informed rank of the redesign. External
+baselines were not run in that preliminary pass.
+
+\begin{table}[htbp]
+\centering
+\caption{Exp-B preliminary internal baselines.}
+\label{tab:exp_baselines_prelim}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Method & Attr.\ hit & First-probe hit & SSR@$K$ & Mean tokens \\
+\midrule
+stackelberg (causal) & 0/5 (0.00) & 4/5 (0.80) & 1/5 & $1.38{\times}10^{5}$ \\
+adversarial & 0/5 (0.00) & 2/5 (0.40) & 0/5 & $2.35{\times}10^{5}$ \\
+sequential & 0/5 (0.00) & 0/4 (0.00) & 2/5 & $0.86{\times}10^{5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %==============================================================================
 \begin{thebibliography}{99}
