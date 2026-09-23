@@ -1317,7 +1317,7 @@ external protocols), and mechanism diagnostics. Tables marked
 \emph{measured} report the evidence-informed redesign
 (\texttt{omega\_source}=\texttt{evidence\_rank}, hybrid rank under the
 force-zero plant); the earlier status-prior $\rho$ implementation and its
-tables are collected in Appendix~\ref{sec:appendix_prelim} and do not
+tables are collected in \ref{sec:appendix_prelim} and do not
 substitute for the redesign.
 External Debate/Reflexion ran later under the same engine and snapshot
 protocol (measured below); Exp-C adds no new runs: its diagnostics are an
@@ -1557,7 +1557,7 @@ order exceeded $1/5$ in the ablation
 (Table~\ref{tab:exp_ablation_prelim}). The recorded response was a
 redesign of the commitment apparatus (evidence-informed ranking plus
 verified attribution accounting), not a re-labeling of the old runs; the
-status-prior tables are retained in Appendix~\ref{sec:appendix_prelim}
+status-prior tables are retained in \ref{sec:appendix_prelim}
 only as preliminary context. The
 grid was run under sequential disclosure: an $n{=}3$ feasibility pass, an
 interim inspection at $n{=}5$, an expanded $n{=}20$ campaign, and a further
@@ -1841,7 +1841,7 @@ Instance & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop token
 
 The earlier status-prior run of this experiment (real $n{=}5$) failed
 its registered attribution expectation: last-comply attribution did not
-exceed $1/5$ for any order. Appendix~\ref{sec:appendix_prelim} records
+exceed $1/5$ for any order. \ref{sec:appendix_prelim} records
 the run and the two apparatus limits that motivated the evidence-informed
 redesign.
 
@@ -1978,7 +1978,7 @@ External & reflexion (memory critique)
 
 The status-prior predecessor of this comparison (real $n{=}5$, internal
 methods only) collapsed under last-comply accounting, $0/5$ for every
-method. Appendix~\ref{sec:appendix_prelim} records the run and the two
+method. \ref{sec:appendix_prelim} records the run and the two
 observations that motivated the verified attribution accounting and the
 evidence-informed rank.
 
@@ -2236,13 +2236,14 @@ registered next steps.
 
 %==============================================================================
 \section*{Code availability}
-The pipeline implementation will be publicly released upon acceptance at
+The pipeline implementation is publicly available at
 \url{https://github.com/pengkangzhen/fsm-stackelberg}.
 
 %==============================================================================
 \appendix
 \setcounter{table}{0}
-\renewcommand{\thetable}{A.\arabic{table}}
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\renewcommand{\thesection}{Appendix~\Alph{section}}
 \section{Status-prior preliminary runs}
 \label{sec:appendix_prelim}
 
