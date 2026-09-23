@@ -1,101 +1,89 @@
-<mxfile host="app.diagrams.net" agent="fsm-stackelberg" version="24.7.5">
-  <diagram id="fig-layering" name="Fig2-CausalLayering">
-    <mxGraphModel dx="1200" dy="620" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-
-        <!-- ===== design tokens (same family as fig_fsm) =====
-             type scale: 13px node names / 10px sublines+labels
-             strokes: boxes 1pt; forward edges 1pt #666666; game-relevant edges 1.5pt #1A1A1A
-             layer hues: data #0072B2 / model #009E73 / code #D55E00; execution neutral
-        -->
-
-        <!-- ================= agent chain ================= -->
-        <mxCell id="a1" value='&lt;span style="font-size: 13px;"&gt;DataEngineer&lt;/span&gt;&lt;br&gt;&lt;span style="font-size: 10px;"&gt;data layer (a&lt;sub&gt;DE&lt;/sub&gt;)&lt;/span&gt;' style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EBF3FA;strokeColor=#0072B2;strokeWidth=1;fontFamily=Times New Roman;" vertex="1" parent="1">
-          <mxGeometry x="48" y="72" width="104" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="a2" value='&lt;span style="font-size: 13px;"&gt;ModelExpert&lt;/span&gt;&lt;br&gt;&lt;span style="font-size: 10px;"&gt;model layer (a&lt;sub&gt;ME&lt;/sub&gt;)&lt;/span&gt;' style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF6F1;strokeColor=#009E73;strokeWidth=1;fontFamily=Times New Roman;" vertex="1" parent="1">
-          <mxGeometry x="200" y="72" width="104" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="a3" value='&lt;span style="font-size: 13px;"&gt;PythonDeveloper&lt;/span&gt;&lt;br&gt;&lt;span style="font-size: 10px;"&gt;code layer (a&lt;sub&gt;PD&lt;/sub&gt;)&lt;/span&gt;' style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FBEFE6;strokeColor=#D55E00;strokeWidth=1;fontFamily=Times New Roman;" vertex="1" parent="1">
-          <mxGeometry x="352" y="72" width="104" height="48" as="geometry" />
-        </mxCell>
-        <mxCell id="a4" value='&lt;span style="font-size: 13px;"&gt;SolverExecutor&lt;/span&gt;&lt;br&gt;&lt;span style="font-size: 10px;"&gt;execution (a&lt;sub&gt;SE&lt;/sub&gt;) &amp;middot; failure surface&lt;/span&gt;' style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#4D4D4D;strokeWidth=1;fontFamily=Times New Roman;" vertex="1" parent="1">
-          <mxGeometry x="504" y="72" width="104" height="48" as="geometry" />
-        </mxCell>
-
-        <!-- fault marker + manifestation arc -->
-        <mxCell id="star" value='&lt;span style="font-size: 16px; color: #1A1A1A;"&gt;&amp;#9733;&lt;/span&gt;' style="text;html=1;align=center;verticalAlign=middle;fontFamily=Times New Roman;" vertex="1" parent="1">
-          <mxGeometry x="240" y="36" width="24" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="starLabel" value='&lt;span style="font-size: 10px;"&gt;&lt;i&gt;defect introduced at &amp;#8467;*&lt;/i&gt;&lt;/span&gt;' style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontColor=#1A1A1A;" vertex="1" parent="1">
-          <mxGeometry x="268" y="36" width="150" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="eManifest" value='' style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#1A1A1A;strokeWidth=1.5;html=1;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" target="a4">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint as="sourcePoint" x="252" y="48" />
-            <Array as="points">
-              <mxPoint x="556" y="24" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="eManifestLabel" value='&lt;i&gt;manifests at any layer j &amp;#8805; &amp;#8467;&lt;/i&gt;' style="text;html=1;align=left;verticalAlign=bottom;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;" vertex="1" parent="1">
-          <mxGeometry x="286" y="4" width="200" height="14" as="geometry" />
-        </mxCell>
-
-        <!-- forward flow -->
-        <mxCell id="f12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a1" target="a2">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="f23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a2" target="a3">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="f34" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="a3" target="a4">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- single-judge implication (heuristic blame, dashed) -->
-        <mxCell id="eImply" value='&lt;i&gt;traceback locus implicates a&lt;sub&gt;PD&lt;/sub&gt;&lt;/i&gt;' style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;dashed=1;dashPattern=4 3;html=1;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.9;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="a4" target="a3">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="556" y="192" />
-              <mxPoint x="446" y="192" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <!-- deflection (innocent layer's best response, bold dark) -->
-        <mxCell id="eDeflect" value='' style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#1A1A1A;strokeWidth=1.5;html=1;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="a3" target="a2">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="378" y="164" />
-              <mxPoint x="252" y="164" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="eDeflectLabel" value='&lt;i&gt;deflect &amp;mdash; blame upstream&lt;/i&gt;' style="text;html=1;align=center;verticalAlign=top;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;" vertex="1" parent="1">
-          <mxGeometry x="252" y="166" width="126" height="16" as="geometry" />
-        </mxCell>
-
-        <!-- comply at wrong layer (dominated, thin) -->
-        <mxCell id="eComply" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="a3">
-          <mxGeometry relative="1" as="geometry">
-            <mxPoint as="targetPoint" x="430" y="172" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="crossMark" value='&lt;span style="font-size: 13px; color: #1A1A1A;"&gt;&amp;#10007;&lt;/span&gt;' style="text;html=1;align=center;verticalAlign=top;fontFamily=Times New Roman;" vertex="1" parent="1">
-          <mxGeometry x="422" y="174" width="16" height="18" as="geometry" />
-        </mxCell>
-        <mxCell id="complyLabel" value='&lt;span style="font-size: 10px;"&gt;&lt;i&gt;comply at wrong layer:&lt;br&gt;local repair cannot succeed&lt;/i&gt;&lt;/span&gt;' style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontColor=#4D4D4D;" vertex="1" parent="1">
-          <mxGeometry x="444" y="136" width="150" height="32" as="geometry" />
-        </mxCell>
-
-        <!-- payoff note -->
-        <mxCell id="payoff" value='&lt;span style="font-size: 10px;"&gt;&lt;i&gt;An innocent implicated layer strictly prefers to deflect; a guilty layer may also defect &amp;mdash; diagnosis becomes a game, not a classification.&lt;/i&gt;&lt;/span&gt;' style="text;html=1;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontColor=#4D4D4D;whiteSpace=wrap;" vertex="1" parent="1">
-          <mxGeometry x="112" y="216" width="536" height="24" as="geometry" />
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+<mxfile host="65bd71144e">
+    <diagram id="fig-layering" name="Fig2-CausalLayering">
+        <mxGraphModel dx="858" dy="650" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="660" pageHeight="244" math="1" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="18" value="&lt;span style=&quot;font-size: 13px;&quot;&gt;DataEngineer&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 10px;&quot;&gt;data layer (`a_\text{DE}`)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EBF3FA;strokeColor=#0072B2;strokeWidth=1;fontFamily=Times New Roman;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="14" y="315" width="104" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" value="&lt;span style=&quot;font-size: 13px;&quot;&gt;ModelExpert&lt;/span&gt; &lt;span style=&quot;font-size: 15px; color: #C00000;&quot;&gt;★&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 10px;&quot;&gt;model layer (`a_\text{ME}`)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EAF6F1;strokeColor=#009E73;strokeWidth=1;fontFamily=Times New Roman;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="166" y="315" width="104" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;curved=0;" edge="1" parent="1" source="21" target="36">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="&lt;span style=&quot;font-size: 13px;&quot;&gt;PythonDeveloper&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 10px;&quot;&gt;code layer (`a_\text{PD}`)&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FBEFE6;strokeColor=#D55E00;strokeWidth=1;fontFamily=Times New Roman;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="318" y="315" width="104" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="&lt;span style=&quot;font-size: 13px;&quot;&gt;SolverExecutor&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 10px;&quot;&gt;execution (`a_\text{SE}`) · failure surface&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#4D4D4D;strokeWidth=1;fontFamily=Times New Roman;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="470" y="315" width="104" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="&lt;span style=&quot;font-size: 10px;&quot;&gt;defect introduced at `ℓ`&lt;sup&gt;*&lt;/sup&gt;&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Times New Roman;fontColor=#1A1A1A;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="219" y="291" width="150" height="24" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#1A1A1A;strokeWidth=1.5;html=1;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontStyle=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" edge="1" parent="1" source="19" target="22">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="218" y="267"/>
+                            <mxPoint x="522" y="267"/>
+                        </Array>
+                        <mxPoint x="218" y="291" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="25" value="manifests at any layer `j ≥ ℓ`" style="text;html=1;align=left;verticalAlign=bottom;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="308" y="253" width="200" height="14" as="geometry"/>
+                </mxCell>
+                <mxCell id="26" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontStyle=0" edge="1" parent="1" source="18" target="19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="27" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontStyle=0" edge="1" parent="1" source="19" target="21">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;fontStyle=0" edge="1" parent="1" source="21" target="22">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;dashed=1;dashPattern=4 3;html=1;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;fontStyle=0" edge="1" parent="1" source="33" target="21">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="682" y="407"/>
+                            <mxPoint x="396" y="407"/>
+                        </Array>
+                        <mxPoint x="600.9999999999995" y="391" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="30" value="&lt;span style=&quot;font-size: 10px;&quot;&gt;traceback locus — implicates `a_\text{PD}`&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=top;fontFamily=Times New Roman;fontColor=#4D4D4D;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="452" y="403" width="170" height="16" as="geometry"/>
+                </mxCell>
+                <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;endArrow=block;endFill=1;endSize=4;strokeColor=#666666;strokeWidth=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;fontStyle=0" edge="1" parent="1" source="22" target="33">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="540" y="373" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="32" value="&lt;span&gt;deflect&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;blame upstream&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=top;fontFamily=Times New Roman;fontSize=10;fontColor=#4D4D4D;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="175" y="367" width="126" height="16" as="geometry"/>
+                </mxCell>
+                <mxCell id="33" value="&lt;span style=&quot;color: rgb(192, 0, 0); font-size: 9px;&quot;&gt;&lt;font face=&quot;SF Mono&quot;&gt;KeyError: ((&#39;dalian&#39;,&#39;shenyang&#39;,&lt;/font&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(192, 0, 0); font-size: 9px;&quot;&gt;&lt;font face=&quot;SF Mono&quot;&gt;&#39;road&#39;),1,0)&lt;/font&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#999999;strokeWidth=1;fontFamily=Courier New;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="622" y="315" width="120" height="48" as="geometry"/>
+                </mxCell>
+                <mxCell id="34" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" edge="1" parent="1" source="36" target="19">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="35" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="36" target="38">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="218" y="437" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="36" value="" style="ellipse;fillColor=#1A1A1A;strokeColor=none;fontColor=#000000;" vertex="1" parent="1">
+                    <mxGeometry x="215" y="401" width="6" height="6" as="geometry"/>
+                </mxCell>
+                <mxCell id="37" value="&lt;span style=&quot;color: rgb(77, 77, 77); font-family: &amp;quot;Times New Roman&amp;quot;; font-size: 10px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: left; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; float: none; display: inline !important;&quot;&gt;comply&lt;span style=&quot;white-space: pre;&quot;&gt;&#x9;&lt;/span&gt;wrong layer&lt;/span&gt;" style="text;whiteSpace=wrap;html=1;labelBackgroundColor=none;" vertex="1" parent="1">
+                    <mxGeometry x="185" y="409" width="126" height="18" as="geometry"/>
+                </mxCell>
+                <mxCell id="38" value="&lt;span style=&quot;color: rgb(77, 77, 77); font-family: &amp;quot;Times New Roman&amp;quot;; font-size: 10px; text-align: left; white-space: nowrap;&quot;&gt;&lt;span style=&quot;color: rgb(26, 26, 26); font-size: 13px; text-align: center;&quot;&gt;✗&lt;/span&gt;local repair&amp;nbsp;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;color: rgb(77, 77, 77); font-family: &amp;quot;Times New Roman&amp;quot;; font-size: 10px; text-align: left; white-space: nowrap;&quot;&gt;cannot succeed&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#999999;strokeWidth=1;fontFamily=Courier New;fontStyle=0" vertex="1" parent="1">
+                    <mxGeometry x="179" y="441" width="78" height="32" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
 </mxfile>
