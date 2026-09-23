@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path.home() / ".agents/skills/figure-plotter/scripts"))
+sys.path.insert(0, str(Path.home() / ".agents/skills/figure-plot/scripts"))
 from figstyle import load_style, save_fig
 load_style()
 
@@ -67,7 +67,11 @@ def load_matrix():
 def main():
     rates, counts = load_matrix()
 
-    fig, ax = plt.subplots(figsize=(5.1, 2.7), constrained_layout=True)
+    # Designed at final print size: manuscript includes this figure at
+    # 0.72\linewidth = 0.72 x 468.33pt = 4.68in, so nominal font pt equals
+    # printed pt (same convention as fig4/fig5; no silent down-scaling).
+    # Height chosen for ~2:1 cells in the 5x3 grid.
+    fig, ax = plt.subplots(figsize=(4.68, 3.0), constrained_layout=True)
     im = ax.imshow(rates, cmap="cividis", vmin=0, vmax=1, aspect="auto")
 
     # Thin white cell edges (standard minor-tick grid recipe over imshow).
@@ -87,7 +91,7 @@ def main():
             lum = 0.299 * r + 0.587 * g + 0.114 * b
             ax.text(
                 j, i, f"{hits}/{n}", ha="center", va="center",
-                fontsize=7.5, fontweight="bold",
+                fontsize=9, fontweight="bold",
                 color="black" if lum > 0.55 else "white",
             )
 
@@ -95,17 +99,17 @@ def main():
     ax.set_xticklabels([o.capitalize() for o in ORDERS])
     ax.set_yticks(range(len(ROWS)))
     ax.set_yticklabels([label for label, _, _ in ROWS])
-    ax.set_xlabel("Probe order")
-    ax.tick_params(length=0)
+    ax.set_xlabel("Probe order", fontsize=9, labelpad=2)
+    ax.tick_params(length=0, labelsize=8)
     for spine in ax.spines.values():
         spine.set_visible(False)
 
     cbar = fig.colorbar(im, ax=ax, fraction=0.05, pad=0.03,
-                        ticks=[0, 0.25, 0.5, 0.75, 1.0])
-    cbar.set_label("First-probe hit rate")
+                        ticks=[0, 0.5, 1.0])
+    cbar.set_label("First-probe hit rate", fontsize=8.5)
     cbar.outline.set_visible(False)
-    cbar.ax.set_yticklabels(["0", "0.25", "0.5", "0.75", "1"])
-    cbar.ax.tick_params(labelsize=7, length=2, width=0.6)
+    cbar.ax.set_yticklabels(["0", "0.5", "1"])
+    cbar.ax.tick_params(labelsize=7.5, length=2, width=0.6)
 
     save_fig(fig, "fig6_visibility_matrix", outdir="figures")
 

@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path.home() / ".agents/skills/figure-plotter/scripts"))
+sys.path.insert(0, str(Path.home() / ".agents/skills/figure-plot/scripts"))
 from figstyle import load_style, save_fig
 
 import matplotlib.pyplot as plt
