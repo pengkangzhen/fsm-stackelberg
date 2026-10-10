@@ -9,7 +9,7 @@ commitment order follows data ⊳ model ⊳ code — not a single-judge LLM accu
 
 - **Application model:** TSLP [D1]–[D2] (exogenous \(\xi\), random \(\eta^\omega\)). Mako-era
   shipper–consignee instances have been **removed**.
-- **Start here:** [`HANDOVER.md`](./HANDOVER.md). Dataset notes: [`dataset/prob_tslp_ecr_demand/README.md`](./dataset/prob_tslp_ecr_demand/README.md).
+- **Start here:** [`docs/handoff_fsm_20261010.md`](./docs/handoff_fsm_20261010.md) (current status). Full history: [`HANDOVER.md`](./HANDOVER.md) (rolling log, frozen 2026-09-16). Dataset notes: [`dataset/prob_tslp_ecr_demand/README.md`](./dataset/prob_tslp_ecr_demand/README.md).
 
 ## Quick start
 

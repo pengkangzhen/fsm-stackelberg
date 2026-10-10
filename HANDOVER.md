@@ -1,6 +1,10 @@
 # HANDOVER — fsm-stackelberg (State-Machine Stackelberg Diagnosis-Repair)
 
 > For the next AI assistant picking this up. Read fully before editing.
+> **Status 2026-10-10: this rolling log is frozen at 2026-09-16.** For later
+> state (Exp-A densify campaign, simulated reviews, snapshot-figure work) read
+> [`docs/handoff_fsm_20261010.md`](./docs/handoff_fsm_20261010.md) and the
+> ZCode project memory instead.
 > Companion: [`README.md`](./README.md) (quick start), manuscript
 > [`els-cas-templates/manuscript.tex`](./els-cas-templates/manuscript.tex).
 
