@@ -107,7 +107,7 @@ register a design revision rather than a post-hoc fix.
 \item Diagnosis--repair is cast as a Stackelberg inspection game defined on a LangGraph state machine as the stage-game apparatus.
 \item The inspector commits, first-mover, to an evidence-ranked probing policy with executed refutation of every repair by re-solve.
 \item Probing is bound to the committed order, so first-probe naming equals the ranking's alignment; round-one confirmation is separately gated by the repair passing the re-solve.
-\item Committed inspection names the guilty layer first on all thirty shared boards at the lowest token cost among methods with nonzero verified attribution (reflexion's verified point estimate stays non-significantly higher at $2.9\times$ cost); guilty layers comply at first contact, and the rare deflections observed (all in non-committed methods) follow an overturned repair.
+\item Committed inspection names the guilty layer first on all thirty shared boards at the lowest token cost among methods with nonzero verified attribution; guilty layers comply at first contact under commitment, and $43\%$--$71\%$ of complying repairs are overturned by executed re-solve ($42.7\%$ without consulting $z^{*}$).
 \end{highlights}
 
 \begin{keywords}
@@ -1016,7 +1016,7 @@ diagnosis--repair stage.}
 \toprule
 Inspection-game element & Concretization in our mechanism & Non-committed / single-judge protocols \\
 \midrule
-Inspector / leader (moves first, commits) & $a_{\textsc{dg}}$ commits an inspection policy $\sigma$: probe order + executed refutation & One LLM call picks a suspect \\
+Inspector / leader (moves first, commits) & $a_{\textsc{dg}}$ commits an inspection policy $\sigma$: probing order + executed refutation & One LLM call picks a suspect \\
 Inspectees / followers (best-respond) & Accused agents $a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}}$: comply-and-repair or deflect-upstream & Accused agent self-checks in isolation \\
 Committed policy $\sigma$ & Evidence-ranked causal probing + verify by real re-solve (no cheap talk) & Fixed heuristic prior + single confidence \\
 Conflict of interest & Innocent layer deflects to avoid wasted repair / wrongful blame & (assumed absent) \\
@@ -1147,7 +1147,7 @@ orchestrator-defined game, while each LLM is a sampled best-responder within
 it. No numeric parameter values are attached to
 Eqs.~\eqref{eq:ui}--\eqref{eq:ue}: they fix the ordinal conflict
 structure used in the case analysis of Section~\ref{sec:deterrence}, and
-their behavioral signature is read from the comply/deflect profile
+their behavioral signature is read from the comply--deflect profile
 measured in Section~\ref{sec:exp_diag}.
 
 \subsubsection{Induced truthful attribution}
@@ -1180,18 +1180,18 @@ attribution is not incentive-compatible.
 The best-response analysis above assumes
 the inspectee observes its own type ($\ell$ versus $\ell^{*}$) before
 responding. For LLM inspectees, this is a behavioral idealization, not an
-implementation fact: a comply/deflect output is one model reading the
+implementation fact: a comply--deflect output is one model reading the
 blackboard evidence. The assumption is grounded exactly when the defect is
 visible in the layer's own artifact (a model-layer fault is inspectable
 in the emitted formulation, so evidence-reading behavior approximates the
 informed best response) and defeated by rank-invisible semantic data
-faults. The measured comply/deflect profile (Section~\ref{sec:exp_diag})
+faults. The measured comply--deflect profile (Section~\ref{sec:exp_diag})
 is therefore read as evidence of how closely the implemented agents
 approximate this intended equilibrium, not as a proof of it.
 
 \paragraph{Scope of the game-theoretic reading.}
 The inspection-game formulation is the design and analysis language of
-the mechanism. It fixes the comply/deflect response typology and the
+the mechanism. It fixes the comply--deflect response typology and the
 payoff analysis whose behavioral signature --- guilty-layer
 first-contact compliance under commitment, deflections concentrated on
 innocent downstream layers --- is examined in
@@ -1207,7 +1207,7 @@ itself an ablated experimental factor.
 \subsubsection{Proposition}
 \label{sec:proposition}
 
-\begin{proposition}[Executed refutation and rank-aligned probe order]
+\begin{proposition}[Executed refutation and rank-aligned probing order]
 \label{prop:causal-order}
 The proposition rests on three premises: (A1)~strict causal layering of
 defects (Section~\ref{sec:layered}), that a defect at layer $\ell$ cannot
@@ -1569,7 +1569,7 @@ guilty layer complies and its repair passes the executed re-solve at the
 first probe (equivalently, verified attribution at $K{=}1$). Confirmation
 requires alignment \emph{and} repairability, and the gap between the two
 metrics locates the repair path's failure modes. Writing the grid as
-$N$ frozen failure boards, board $i$ carrying the planted cause
+$N$ frozen failure blackboards, board $i$ carrying the planted cause
 $a^{*(i)}$, and letting $\hat{a}^{(m,i)}$ denote the layer credited to
 method $m$ on board $i$ under the adjudication rule above, the reported
 attribution-side quantities are the empirical means
@@ -1706,9 +1706,8 @@ $K{=}3$, provider DeepSeek / \texttt{deepseek-flash}, and
 Causal commitment attains first-probe $30/30$ ($\mathrm{FP}$,
 equation~\eqref{eq:metrics_attr_rates}) versus $15/30$ under random
 and $0/30$ under reverse ($30{:}0$ and $15{:}0$ discordant pairs; exact
-binomial $p=1.9\times10^{-9}$ and $p=6.1\times10^{-5}$, reported as
-routing-audit checks per Section~\ref{sec:exp_metrics}, not as hypothesis
-tests about the diagnosis mechanism): the registered first-probe clause
+binomial $p=1.9\times10^{-9}$ and $p=6.1\times10^{-5}$, routing-audit
+checks per Section~\ref{sec:exp_metrics}): the registered first-probe clause
 is strongly supported at the design level. Verified
 attribution ($\mathrm{VA}$) is $14/30$ causal, $13/30$ random, $7/30$
 reverse; the causal-versus-reverse contrast is nominally significant
@@ -1749,7 +1748,7 @@ multi-round search under executed refutation is a genuine second route.
 Token costs are of the same order across orders (causal marginally
 lowest). Figure~\ref{fig:expa} summarizes the ablation and the alignment
 audit: panel~(a) reports first-probe hit, verified attribution, and
-SSR@$K$ by probe order, and panel~(b) the seed-level audit of the random
+SSR@$K$ by probing order, and panel~(b) the seed-level audit of the random
 order. Seven freeze attempts (seeds 7, 12, 14, 24, 25, 27, 28) produced no
 failure blackboard (data-contract rejections) and lie outside the
 campaign's $n{=}30$.
@@ -1828,7 +1827,7 @@ three plants and both instance replications.
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.52\linewidth]{fig6_visibility_matrix.pdf}
-\caption{First-probe hit rate by plant, instance, and probe order.}
+\caption{First-probe hit rate by plant, instance, and probing order.}
 \label{fig:visibility}
 \end{figure}
 
@@ -1960,15 +1959,12 @@ two intervals overlap over most of their range and the paired difference
 is not significant ($3{:}4$ discordant pairs, $p=1.0$); the edge is bought
 at $2.9\times$ the loop tokens without a committed order or its audit
 structure. Against Stackelberg, both external protocols lose first-probe
-naming on every discordant board ($11{:}0$ discordant pairs each; an
-audit quantity, Section~\ref{sec:exp_metrics}). The
+naming on every discordant board ($11{:}0$ discordant pairs each). The
 registered revision clause (an external protocol strictly dominating
 Stackelberg on verified attribution at similar or lower cost) is
-therefore not triggered: on the tested engine, multi-calling the
+therefore not triggered: on this engine, multi-calling the
 diagnoser neither improves naming over a single judge nor delivers
-verified attribution at competitive cost, although Reflexion's
-non-significant verified edge is reported as an honest caveat against
-over-reading the Stackelberg advantage. Two scope conditions qualify the
+verified attribution at competitive cost. Two scope conditions qualify the
 no-gain reading. First, all five methods share one engine
 (\texttt{deepseek-flash}, thinking disabled): whether multi-calling a
 diagnoser helps is the kind of question whose answer grows with judge
@@ -2084,13 +2080,29 @@ exception is instructive: the only three guilty-layer deflections (two
 Debate cells, one Reflexion cell) all occur \emph{after} the guilty
 layer's round-one complying repair was overturned by the re-solve,
 late-stage re-accusation defenses arguing that a passing solver status
-leaves no error to own, not concealment of visible guilt. This is still
-the truthful-best-response behavior the commitment-plus-refutation
-mechanism is designed to induce where it binds (single-plant caveat: the
-model-layer plant's guilt is visible in its own output). Third, executed
-refutation is load-bearing: $43$--$71\%$ of complies are overturned by
-the re-solve (the repair claimed success but the objective did not
-recover), so a comply is never taken on trust.
+leaves no error to own, not concealment of visible guilt. This matches the truthful-best-response behavior induced by commitment
+plus executed refutation where guilt is inspectable. Third, executed
+refutation is load-bearing: across the seven methods, $199$ of $349$
+resolved complies ($57.0\%$, ranging from $43\%$ to $71\%$ per method)
+are overturned by the re-solve, so a comply is never taken on trust.
+
+Decomposing those $199$ overturned complies by their immediate
+post-repair solver outcome separates the oracle-free and
+oracle-dependent halves of verification (answering how much refutation
+survives without $z^{*}$, Section~\ref{sec:exp_setup}). Exactly $85$ of
+$199$ overturns ($42.7\%$) are caught \emph{without} consulting $z^{*}$:
+$32$ ($16.1\%$) by runtime or execution crashes and $53$ ($26.6\%$) by
+solver-level infeasibility or unboundedness (spanning $17\%$--$68\%$
+across methods: $30\%$ for causal Stackelberg, $17\%$ for random, $35\%$
+for reverse, $41\%$ for adversarial, $68\%$ for sequential, $43\%$ for
+debate, and $45\%$ for reflexion; including the $50$ terminal
+budget-exhausted failed complies yields $104/249 = 41.8\%$ oracle-free).
+The remaining $114$ overturns ($57.3\%$) are \emph{Spurious Optimal}
+solves that return \textsc{Optimal} with an objective gap above $0.1\%$.
+Executed refutation therefore retains substantial bite even without an
+oracle, while the $57.3\%$ spurious-optimal share quantifies why bare
+solver \textsc{Optimal} is insufficient and why domain invariants or
+duality bounds are needed in no-$z^{*}$ deployments.
 Appendix~\ref{sec:appendix_overturn} dissects three representative
 overturns from the causal arm's event logs. Debate's $56\%$ deflect
 rate reflects the panel's data-layer accusations being rejected by the data
@@ -2193,6 +2205,38 @@ require evidence beyond the current surface smells (e.g., provenance
 checks on which catalog table feeds which parameter), a design revision
 registered for future work rather than patched post hoc.
 
+\paragraph{Operational ECR impact of spurious optima.}
+Connecting these modeling failures back to the sea--land ECR problem of
+Section~\ref{sec:ecr_model} shows why even modest objective gaps carry
+severe operational consequences. On the reference instance
+(\texttt{smoke\_H4\_Omega5}, $z^{*}=1{,}389{,}581$), the expert DEP
+meets the hub export floor ($200$~TEU sea departures, cost $120{,}000$,
+$8.6\%$), repositions $2{,}375.4$ expected TEU inland (cost $592{,}417$,
+$42.6\%$; $97.6\%$ by rail and $2.4\%$ by road), holds $10{,}589.6$
+expected TEU-weeks across port and dry-port yards (cost $677{,}164$,
+$48.7\%$), and incurs zero emergency leasing and zero spill. Tracing
+overturned \emph{Spurious Optimal} cells back to their Gurobi plans
+reveals how defective formulations distort physical container flows even
+while reporting \textsc{Optimal} with zero leasing and zero spill
+(full breakdown in Appendix~\ref{sec:appendix_overturn},
+Table~\ref{tab:overturn_ecr_costs}). In causal cell $s{=}2$ ($+55.8\%$
+cost gap, $2{,}165{,}417$), an incomplete surface repair drops exogenous
+empty supplies $\xi_{j,t}$ at all six dry ports and top-ups $E_{i,t}$ at
+both spokes; the artificial inland deficit drains yard inventory by
+$71.6\%$ ($3{,}006.4$ TEU-weeks) and inflates inland repositioning volume
+by $79.9\%$ ($4{,}273.6$ TEU), tripling inland transport cost
+($3.17\times$, to $1{,}880{,}770$). Even in causal cell $s{=}1$, where
+the objective gap is only $+1.66\%$ ($1{,}412{,}636$), a regenerated
+transit-time indexing defect that lags inland departures
+($\mathrm{Out}_{n,t}^{\omega}$) by $t{-}\tau$ alongside arrivals cuts
+expected inland repositioning volume by $23.4\%$ ($1{,}818.7$ TEU, rail
+down from $2{,}319.0$ to $1{,}782.6$ TEU) and swells yard stock by
+$11.0\%$ ($11{,}755.6$ TEU-weeks, $+38{,}957$ holding cost). In empty
+container operations, a $1.7\%$ LP objective deviation already hides a
+$23\%$ physical dispatch error, directly explaining why bare solver
+\textsc{Optimal} cannot be trusted and why the $10^{-3}$ strict-success
+bar is operationally necessary.
+
 Finally, we bound the claim: comparisons are scoped to layered-error
 natural-language optimization on the TSLP ECR pipeline. We do not claim gains for general LLM reasoning, nor that
 inspection is the unique protocol that can eventually repair a failed solve.
@@ -2238,57 +2282,46 @@ patching it post hoc.
 The quantitative picture is consistent with that mechanism. On the
 shared frozen blackboards of the main grid, causal Stackelberg names
 the guilty layer with its first probe on every board and beats
-single-judge,
-debate, and reflexion first-probe naming on every discordant board
-($11{:}0$ discordant pairs each; an audit quantity); verified
-attribution reaches $0.53$ versus $0.25$ under reverse commitment on the
-instance family ($32/60$ versus $15/60$, pooled paired $p=4.9\times10^{-4}$,
-confirmatory under the
-multiplicity policy) and $0.47$ versus $0.23$ on the
-densified main grid ($8{:}1$, $p=0.039$, nominal), with reflexion's
-verified point estimate non-significantly above causal's; and the budget
-diagnostics
-show that no non-random method improves after the second round within the budgets
-tested ($K{=}3$ for all methods; $K{=}5$ for Reflexion as the tilted
-challenger):
-the guilty layer's position, not budget depth, is what the curves
-respond to. On the single tested engine, external multi-call protocols
-do not overturn the design: debate and reflexion name no better than one
-judge, debate's verified attribution is nominally lower
-($8{:}1$, $p=0.039$) at $4.0\times$ the loop tokens, and neither external
-protocol carries a committed order or its audit trail. Two
-mechanism checks close the loop between theory and logs: under
-commitment the guilty layer complied at first contact on every
-committed-order board (the three deflections observed, all in external
-methods, follow an overturned repair), while $43$--$71\%$ of complying
-repairs were overturned by the re-solve: verification, not cheap
-talk, is what carries attribution.
+single-judge, debate, and reflexion first-probe naming on every
+discordant board ($11{:}0$ each); verified attribution reaches $0.53$
+versus $0.25$ under reverse commitment on the instance family ($32/60$
+versus $15/60$, pooled paired $p=4.9\times10^{-4}$, confirmatory) and
+$0.47$ versus $0.23$ on the main grid ($8{:}1$, $p=0.039$, nominal),
+while Reflexion's $0.50$ point estimate is statistically
+indistinguishable ($p=1.0$) at $2.9\times$ the token cost. Budget
+diagnostics show that no non-random method improves after the second
+round ($K{=}3$ for all methods; $K{=}5$ for Reflexion): the guilty
+layer's position, not budget depth, governs recovery. External
+multi-call protocols do not overturn the design: debate and reflexion
+name no better than one judge, debate's verified attribution is
+nominally lower ($8{:}1$, $p=0.039$) at $4.0\times$ loop tokens, and
+neither carries a committed order or its audit trail. Two mechanism
+checks close the loop between theory and logs: under commitment the
+guilty layer complied at first contact on every board, and $43\%$--$71\%$
+of complying repairs were overturned by re-solve ($42.7\%$ without
+consulting $z^{*}$, and $57.3\%$ as spurious optima whose physical ECR
+plans exhibit $23\%$--$80\%$ inland dispatch errors): verification, not
+cheap talk, carries attribution.
 
-The claims are bounded accordingly: the first-contact-compliance result
-is established on the model-layer plant (whose guilt is visible in its own
-output; the three guilty-layer deflections observed, all in external
-methods, follow an overturned repair) and is silent on the semantic data
-plant, whose $59\%$
-silent-fault rate among solved freeze attempts ($44$ of $74$; $55$ of $85$
-genuine attempts overall produced no failure board) means most injected
-faults never produced a failure
-board and deflect behavior was never exercised; the instance family
-varies horizon and scenario count at fixed network size, the main
-campaigns run a single engine under a frozen implementation (the
-second-engine spot-check covers five boards), $K$ is capped at three
-(five for the Reflexion challenger), and each fault layer is represented
-by one plant, so visibility is a property of the tested plant families
-rather than of layers as such; the verdict rule is priced in the
-oracle-$z^{*}$ regime. Within those bounds the
-contribution stands as a mechanism, a proposition with matching
-dynamics, and a measured protocol: commitment buys naming accuracy and
-cheaper verifiable attribution precisely when the committed ranking can
-see the fault --- and the logs show why. Extending visibility to the
-semantic data layer, replicating within layers across additional plants,
-scaling the network, and a full cross-engine
-campaign (a second-engine spot-check already replicates the
-commitment-side alignment structure with zero exceptions) are the
-registered next steps.
+Five scope bounds delimit these conclusions: (i)~first-contact compliance
+is established on the model-layer plant (the three guilty-layer
+deflections observed, all in external methods, followed an overturned
+repair) and is untested on the semantic data plant, whose $59\%$
+silent-fault rate among solved freeze attempts ($44$ of $74$) left most
+injected faults without a failure blackboard; (ii)~the instance family
+varies horizon and scenario count at fixed network size; (iii)~the main
+grids run one engine under a frozen implementation (the five-board
+second-engine spot-check replicates commitment-side alignment with zero
+exceptions); (iv)~each fault layer is represented by one plant, so
+visibility characterizes the tested plant families rather than layers as
+such; and (v)~the strict-success verdict is evaluated in the
+oracle-$z^{*}$ regime, where $42.7\%$ of overturns are already
+oracle-free and the rest require domain invariants or duality bounds in
+unseen problems. Within those bounds, commitment buys naming accuracy
+and cheaper verifiable attribution precisely when the committed ranking
+can see the fault. Extending visibility to the semantic data layer,
+replicating across additional within-layer plants, scaling network size,
+and conducting a full cross-engine campaign are the next steps.
 
 %==============================================================================
 \section*{Code availability}
@@ -2320,32 +2353,35 @@ Table~\ref{tab:overturn_cases} traces three representative cells.
 In cell $s{=}2$ the model layer accepts the first probe but scopes its
 repair to the visible failure surface. Its recorded reason addresses a
 \texttt{KeyError} from indexing stage-two flows over arcs absent from the
-sparse arc set, and its refinement leaves the planted forced-zero
-repositioning constraint untouched. The post-repair re-solve returns
-\textsc{Optimal}, so the repair succeeds at what it claims, yet the
-objective stays at the planted level and the episode ends with a
-$55.8\%$ gap. The comply is overturned, the code and data layers
-deflect, and the budget is spent without attribution. The overturn is
-the verification mechanism working as designed: a truthful local repair
-is refused as evidence of root-cause resolution.
+sparse arc set; while rewriting the formulation drops the planted
+forced-zero constraint incidentally, the revised balance equations omit
+both the exogenous empty supplies $\xi_{j,t}$ at all six dry ports and
+the exogenous top-ups $E_{i,t}$ at both spoke sea ports. The post-repair
+re-solve returns \textsc{Optimal} with zero leasing and zero spill, yet
+total cost jumps to $2{,}165{,}417.12$ ($+55.8\%$ gap). The comply is
+overturned, the code and data layers deflect, and the budget is spent
+without attribution: a surface repair that introduces a severe mass-balance
+omission is rightly refused as root-cause resolution.
 
-Cell $s{=}1$ shows the cost of the strict bar. The model layer's comply
-is exactly right: its reason names the planted constraint
-(\texttt{Injected\_Force\_Zero\_Sea\_Reposition}, which forces the
-stage-one sea repositioning variables to zero and conflicts with the
-export floor) and its refinement deletes it. The re-solve moves from
-\textsc{Infeasible} to \textsc{Optimal} with objective $1{,}412{,}635.65$
-against the recorded reference $1{,}389{,}581.08$, a $1.66\%$ residual,
-more than sixteen times the $0.1\%$ strict-success tolerance. The comply
-is overturned; the code layer's backward check reads the residual as
-solver tolerance and deflects, the data layer deflects in turn, and a
-correct root-cause repair yields no attribution.
+Cell $s{=}1$ shows why the $0.1\%$ strict-success bar is operationally
+justified despite overturning a correct root-cause diagnosis. The model
+layer's comply accurately names and deletes the planted constraint
+(\texttt{Injected\_\allowbreak Force\_\allowbreak Zero\_\allowbreak Sea\_\allowbreak Reposition}), moving the solver from
+\textsc{Infeasible} to \textsc{Optimal}, but the regenerated code applies
+the transit-time lag $t{-}\tau$ to inland \emph{outflows}
+($\mathrm{Out}_{n,t}^{\omega}$) as well as inflows
+(violating~\eqref{eq:d2-inout}). The resulting objective is
+$1{,}412{,}635.65$ against the reference $1{,}389{,}581.08$, a $+1.66\%$
+residual ($16.6\times$ the $0.1\%$ tolerance). The comply is overturned;
+the code layer misreads the $1.66\%$ discrepancy as solver tolerance and
+deflects, the data layer deflects in turn, and the episode ends
+unattributed.
 
 Cell $s{=}4$ is the stolen-attribution signature behind the seven
 SSR-pass/VA-fail cells. The model layer again deletes the planted
 constraint, but the post-repair re-solve crashes outright (no solver
-status), overturning the comply through an execution failure rather
-than a gap. The regenerated code then carries a transit-time indexing
+status), overturning the comply through an oracle-free execution failure
+rather than a gap. The regenerated code carries a transit-time indexing
 defect; the code layer complies to that defect, and its re-solve reaches
 the reference objective exactly (gap $0.0\%$). The episode ends
 \emph{Practical Optimal} with the credit assigned to the code layer: the
@@ -2354,30 +2390,62 @@ rule, which credits the last verified comply, charges the code layer.
 All seven stolen-attribution cells share this signature, with the final
 attribution on the code layer in each.
 
-Across the three cases the overturn signal does what the
-commitment-plus-refutation design demands, and its failures are of the
-documented kinds: a repair scoped to the surface symptom ($s{=}2$), a
-near-recovery rejected by the strict gap ($s{=}1$), and a
-crash-separated repair chain that mis-credits the last complying layer
-($s{=}4$).
+Table~\ref{tab:overturn_cases} summarizes the three trajectories, and
+Table~\ref{tab:overturn_ecr_costs} translates the two \emph{Spurious
+Optimal} outcomes ($s{=}1$ and $s{=}2$) into the five ECR cost blocks and
+physical TEU quantities of Section~\ref{sec:ecr_model}. In both cases
+first-stage sea departures remain pinned at the $200$~TEU hub export
+floor ($120{,}000$) and emergency leasing and spill remain zero, yet
+second-stage inland operations diverge sharply from the expert DEP. In
+$s{=}2$, omitting dry-port supplies $\xi_{j,t}$ and spoke top-ups
+$E_{i,t}$ forces the LP to draw down yard stocks by $71.6\%$ ($10{,}589.6
+\to 3{,}006.4$ TEU-weeks) and expand inland empty haulage by $79.9\%$
+($2{,}375.4 \to 4{,}273.6$ TEU; rail $+78.4\%$, road $+141.5\%$),
+tripling inland repositioning expenditure ($3.17\times$, $+1{,}288{,}354$).
+In $s{=}1$, lagging rail departures ($\tau{=}1$ week) suppresses inland
+repositioning by $23.4\%$ ($2{,}375.4 \to 1{,}818.7$ TEU) while inflating
+yard holding by $11.0\%$ ($+38{,}957$), showing that even a $1.66\%$
+objective residual conceals a major operational dispatch distortion.
 
 \begin{table}[t]
 \centering
+\small
+\setlength{\tabcolsep}{5pt}
 \caption{Overturned complies traced from the causal arm's event logs.}
 \label{tab:overturn_cases}
-\begin{tabular}{@{}l l l l@{}}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X@{}}
 \toprule
 Cell & First-probe comply & Post-repair re-solve & Episode outcome \\
 \midrule
-$s{=}2$ & targets the surface \texttt{KeyError}, not the plant
-  & \textsc{Optimal} at planted level
-  & $55.8\%$ gap, unattributed \\
-$s{=}1$ & deletes the planted constraint
-  & \textsc{Optimal}, $1.66\%$ residual gap
+$s{=}2$ & targets surface \texttt{KeyError}; drops $\xi_{j,t}, E_{i,t}$
+  & \textsc{Optimal} ($+55.8\%$ gap)
   & overturned; two deflects, unattributed \\
-$s{=}4$ & deletes the planted constraint
+$s{=}1$ & deletes plant; code lags $\mathrm{Out}_{n,t}^{\omega}$ by $\tau$
+  & \textsc{Optimal} ($+1.66\%$ gap)
+  & overturned; two deflects, unattributed \\
+$s{=}4$ & deletes planted constraint
   & crashes (no solver status)
   & code-layer comply closes gap $0.0\%$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Operational ECR cost and physical expected TEU comparison on \texttt{smoke\_H4\_Omega5} (reference DEP $z^{*}$ versus overturned \emph{Spurious Optimal} cells $s{=}1$ and $s{=}2$). All three solutions incur zero emergency leasing and zero spill.}
+\label{tab:overturn_ecr_costs}
+\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Solution & Total cost & Sea ($200$ TEU) & Inland repo (TEU; rail/road) & Holding (TEU-wk) & Gap \\
+\midrule
+Reference DEP ($z^{*}$)
+  & $1{,}389{,}581$ & $120{,}000$ & $592{,}417$ ($2{,}375.4$; $2{,}319/56$) & $677{,}164$ ($10{,}589.6$) & $0.00\%$ \\
+Causal $s{=}1$ (lagged $\mathrm{Out}$)
+  & $1{,}412{,}636$ & $120{,}000$ & $576{,}515$ ($1{,}818.7$; $1{,}783/36$) & $716{,}121$ ($11{,}755.6$) & $+1.66\%$ \\
+Causal $s{=}2$ (omitted $\xi, E$)
+  & $2{,}165{,}417$ & $120{,}000$ & $1{,}880{,}770$ ($4{,}273.6$; $4{,}137/136$) & $164{,}647$ ($3{,}006.4$) & $+55.83\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
