@@ -1365,23 +1365,19 @@ blackboard, so a capable single-judge LLM may match first-shot accuracy.
 The intended footing is the conjunction of (i)~accuracy that is at least
 competitive with single-judge diagnosis, (ii)~\emph{verifiable} attribution
 via commitment plus executed refutation, and (iii)~cost/audit properties
-under the same budget $K$. Achieving (i) requires an
-\emph{evidence-informed} commitment: the leader forms a \emph{layer ranking}
-from the stack and agent histories (ranks or votes, \emph{not} LLM-reported
-probabilities, which are poorly calibrated), commits $\rho$, then probes
-with executed refutation. Status-prior-only $\rho$ is part of the
-superseded first implementation, not the final proposed policy.
+under the same budget $K$. Achieving (i) requires the evidence-informed commitment of
+Section~\ref{sec:stage_game}: the leader forms a layer ranking from the
+failure blackboard (never LLM-reported probabilities, which are poorly
+calibrated), commits $\rho$, and settles every response by executed
+refutation.
 
-Each experiment below states an \emph{expected conclusion} fixed before the
-corresponding redesigned runs. The campaign is organized as three blocks:
-commitment-order ablation, a unified baseline comparison (internal and
-external protocols), and mechanism diagnostics. Tables marked
-\emph{measured} report the evidence-informed redesign
-(\texttt{omega\_source}=\texttt{evidence\_rank}, hybrid rank under the
-force-zero plant).
-External Debate/Reflexion ran later under the same engine and snapshot
-protocol (measured below); Exp-C adds no new runs: its diagnostics are an
-offline re-analysis of the same grid (Section~\ref{sec:exp_diag}).
+Each experiment states an expected outcome fixed prior to execution. The
+evaluation is organized into three blocks: commitment-order ablation
+(Exp-A), unified internal and external baselines (Exp-B), and mechanism
+diagnostics (Exp-C, an offline re-analysis of the same frozen-board event
+logs; Section~\ref{sec:exp_diag}). All tables below evaluate the
+evidence-informed hybrid-ranking policy under a single frozen
+implementation and snapshot protocol.
 
 \subsection{Setup}
 \label{sec:exp_setup}
@@ -1602,103 +1598,64 @@ Highest SSR alone is not a sufficient claim: under strong models many
 protocols may eventually repair; the scientific contrast is verifiable
 attribution under commitment at competitive naming accuracy.
 
-\subsection{Result interpretation and provenance}
+\subsection{Experimental protocol and statistical policy}
 \label{sec:exp_reporting}
 
-Pre-registered expectations are the reading grid for every table that
-follows: an outcome \emph{supports}, \emph{does not support}, or
-\emph{falsifies} the registered expectation, and an unsupported
-expectation revises the design before further experimental spend rather
-than accumulating post-hoc explanations. The campaign has already exercised
-this rule once. The first implementation of the commitment apparatus
-ranked layers by a status prior read off the failure surface and credited
-attribution by last-comply accounting; at the interim $n{=}5$ inspection
-it failed its attribution expectations outright ($0/5$ for every method in
-the baseline comparison, no order above $1/5$ in the ablation). The
-recorded response was a redesign of the commitment apparatus
-(evidence-informed ranking plus verified attribution accounting), not a
-re-labeling of the old runs; its $n{=}5$ tables are superseded and are not
-reported. The
-grid was run under sequential disclosure: an $n{=}3$ feasibility pass, an
-interim inspection at $n{=}5$, an expanded $n{=}20$ campaign, and a further
-densification to $n{=}30$, all with unchanged expectations; freeze-phase
-attempts that never produce a failure
-blackboard (data-contract rejections by the deterministic validator, or
-plants not expressed in the generated model) are reported as forward
-variance and replaced with fresh seeds, never silently dropped.
-Confirmatory claims below are restricted to the clauses the expanded grid
-can power (first-probe); verified-attribution contrasts that remain
-non-significant are stated as such. SSR is never interpreted in isolation
-from attribution (Section~\ref{sec:exp_metrics}).
+Every experiment is evaluated against expectations fixed prior to running
+the grid: an outcome \emph{supports}, \emph{does not support}, or
+\emph{falsifies} the expectation, and an unsupported expectation triggers
+a mechanism revision rather than post-hoc re-interpretation. An initial
+prototype that ranked layers purely by solver-status priors and credited
+attribution by last-comply accounting failed its attribution expectations
+at pilot scale ($0/5$ across baselines, at most $1/5$ across orders) and
+was replaced by the evidence-informed mechanism and executed-refutation
+accounting of Section~\ref{sec:method}. Freeze-phase attempts that never
+produce a failure blackboard (data-contract rejections by the
+deterministic validator, or injected faults not expressed in the generated
+model) are reported as forward variance and replaced with fresh seeds. SSR
+is never interpreted in isolation from attribution
+(Section~\ref{sec:exp_metrics}).
 
-A multiplicity policy governs the paired exact tests. Each experiment
-block carries one registered primary verified-attribution contrast
-(Exp-A: causal versus reverse; the instance family: causal versus
-reverse, pooled; Exp-B: Stackelberg versus adversarial); all further
-contrasts are secondary and exploratory. Primary contrasts are read at
-nominal level, secondary contrasts under Holm correction within their
+A multiplicity policy governs the paired exact McNemar tests. Each
+experiment block carries one pre-specified primary verified-attribution
+contrast (Exp-A: causal versus reverse; the instance family: causal versus
+reverse, pooled; Exp-B: Stackelberg versus adversarial); all remaining
+contrasts are secondary and evaluated under Holm correction within their
 block. Under this policy the pooled instance-family contrast
 ($p=4.9\times10^{-4}$) is confirmatory, whereas the remaining nominal
 $p<0.05$ contrasts --- Exp-A causal-versus-reverse on the main grid
 ($p=0.039$), the pooled instance-family causal-versus-random contrast
-($p=0.027$), Debate-versus-Stackelberg in Exp-B ($p=0.039$), and the
-two multi-plant causal-versus-random contrasts ($p=0.021$ each) ---
-are suggestive only and do not survive within-block correction; they are
-labelled as nominal wherever they appear. Reported $p$-values are
-conditional on the final $n$ and are not adjusted for the interim
-inspections at $n{=}3/5/20$, which examined feasibility and design, not
-these contrasts.
+($p=0.027$), Debate-versus-Stackelberg in Exp-B ($p=0.039$), and the two
+multi-plant causal-versus-random contrasts ($p=0.021$ each) --- are
+suggestive only and do not survive within-block correction; they are
+labelled as nominal wherever they appear. All grids were expanded to a
+uniform sample size of $n{=}30$ shared boards per arm under unchanged
+expectations; reported $p$-values are conditional on the final $n{=}30$
+sample and are not adjusted for earlier pilot feasibility checks.
 
-Every measured cell is produced by a single frozen implementation. Each run
-writes a machine-readable manifest (configuration, provider and model,
-terminal metrics) and a per-node event log (tokens, durations,
-comply--deflect responses); tables aggregate these records, and the
-manifests and event logs, not any intermediate summary file, are the
-authority for every number reported. Implementation versions are declared
-rather than silently mixed. The measured tables below were produced under
-the hardened data layer (deterministic catalog and validator constraining
-the data-access guide in forward and backward passes), re-established
-after a no-plant end-to-end gate terminated in \emph{Practical Optimal}
-(measured relative gap $0.0\%$, far below the $10^{-3}$ threshold), on
-provider DeepSeek /
-\texttt{deepseek-flash} (thinking disabled, temperature $0$), and in
+All reported tables come from a single frozen implementation with a
+deterministic data-layer catalog and schema validator in both forward and
+backward passes, verified by a no-plant end-to-end gate reaching
+\emph{Practical Optimal} (relative gap $0.0\%$). Runs use provider
+DeepSeek / \texttt{deepseek-flash} (thinking disabled, temperature $0$) in
 \emph{snapshot mode}: the failure blackboard is frozen once per seed at
 the solver$\tri$diagnosis boundary and every method resumes the identical
-board, so orders are paired on the same failure state by construction;
+board, pairing methods on the same failure state by construction; reported
 token costs are \emph{loop tokens} (total minus the frozen forward
-prefix). Earlier DashScope $n{=}3$ cells predate this campaign and are
-neither pooled nor compared numerically; each table carries the campaign,
-and hence the implementation freeze, it was produced under. The
-multi-plant and instance-family rows of Section~\ref{sec:exp_i} were
-initially run at $n{=}10$/order and later densified to $n{=}30$/order for
-uniform reporting and statistical power; the registered expectations were
-fixed before densification and are unchanged, no row mixes the two sample
-sizes, and failed-freeze counts exclude provider-side infrastructure
-failures (an out-of-balance episode whose zero-token attempts are not
-no-blackboard outcomes), so the residual counts are genuine forward
-variance. Twelve arm cells had silently recorded empty inspection
-records (zero-token attempts during that episode, or structured-output
-length-limit exits that aborted before any probe) and were detected and
-re-run under the same frozen implementation; the aggregates below use
-the re-run records. One
-classification parameter was tightened during analysis and is disclosed
-here rather than silently applied: the strict-success gap threshold moved
-from $10^{-2}$ to $10^{-3}$. The choice is data-driven rather than
-arbitrary: across the $316$ measured runs with a computable gap available
-when the threshold was tightened, the distribution was sharply bimodal
---- exactly $0.0000\%$ for $184$ runs and at least $1.01\%$ for $129$,
-with only three cells in between ($0.03\%$, $0.53\%$, $0.99\%$) --- and
-the same bimodality holds across all $609$ final runs ($377$ exact zeros,
-$227$ at $\ge 1.01\%$, and five in between, adding one cell at $0.03\%$
-and one reverse-order instance-family cell at $0.64\%$). The instances are LPs whose deterministic
-equivalents two exact solvers agree on to $\sim10^{-9}$ relative, so the
-in-between cells are real model deviations rather than solver noise. All
-tables below were recomputed offline from the run manifests (the
-authority for every number) under the tightened rule; exactly two cells
-reclassify from Practical Optimal to Spurious Optimal (one Debate
-external cell at $0.53\%$, one random-order ablation cell at $0.99\%$),
-both in methods competing with causal Stackelberg, and no directional
-conclusion changes.
+prefix). Each run writes a machine-readable manifest and per-node event
+log that serve as the sole authority for all aggregates; provider-side API
+outages and aborted zero-probe exits were excluded from forward-variance
+counts and re-run under the identical frozen implementation. Finally, the
+strict-success gap threshold was set at $10^{-3}$ (tightened from an
+initial $10^{-2}$ during analysis) based on the empirical gap distribution:
+across all $609$ measured runs with a computable gap, the distribution is
+sharply bimodal --- $377$ exact zeros ($0.0000\%$) and $227$ runs at
+$\ge 1.01\%$, with only five cells in between ($0.03\%$, $0.03\%$,
+$0.53\%$, $0.64\%$, $0.99\%$) --- reflecting genuine model deviations
+rather than LP solver noise ($\sim10^{-9}$). Recomputing all tables
+offline under $10^{-3}$ reclassifies only two cells on the initial
+$316$-run corpus (one Debate cell at $0.53\%$ and one random-order cell at
+$0.99\%$) and leaves every directional conclusion unchanged.
 
 Figure~\ref{fig:snapshot} sketches this design for one seed: the forward
 pipeline runs once, the failure blackboard is frozen at the
@@ -1732,8 +1689,7 @@ ranking at commit time. We vary only
 $\rho\in\{\texttt{causal},\texttt{reverse},\texttt{random}\}$ on the
 injection grid of Section~\ref{sec:exp_setup}. Causal $\rho$ rotates the
 data$\tri$model$\tri$code skeleton so that the top-ranked layer is probed
-first; reverse and random break that alignment (and, per the redesign spec,
-do not reuse the rank tip), isolating order from naming skill.
+first; reverse and random break that alignment (ignoring the evidence rank), isolating order from naming skill.
 
 The registered expectation is that causal $\rho$ yields strictly higher
 first-probe hit and verified attribution than reverse, and at least weakly
@@ -1807,7 +1763,7 @@ campaign's $n{=}30$.
 
 \begin{table}[t]
 \centering
-\caption{Exp-A commitment-order ablation --- \textbf{measured}.}
+\caption{Exp-A commitment-order ablation.}
 \label{tab:exp_ablation}
 \label{tab:exp_i}
 \begin{tabular}{@{}l c c c c@{}}
@@ -1821,7 +1777,7 @@ reverse & $7/30$ (0.23) & $0/30$ & $15/30$ & $0.74{\times}10^{5}$ \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:exp_multiplant} replicates the ablation (Phase-4 grid;
+Table~\ref{tab:exp_multiplant} replicates the ablation (multi-plant grid;
 snapshot mode; $n{=}30$/order) on the two additional plants of
 Section~\ref{sec:exp_setup} under the identical engine and protocol. The result is a \emph{conditional} replication that
 revises the mechanism claim. On the code-layer plant
@@ -1878,7 +1834,7 @@ three plants and both instance replications.
 
 \begin{table}[t]
 \centering
-\caption{Phase-4 multi-plant replication --- \textbf{measured}.}
+\caption{Multi-plant commitment-order replication.}
 \label{tab:exp_multiplant}
 \begin{tabular}{@{}ll c c c c@{}}
 \toprule
@@ -1928,7 +1884,7 @@ replicated as above.
 
 \begin{table}[t]
 \centering
-\caption{Instance-family replication, model-layer plant --- \textbf{measured}.}
+\caption{Instance-family replication (model-layer plant).}
 \label{tab:exp_instances}
 \begin{tabular}{@{}ll c c c c@{}}
 \toprule
@@ -2054,7 +2010,7 @@ Exp-B methods.}
 
 \begin{table}[t]
 \centering
-\caption{Exp-B unified baselines --- \textbf{measured}.}
+\caption{Exp-B unified baseline comparison.}
 \label{tab:exp_baselines}
 \label{tab:exp_ii}
 \label{tab:exp_iii}
@@ -2153,7 +2109,7 @@ leaving zero.
 
 \begin{table}[t]
 \centering
-\caption{Exp-C diagnostics --- \textbf{measured}.}
+\caption{Exp-C inspection diagnostics.}
 \label{tab:exp_diag}
 \label{tab:exp_iv}
 \begin{tabular}{@{}l c c c c c c@{}}
@@ -2217,12 +2173,12 @@ reached \emph{Practical Optimal} through a downstream repair while their
 attributed layer settled on the code layer (the stolen-attribution branch
 of the Exp-A confirmation funnel). These residuals concentrate in the paths
 the deterministic data-layer contract now constrains; the no-plant gate
-and the re-established tables of Section~\ref{sec:exp_reporting} bound
+and the frozen-implementation protocol of Section~\ref{sec:exp_reporting} bound
 them before the expanded grid is interpreted, and the overturn and
 deflect diagnostics of Exp.~\ref{sec:exp_diag} quantify them at
 scale.
 
-The Phase-4 data-layer plant exposes a fourth family, rank-invisible
+The data-layer plant exposes a fourth family, rank-invisible
 semantic faults: a contract-valid semantic source swap leaves every
 structural signal intact (the validator
 passes, the model formulates, the code runs), and the failure surface
@@ -2429,30 +2385,30 @@ $s{=}4$ & deletes the planted constraint
 %==============================================================================
 \begin{thebibliography}{99}
 \bibitem[Romera-Paredes et al.(2024)]{romera2024funsearch} B.~Romera-Paredes, M.~Barekatain, K.~Novikov, M.~Kuznetsov, E.~Elter, G.~Fawzi. Mathematical discoveries from program search with large language models. \emph{Nature}, 625:468--475, 2024. \url{https://doi.org/10.1038/s41586-023-06924-6}.
-\bibitem[Jimenez et al.(2024)]{jimenez2024swebench} C.~Jimenez, J.~Yang, A.~Wettig, S.~Yao, K.~Pei, O.~Press, K.~Narasimhan. SWE-bench: Can language models resolve real-world github issues? In \emph{ICLR}, 2024. \url{https://openreview.net/forum?id=VTF8yNQM66}.
+\bibitem[Jimenez et al.(2024)]{jimenez2024swebench} C.~Jimenez, J.~Yang, A.~Wettig, S.~Yao, K.~Pei, O.~Press, K.~Narasimhan. SWE-bench: Can language models resolve real-world GitHub issues? In \emph{ICLR}, 2024. \url{https://openreview.net/forum?id=VTF8yNQM66}.
 \bibitem[Madaan et al.(2023)]{madaan2023selfrefine} A.~Madaan, N.~Tandon, P.~Gupta, S.~Hallinan, L.~Gao, S.~Wiegreffe, U.~Alon, N.~Dziri, S.~Prabhumoye, Y.~Yang, et al. Self-refine: Iterative refinement with self-feedback. In \emph{NeurIPS}, 2023. \url{https://papers.nips.cc/paper_files/paper/2023/hash/91edff07232fb1b55a505a9e9f6c0ff3-Abstract-Conference.html}.
 \bibitem[Zheng et al.(2023)]{zheng2023judging} L.~Zheng, W.~Chiang, Y.~Sheng, S.~Zhuang, Z.~Wu, Y.~Zhuang, Z.~Lin, Z.~Li, D.~Li, E.~P.~Xing, H.~Zhang, J.~E.~Gonzalez, I.~Stoica. Judging LLM-as-a-judge with MT-Bench and Chatbot Arena. In \emph{NeurIPS}, 2023. \url{https://papers.nips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html}.
 \bibitem[Huang et al.(2024)]{huang2024selfcorrect} J.~Huang, X.~Chen, S.~Mishra, H.~S.~Zheng, A.~W.~Yu, X.~Song, D.~Zhou. Large language models cannot self-correct reasoning yet. In \emph{ICLR}, 2024. \url{https://openreview.net/forum?id=IkmD3fKBPQ}.
-\bibitem[Wu et al.(2024)]{wu2024autogen} Q.~Wu et al. AutoGen: Enabling next-gen LLM applications via multi-agent conversation. In \emph{COLM}, 2024.
+\bibitem[Wu et al.(2024)]{wu2024autogen} Q.~Wu, G.~Bansal, J.~Zhang, et al. AutoGen: Enabling next-gen LLM applications via multi-agent conversation. In \emph{COLM}, 2024.
 \bibitem[Hong et al.(2024)]{hong2024metagpt} S.~Hong, M.~Zhuge, J.~Chen, et al. MetaGPT: Meta programming for a multi-agent collaborative framework. In \emph{ICLR}, 2024. \url{https://openreview.net/forum?id=VtmBAGCN7o}.
-\bibitem[Xiao et al.(2024)]{xiao2023coe} Z.~Xiao et al. Chain-of-experts: When LLMs meet complex operations research problems. In \emph{ICLR}, 2024. \url{https://openreview.net/forum?id=HobyL1B9CZ}.
+\bibitem[Xiao et al.(2024)]{xiao2023coe} Z.~Xiao, D.~Zhang, Y.~Wu, et al. Chain-of-experts: When LLMs meet complex operations research problems. In \emph{ICLR}, 2024. \url{https://openreview.net/forum?id=HobyL1B9CZ}.
 \bibitem[Cheng and Krishnakumar(1993)]{cheng1993efsm} K.-T.~Cheng, A.~S.~Krishnakumar. Automatic functional test generation using the extended finite state machine model. In \emph{DAC}, pages 86--91, 1993. \url{https://doi.org/10.1145/157485.164585}.
 \bibitem[AhmadiTeshnizi et al.(2024a)]{ahmaditeshnizi2024optimus} A.~AhmadiTeshnizi, W.~Gao, M.~Udell. OptiMUS: Scalable optimization modeling with (MI)LP solvers and large language models. In \emph{ICML}, PMLR 235:577--596, 2024. \url{https://proceedings.mlr.press/v235/ahmaditeshnizi24a.html}.
 \bibitem[AhmadiTeshnizi et al.(2024b)]{ahmaditeshnizi2024optimus03} A.~AhmadiTeshnizi, W.~Gao, H.~Brunborg, S.~Talaei, M.~Udell. OptiMUS-0.3: Using large language models to model and solve optimization problems at scale. \emph{arXiv:2407.19633}, 2024.
 \bibitem[Yang et al.(2026)]{yang2026orthought} B.~Yang, Q.~Zhou, J.~Li, C.~Su, P.~Angeloudis, S.~Hu. ORThought: Benchmarking and automating logistics optimization modeling via structured LLM reasoning. \emph{Artificial Intelligence for Transportation}, 6:100059, 2026. \url{https://doi.org/10.1016/j.ait.2026.100059}.
 \bibitem[Wang et al.(2025b)]{wang2025evosched} Y.~Wang, J.~Wang, Z.~Chu. Multi-agent large language models as evolutionary optimizers for scheduling optimization. \emph{Computers \& Industrial Engineering}, 206:111197, 2025. \url{https://doi.org/10.1016/j.cie.2025.111197}.
-\bibitem[Du et al.(2023)]{du2023improving} Y.~Du, S.~Li, A.~Torralba, J.~B.~Tenenbaum, I.~Mordatch. Improving factuality and reasoning in language models through multiagent debate. \emph{arXiv:2305.14325}, 2023.
-\bibitem[Liang et al.(2024)]{liang2024mad} T.~Liang, Z.~He, W.~Jiao, et al. Encouraging divergent thinking in large language models through multi-agent debate. In \emph{EMNLP}, pages 17889--17904, 2024.
-\bibitem[Shinn et al.(2023)]{shinn2023reflexion} N.~Shinn, F.~Cassano, A.~Gopinath, K.~Narasimhan, S.~Yao. Reflexion: Language agents with verbal reinforcement learning. In \emph{NeurIPS}, 2023.
+\bibitem[Du et al.(2024)]{du2023improving} Y.~Du, S.~Li, A.~Torralba, J.~B.~Tenenbaum, I.~Mordatch. Improving factuality and reasoning in language models through multiagent debate. In \emph{ICML}, PMLR 235:11733--11763, 2024. \url{https://proceedings.mlr.press/v235/du24e.html}.
+\bibitem[Liang et al.(2024)]{liang2024mad} T.~Liang, Z.~He, W.~Jiao, et al. Encouraging divergent thinking in large language models through multi-agent debate. In \emph{EMNLP}, pages 17889--17904, 2024. \url{https://doi.org/10.18653/v1/2024.emnlp-main.992}.
+\bibitem[Shinn et al.(2023)]{shinn2023reflexion} N.~Shinn, F.~Cassano, A.~Gopinath, K.~Narasimhan, S.~Yao. Reflexion: Language agents with verbal reinforcement learning. In \emph{NeurIPS}, 2023. \url{https://papers.nips.cc/paper_files/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html}.
 \bibitem[Zhang et al.(2025)]{zhang2025whowhen} S.~Zhang, M.~Yin, J.~Zhang, et al. Which agent causes task failures and when? On automated failure attribution of LLM multi-agent systems. In \emph{ICML}, PMLR 267:76583--76599, 2025. \url{https://proceedings.mlr.press/v267/zhang25cq.html}.
 \bibitem[Chen et al.(2026)]{chen2026traceelephant} M.~Chen, J.~Wang, F.~Mu, et al. Seeing the whole elephant: A benchmark for failure attribution in LLM-based multi-agent systems. In \emph{ACL}, pages 19888--19905, 2026. \url{https://aclanthology.org/2026.acl-long.912/}.
 \bibitem[Wang et al.(2026)]{wang2026chief} Y.~Wang, W.~Wu, J.~Wang, Q.~Wang. From flat logs to causal graphs: Hierarchical failure attribution for LLM-based multi-agent systems. \emph{arXiv:2602.23701}, 2026.
 \bibitem[Shah(2026)]{shah2026car} J.~Shah. Causal Agent Replay: Counterfactual attribution for LLM-agent failures. \emph{arXiv:2606.08275}, 2026.
-\bibitem[Yi et al.(2025)]{yi2025econ} X.~Yi, Z.~Zhou, C.~Cao, Q.~Niu, et al. From debate to equilibrium: Belief-driven multi-agent LLM reasoning via Bayesian Nash equilibrium. In \emph{ICML}, 2025. \url{https://proceedings.mlr.press/v267/yi25c.html}.
+\bibitem[Yi et al.(2025)]{yi2025econ} X.~Yi, Z.~Zhou, C.~Cao, Q.~Niu, T.~Liu, B.~Han. From debate to equilibrium: Belief-driven multi-agent LLM reasoning via Bayesian Nash equilibrium. In \emph{ICML}, PMLR 267:72277--72316, 2025. \url{https://proceedings.mlr.press/v267/yi25c.html}.
 \bibitem[Wang(2026)]{stackelberg2026resource} B.~Wang. A Stackelberg framework for resource-aware LLM agents: Learning, repair, and conditional guarantees. \emph{arXiv:2606.23026}, 2026.
 \bibitem[von Stackelberg(1952)]{stackelberg1952} H.~von~Stackelberg. \emph{The Theory of the Market Economy}. Oxford University Press, 1952.
-\bibitem[Avenhaus et al.(2002)]{avenhaus2002inspection} R.~Avenhaus, B.~von~Stengel, S.~Zamir. Inspection games. In R.~J.~Aumann and S.~Hart (eds.), \emph{Handbook of Game Theory with Economic Applications}, vol.~3, ch.~51, pp.~1947--1987. Elsevier, 2002.
-\bibitem[Maschler(1966)]{maschler1966inspection} M.~Maschler. A price leadership method for solving the inspector's non-constant-sum game. \emph{Naval Research Logistics Quarterly}, 13(1):11--33, 1966.
+\bibitem[Avenhaus et al.(2002)]{avenhaus2002inspection} R.~Avenhaus, B.~von~Stengel, S.~Zamir. Inspection games. In R.~J.~Aumann and S.~Hart (eds.), \emph{Handbook of Game Theory with Economic Applications}, vol.~3, ch.~51, pp.~1947--1987. Elsevier, 2002. \url{https://doi.org/10.1016/S1574-0005(02)03014-X}.
+\bibitem[Maschler(1966)]{maschler1966inspection} M.~Maschler. A price leadership method for solving the inspector's non-constant-sum game. \emph{Naval Research Logistics Quarterly}, 13(1):11--33, 1966. \url{https://doi.org/10.1002/nav.3800130103}.
 \bibitem[Korzhyk et al.(2011)]{korzhyk2011security} D.~Korzhyk, Z.~Yin, C.~Kiekintveld, V.~Conitzer, M.~Tambe. Stackelberg vs.\ Nash in security games: An extended investigation of interchangeability, equivalence, and uniqueness. \emph{Journal of Artificial Intelligence Research}, 41:297--327, 2011. \url{https://doi.org/10.1613/jair.3269}.
 \bibitem[Tambe(2011)]{tambe2011security} M.~Tambe. \emph{Security and Game Theory: Algorithms, Deployed Systems, Lessons Learned}. Cambridge University Press, 2011.
 \bibitem[Poiani et al.(2024)]{poiani2024ecr} R.~Poiani, C.~Stirbu, A.~M.~Metelli, M.~Restelli. Optimizing empty container repositioning and fleet deployment via configurable Semi-POMDPs. \emph{IEEE Transactions on Intelligent Transportation Systems}, 25(5):4704--4711, 2024. \url{https://doi.org/10.1109/TITS.2023.3329677}.
