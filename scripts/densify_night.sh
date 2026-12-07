@@ -94,8 +94,14 @@ run_campaign() {  # $1..$9: name dir plant short prob state_root prefix seed_sta
   if [ "$(usable "$dir")" -ge 30 ]; then
     echo "[densify] $name already >=30 usable; skip" >> "$NIGHT_LOG"; return 0
   fi
-  if [ "$(now_hhmm)" -gt 0630 ]; then
-    echo "[densify] past 06:30, not starting $name tonight (resume next night)" >> "$NIGHT_LOG"; return 0
+  # DeepSeek pricing (user-confirmed 2026-10): peak = Beijing Mon-Fri 09:00-12:00 &
+  # 14:00-18:00, i.e. UTC 01:00-04:00 & 06:00-10:00 on weekdays (makeup workdays
+  # like adjusted Saturdays cannot be detected; the per-campaign spend cap backstops).
+  # Never START a campaign inside a peak window; running campaigns are not interrupted.
+  local hhmm dow
+  hhmm=$(now_hhmm); dow=$(date +%u)
+  if [ "$dow" -le 5 ] && { [ "$hhmm" -ge 0100 ] && [ "$hhmm" -lt 0400 ] || [ "$hhmm" -ge 0600 ] && [ "$hhmm" -lt 1000 ]; }; then
+    echo "[densify] peak window (utc $hhmm dow=$dow), not starting $name (resume in off-peak)" >> "$NIGHT_LOG"; return 0
   fi
   echo "[densify] starting $name at $(date '+%T')" >> "$NIGHT_LOG"
   uv run --no-sync python scripts/run_p4_grid.py \
