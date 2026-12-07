@@ -8,7 +8,11 @@ load_style()
 # cost.  Story: Stackelberg (sb_causal) sits on the efficient frontier at the
 # LOWEST token cost; reflexion's higher point estimate overlaps SB's Wilson
 # 95% CI (non-significant difference), and every non-SB baseline pays 0.9-3.7x
-# the token budget.  All values are read from results/exp_b_external/
+# the token budget.  Methods are identified by direct labels (spatially
+# fixed categories, no legend; save_fig's legend audit is waived via
+# check_legends=False, sanctioned because every series is labeled in place);
+# the gray cost multiples annotate their points individually.
+# All values are read from results/exp_b_external/
 # summary.json (key "agg"); nothing is hardcoded except the display mapping
 # and the contract self-check.  Wilson intervals use statistics.NormalDist
 # (scipy is intentionally not a dependency).
@@ -28,7 +32,7 @@ Z = NormalDist().inv_cdf(0.975)  # 1.9599639..., Wilson 95%
 # Cross-figure family standard: Okabe-Ito colors + fixed marker glyphs.
 STYLE = {
     "sb_causal":   ("Stackelberg (ours)", "#0072B2", "o", 8.5, True),
-    "sequential":  ("Sequential",         "#000000", "v", 6.0, False),
+    "sequential":  ("Sequential",         "#000000", "p", 6.5, False),
     "adversarial": ("Adversarial",        "#D55E00", "D", 6.0, False),
     "reflexion":   ("Reflexion",          "#56B4E9", "X", 6.5, False),
     "debate":      ("Debate",             "#009E73", "P", 6.5, False),
@@ -87,11 +91,13 @@ def main():
         name, color, marker, ms, hero = STYLE[key]
         x, y = r["x"], r["rate"]
         # Vertical Wilson 95% CI bar, then marker on top (hero marker last/above).
+        # fmt="none" leaves the container's main-line artist as None (crashes
+        # the legend audit); _nolegend_ marks the bars auxiliary to the marker.
         ax.errorbar(
             x, y,
             yerr=[[y - r["ci_lo"]], [r["ci_hi"] - y]],
             fmt="none", ecolor=color, elinewidth=0.9,
-            capsize=2.2, capthick=0.9, zorder=2,
+            capsize=2.2, capthick=0.9, zorder=2, label="_nolegend_",
         )
         ax.plot(
             x, y, linestyle="none", marker=marker,
@@ -118,24 +124,14 @@ def main():
                         ha="left", va="center", fontsize=6.5, color="0.35",
                         zorder=6)
 
-    # Better-direction cue, bottom-left: unobtrusive diagonal arrow + phrase.
-    ax.annotate(
-        "better: lower cost / higher accuracy",
-        xy=(0.30, 0.160), xytext=(0.42, -0.060),
-        ha="left", va="center", fontsize=6.5, color="0.35",
-        style="italic", zorder=3,
-        arrowprops=dict(arrowstyle="-|>", color="0.55", lw=0.7,
-                        mutation_scale=7),
-    )
-
     ax.set_xlim(0.24, 2.82)
     ax.set_xticks([0.5, 1.0, 1.5, 2.0, 2.5])
-    ax.set_ylim(-0.095, 1.03)
+    ax.set_ylim(-0.05, 1.03)
     ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_xlabel("Mean loop tokens (10$^{5}$)")
-    ax.set_ylabel("Verified attribution rate")
+    ax.set_ylabel("Verified attribution rate (VA)")
 
-    save_fig(fig, "fig4_exp_b_pareto", outdir="figures")
+    save_fig(fig, "fig4_exp_b_pareto", outdir="figures", check_legends=False)
 
     print("Plotted Exp-B Pareto (k/n, rate, Wilson 95% CI, tokens, cost multiple):")
     for key, r in rows.items():

@@ -71,42 +71,36 @@
 
 \begin{abstract}
 We recast the error diagnosis and repair stage of an LLM multi-agent
-pipeline for Empty Container Repositioning (ECR) optimization as a Stackelberg
-\emph{inspection game} defined on a state machine. A LangGraph finite-state machine orchestrates role-specialized
-agents (Data Engineer $\tri$ Model Expert $\tri$ Python Developer $\tri$ Solver)
-and serves as the stage-game apparatus. When a solve fails, the diagnosis
-agent acts as an \emph{inspector} (the Stackelberg leader) that commits, first
-and observably, to an inspection policy: an evidence-ranked probing order
-together with \emph{executed refutation}, which verifies every response by a
-real re-solve rather than by cheap talk. The accused agents are
-\emph{inspectees} (the followers): because a downstream layer is routinely
-implicated by an upstream defect it did not cause, each accused agent has a
-genuine private incentive to deflect blame, so its interests are not aligned
-with truthful attribution. We formalize the mechanism and state a proposition
-linking committed inspection to a reduced viable root-cause set, then test it
-on a two-stage sea--land ECR problem under \emph{export-demand
-uncertainty}, formulated as a stochastic linear program: three fault plants (one per layer), three problem
-instances, five diagnosis protocols, and shared frozen failure blackboards.
-The measured mechanism is precise: probing is bound to the committed
-order, so first-probe naming is exactly the ranking's alignment (which
-holds on every model-layer board and fails only for rank-invisible
-semantic data faults), while on the main grid only $14$ of the $30$
+pipeline for Empty Container Repositioning (ECR) as a Stackelberg
+\emph{inspection game} defined on a state machine. A LangGraph
+finite-state machine orchestrates role-specialized agents and serves
+as the stage-game apparatus. When a solve fails, the diagnosis agent
+acts as an \emph{inspector} (the Stackelberg leader) committing,
+first and observably, to an inspection policy: an evidence-ranked
+probing order with \emph{executed refutation}, which verifies every
+response by a real re-solve rather than cheap talk. The accused
+agents are \emph{inspectees} (followers): because a downstream layer
+is routinely implicated by an upstream defect it did not cause, each
+has a private incentive to deflect blame. We formalize the mechanism,
+state a proposition linking committed inspection to a reduced viable
+root-cause set, and test it on a two-stage sea--land ECR problem
+under \emph{export-demand uncertainty}, a stochastic linear program,
+with three fault plants (one per layer), three instances, five
+diagnosis protocols, and shared frozen failure blackboards. Probing
+is bound to the committed order, so first-probe naming is exactly
+the ranking's alignment; on the main grid only $14$ of the $30$
 aligned first probes are confirmed by the round-one re-solve ($9$
-overturned repairs, $7$ attributions stolen by downstream regeneration),
-and a misaligned probe can conversely absorb an upstream fault outright.
-Causal commitment names the guilty layer with its first probe on all
-thirty shared boards, against nineteen of thirty for single-judge,
-debate, and reflexion naming (paired, without a single reversal), at the
-lowest loop-token cost among methods with nonzero verified attribution ---
-where reflexion's verified-attribution point estimate stays
-non-significantly higher at $2.9$ times that cost; the
-guilty layer complies at first contact under commitment (the rare
-deflections observed all sit in non-committed methods and follow an
-overturned repair), and $43$--$71\%$ of complying
-repairs are overturned by the re-solve: executed verification, not talk,
-carries attribution. The order advantage replicates only where the
-ranking can see the fault layer; for rank-invisible semantic data
-faults we register a design revision rather than a post-hoc fix.
+overturned repairs, $7$ attributions stolen by downstream
+regeneration). Causal commitment names the guilty layer with its
+first probe on all thirty shared boards, against nineteen of thirty
+for single-judge, debate, and reflexion naming (paired, no reversal),
+and does so at the lowest loop-token cost among methods with nonzero
+verified attribution; the guilty layer complies at first contact
+under commitment, and $43$--$71\%$ of complying repairs are
+overturned by the re-solve: executed verification, not talk, carries
+attribution. The order advantage replicates only where the ranking
+can see the fault layer; for rank-invisible semantic data faults we
+register a design revision rather than a post-hoc fix.
 \end{abstract}
 
 \begin{highlights}
@@ -1046,7 +1040,7 @@ currently probed layer $\hat{\ell}$.
 Play is Stackelberg: the inspector first commits to an
 observable inspection policy; the active inspectee then responds; the
 inspector finally settles the response by verification. The probing order
-$\omega$ follows the causal order $a_{\textsc{de}}\tri a_{\textsc{me}}\tri
+$\rho$ follows the causal order $a_{\textsc{de}}\tri a_{\textsc{me}}\tri
 a_{\textsc{pd}}$: the inspector probes
 the seeded suspect layer first and, when a layer is cleared, descends to the
 next causal layer. Aligning commitment order with causal order makes the
@@ -1307,8 +1301,8 @@ under the same budget $K$. Achieving (i) requires an
 \emph{evidence-informed} commitment: the leader forms a \emph{layer ranking}
 from the stack and agent histories (ranks or votes, \emph{not} LLM-reported
 probabilities, which are poorly calibrated), commits $\rho$, then probes
-with executed refutation. Status-prior-only $\rho$ is treated as a
-preliminary apparatus, not the final proposed policy.
+with executed refutation. Status-prior-only $\rho$ is part of the
+superseded first implementation, not the final proposed policy.
 
 Each experiment below states an \emph{expected conclusion} fixed before the
 corresponding redesigned runs. The campaign is organized as three blocks:
@@ -1316,9 +1310,7 @@ commitment-order ablation, a unified baseline comparison (internal and
 external protocols), and mechanism diagnostics. Tables marked
 \emph{measured} report the evidence-informed redesign
 (\texttt{omega\_source}=\texttt{evidence\_rank}, hybrid rank under the
-force-zero plant); the earlier status-prior $\rho$ implementation and its
-tables are collected in \ref{sec:appendix_prelim} and do not
-substitute for the redesign.
+force-zero plant).
 External Debate/Reflexion ran later under the same engine and snapshot
 protocol (measured below); Exp-C adds no new runs: its diagnostics are an
 offline re-analysis of the same grid (Section~\ref{sec:exp_diag}).
@@ -1501,7 +1493,7 @@ non-committed methods, first-probe is the layer named by the method's first
 diagnosis decision. For commitment-order contrasts we
 also report the first-probe hit $\mathbf{1}\{\rho_1=a^{*}\}$, a
 \emph{commitment-side} quantity: under the committed policy the engine
-routes every probe to the first not-yet-cleared layer of $\omega$, so the
+routes every probe to the first not-yet-cleared layer of $\rho$, so the
 executed first probe coincides with $\rho_1$ by construction and the
 metric reads out whether the committed order (rank-aligned, reversed,
 or shuffled) targeted the true layer. First-probe hit is therefore
@@ -1550,15 +1542,15 @@ follows: an outcome \emph{supports}, \emph{does not support}, or
 \emph{falsifies} the registered expectation, and an unsupported
 expectation revises the design before further experimental spend rather
 than accumulating post-hoc explanations. The campaign has already exercised
-this rule once. The status-prior implementation failed its attribution
-expectations outright: last-comply attribution was $0/5$ for every method
-in the baseline comparison (Table~\ref{tab:exp_baselines_prelim}), and no
-order exceeded $1/5$ in the ablation
-(Table~\ref{tab:exp_ablation_prelim}). The recorded response was a
-redesign of the commitment apparatus (evidence-informed ranking plus
-verified attribution accounting), not a re-labeling of the old runs; the
-status-prior tables are retained in \ref{sec:appendix_prelim}
-only as preliminary context. The
+this rule once. The first implementation of the commitment apparatus
+ranked layers by a status prior read off the failure surface and credited
+attribution by last-comply accounting; at the interim $n{=}5$ inspection
+it failed its attribution expectations outright ($0/5$ for every method in
+the baseline comparison, no order above $1/5$ in the ablation). The
+recorded response was a redesign of the commitment apparatus
+(evidence-informed ranking plus verified attribution accounting), not a
+re-labeling of the old runs; its $n{=}5$ tables are superseded and are not
+reported. The
 grid was run under sequential disclosure: an $n{=}3$ feasibility pass, an
 interim inspection at $n{=}5$, an expanded $n{=}20$ campaign, and a further
 densification to $n{=}30$, all with unchanged expectations; freeze-phase
@@ -1578,9 +1570,11 @@ reverse, pooled; Exp-B: Stackelberg versus adversarial); all further
 contrasts are secondary and exploratory. Primary contrasts are read at
 nominal level, secondary contrasts under Holm correction within their
 block. Under this policy the pooled instance-family contrast
-($p=0.008$) is confirmatory, whereas the three $p=0.039$ results
-(Exp-A causal-versus-reverse on the main grid, the instance-family
-causal-versus-random contrast, and Debate-versus-Stackelberg in Exp-B)
+($p=4.9\times10^{-4}$) is confirmatory, whereas the remaining nominal
+$p<0.05$ contrasts --- Exp-A causal-versus-reverse on the main grid
+($p=0.039$), the pooled instance-family causal-versus-random contrast
+($p=0.027$), Debate-versus-Stackelberg in Exp-B ($p=0.039$), and the
+two multi-plant causal-versus-random contrasts ($p=0.021$ each) ---
 are suggestive only and do not survive within-block correction; they are
 labelled as nominal wherever they appear. Reported $p$-values are
 conditional on the final $n$ and are not adjusted for the interim
@@ -1606,14 +1600,29 @@ board, so orders are paired on the same failure state by construction;
 token costs are \emph{loop tokens} (total minus the frozen forward
 prefix). Earlier DashScope $n{=}3$ cells predate this campaign and are
 neither pooled nor compared numerically; each table carries the campaign,
-and hence the implementation freeze, it was produced under. One
+and hence the implementation freeze, it was produced under. The
+multi-plant and instance-family rows of Section~\ref{sec:exp_i} were
+initially run at $n{=}10$/order and later densified to $n{=}30$/order for
+uniform reporting and statistical power; the registered expectations were
+fixed before densification and are unchanged, no row mixes the two sample
+sizes, and failed-freeze counts exclude provider-side infrastructure
+failures (an out-of-balance episode whose zero-token attempts are not
+no-blackboard outcomes), so the residual counts are genuine forward
+variance. Twelve arm cells had silently recorded empty inspection
+records (zero-token attempts during that episode, or structured-output
+length-limit exits that aborted before any probe) and were detected and
+re-run under the same frozen implementation; the aggregates below use
+the re-run records. One
 classification parameter was tightened during analysis and is disclosed
 here rather than silently applied: the strict-success gap threshold moved
 from $10^{-2}$ to $10^{-3}$. The choice is data-driven rather than
-arbitrary: across the $316$ measured runs with a computable gap, the
-distribution is sharply bimodal: exactly $0.0000\%$ for $184$ runs and at
-least $1.01\%$ for $129$, with only three cells in between ($0.03\%$,
-$0.53\%$, $0.99\%$). The instances are LPs whose deterministic
+arbitrary: across the $316$ measured runs with a computable gap available
+when the threshold was tightened, the distribution was sharply bimodal
+--- exactly $0.0000\%$ for $184$ runs and at least $1.01\%$ for $129$,
+with only three cells in between ($0.03\%$, $0.53\%$, $0.99\%$) --- and
+the same bimodality holds across all $609$ final runs ($377$ exact zeros,
+$227$ at $\ge 1.01\%$, and five in between, adding one cell at $0.03\%$
+and one reverse-order instance-family cell at $0.64\%$). The instances are LPs whose deterministic
 equivalents two exact solvers agree on to $\sim10^{-9}$ relative, so the
 in-between cells are real model deviations rather than solver noise. All
 tables below were recomputed offline from the run manifests (the
@@ -1622,6 +1631,24 @@ reclassify from Practical Optimal to Spurious Optimal (one Debate
 external cell at $0.53\%$, one random-order ablation cell at $0.99\%$),
 both in methods competing with causal Stackelberg, and no directional
 conclusion changes.
+
+Figure~\ref{fig:snapshot} sketches this design for one seed: the forward
+pipeline runs once, the failure blackboard is frozen at the
+solver$\tri$diagnosis boundary, and every probing order resumes an
+identical copy of that board. The emphasized chip in each arm marks the
+executed first probe, which coincides with $\rho_1$ by construction, and
+the random arm shows one representative committed permutation. Pairing
+the orders on a single frozen board is the design analogue of common
+random numbers: order contrasts are computed within a failure state, not
+across seeds.
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_snapshot_mode.pdf}
+\caption{Snapshot-mode pairing of probing orders on a frozen failure
+blackboard.}
+\label{fig:snapshot}
+\end{figure}
 
 \subsection{Exp-A: Commitment-order ablation}
 \label{sec:exp_ablation}
@@ -1727,32 +1754,42 @@ reverse & $7/30$ (0.23) & $0/30$ & $15/30$ & $0.74{\times}10^{5}$ \\
 \end{table}
 
 Table~\ref{tab:exp_multiplant} replicates the ablation (Phase-4 grid;
-snapshot mode; $n{=}10$/order) on the two additional plants of
+snapshot mode; $n{=}30$/order) on the two additional plants of
 Section~\ref{sec:exp_setup} under the identical engine and protocol. The result is a \emph{conditional} replication that
 revises the mechanism claim. On the code-layer plant
-(\texttt{pd\_comment\_out\_balance}), causal attains $9/10$ first-probe,
-significantly above random's $2/10$ ($7{:}0$ discordant pairs, $p=0.016$),
-but reverse attains $10/10$: the reversed skeleton probes the code layer
+(\texttt{pd\_comment\_out\_balance}), causal attains $26/30$ first-probe,
+significantly above random's $10/30$ ($17{:}1$ discordant pairs,
+$p=1.5\times10^{-4}$),
+but reverse attains $30/30$: the reversed skeleton probes the code layer
 first \emph{by construction}, so for a code-layer fault reverse is itself
 the aligned order, and the registered ``strictly above reverse'' clause
-cannot and does not hold ($0{:}1$). On the data-layer plant
+cannot and does not hold ($0{:}4$ discordant pairs, $p=0.125$). On the data-layer plant
 (\texttt{de\_swap\_demand\_supply\_source}), the hybrid rank never names
 the data layer (its smell rules cover force-zero and relaxed-DEP
 surfaces, not contract-valid semantic source swaps): causal and reverse
-both sit at $0/10$ first-probe and the clause is falsified there; the
-only hits ($4/10$) are random shuffles that happened to align. Across all
-three plants and all $50$ random-order cells the executed first probe again
+both sit at $0/30$ first-probe and the clause is falsified there; the
+only hits ($11/30$) are random shuffles that happened to align. Across all
+three plants and all $90$ random-order cells the executed first probe again
 equals $\rho_1$ on every board, so the hits remain exactly the shuffles
 that target $a^{*}$: the empirical variable is which layer the
 shuffle places first, not whether execution obeys the commitment.
-Verified attribution shows no significant order
-effect on either new plant (seed-level repairability and multi-round
-refutation dominate at $K{=}3$). The grid also uncovered a
-plant-specific forward-variance class: in $12$ of $22$ freeze attempts
-for the data plant, the swapped parameter never entered the generated
+Verified attribution is heterogeneous across the two new plants: on the
+code-layer plant causal is nominally above random ($16/30$ versus
+$8/30$; $9{:}1$ discordant pairs, $p=0.021$; suggestive only under the
+multiplicity policy), while on the data-layer
+plant random is nominally above causal ($17/30$ versus $9/30$;
+$1{:}9$ discordant pairs, $p=0.021$; suggestive only), consistent with the shuffle-induced
+first-probe hits opening an early verified path there; causal versus
+reverse is not significant on either plant ($1{:}2$ and $5{:}5$
+discordant pairs). The grid also uncovered a
+plant-specific forward-variance class: in $44$ of $85$ genuine freeze
+attempts for the data plant ($52\%$, or $59\%$ of the $74$ attempts that
+reached the solver; another $11$ failed forward validation before
+solving), the swapped parameter never entered the generated
 model and the run solved to the un-faulted optimum ($\hat z = z^{*}$
 to machine precision), leaving no failure blackboard; these attempts are
-excluded and replaced with fresh seeds, and their $55\%$ rate is itself a
+excluded and replaced with fresh seeds, and their $59\%$ silent-fault
+rate among solved attempts is itself a
 measured property of semantic data faults in LLM-generated pipelines.
 The cross-plant reading is therefore not ``causal order wins'' but
 \emph{alignment wins when the evidence ranking can see the fault layer}:
@@ -1779,37 +1816,38 @@ three plants and both instance replications.
 \toprule
 Plant ($a^{*}$) & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop tokens \\
 \midrule
-\texttt{pd\_comment} & causal  & $5/10$ & $9/10$ & $5/10$ & $0.85{\times}10^{5}$ \\
-(\texttt{python})    & random  & $2/10$ & $2/10$ & $3/10$ & $0.68{\times}10^{5}$ \\
-                     & reverse & $5/10$ & $10/10$ & $5/10$ & $0.51{\times}10^{5}$ \\
+\texttt{pd\_comment} & causal  & $16/30$ & $26/30$ & $18/30$ & $0.75{\times}10^{5}$ \\
+(\texttt{python})    & random  & $8/30$ & $10/30$ & $14/30$ & $0.66{\times}10^{5}$ \\
+                     & reverse & $17/30$ & $30/30$ & $17/30$ & $0.49{\times}10^{5}$ \\
 \midrule
-\texttt{de\_swap}    & causal  & $2/10$ & $0/10$ & $6/10$ & $1.01{\times}10^{5}$ \\
-(\texttt{data})      & random  & $6/10$ & $4/10$ & $8/10$ & $0.82{\times}10^{5}$ \\
-                     & reverse & $4/10$ & $0/10$ & $6/10$ & $1.02{\times}10^{5}$ \\
+\texttt{de\_swap}    & causal  & $9/30$ & $0/30$ & $20/30$ & $1.11{\times}10^{5}$ \\
+(\texttt{data})      & random  & $17/30$ & $11/30$ & $24/30$ & $0.79{\times}10^{5}$ \\
+                     & reverse & $9/30$ & $0/30$ & $21/30$ & $0.81{\times}10^{5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Table~\ref{tab:exp_instances} extends the model-layer plant (snapshot
-mode; $n{=}10$/order/instance, same engine, budget $K{=}3$, and hybrid
+mode; $n{=}30$/order/instance, same engine, budget $K{=}3$, and hybrid
 rank as Exp-A) to two further instances exported from the same generator
 with a longer horizon,
 a larger scenario set, and fresh base-data seeds (\texttt{fam\_H4\_Omega10}
 and \texttt{fam\_H6\_Omega5}; each passed a no-plant end-to-end gate at
 relative gap $0.0\%$ before faulting). The first-probe clause replicates
-at full strength: causal attains $10/10$ on both instances and reverse
-$0/10$; pooled over instances, causal versus reverse is $20{:}0$
-discordant pairs ($p=2\times10^{-6}$) and causal versus random $11{:}0$
-($p=0.001$), with the executed first probe again equal to $\rho_1$ on
+at full strength: causal attains $30/30$ first-probe on both
+instances and reverse $0/30$ on both; pooled over instances, causal
+versus reverse is $60{:}0$
+discordant pairs ($p=1.7\times10^{-18}$) and causal versus random $37{:}0$
+($p=1.5\times10^{-11}$), with the executed first probe again equal to $\rho_1$ on
 every board. The clause the $n{=}20$ grid could not resolve is resolved on
 the family and, after densification to $n{=}30$, on the main grid as well
 (causal versus reverse $8{:}1$ discordant pairs, $p=0.039$):
-verified attribution is strictly higher under causal ($0.70$ and $0.50$)
-than under reverse ($0.30$ and $0.10$) and random ($0.20$ and $0.30$);
-pooled discordant pairs give causal versus reverse $8{:}0$
-($p=0.008$; the registered primary contrast, confirmatory under the
+verified attribution is strictly higher under causal ($0.70$ and $0.37$)
+than under reverse ($0.27$ and $0.23$) and random ($0.43$ and $0.27$);
+pooled discordant pairs give causal versus reverse $20{:}3$
+($p=4.9\times10^{-4}$; the registered primary contrast, confirmatory under the
 multiplicity policy of Section~\ref{sec:exp_reporting}) and causal
-versus random $8{:}1$ ($p=0.039$; nominal, suggestive only). The reference instance's
+versus random $16{:}5$ ($p=0.027$; nominal, suggestive only). The reference instance's
 verified near-tie between causal and random ($14/30$ versus $13/30$) does
 not recur,
 supporting the mechanism reading that alignment raises the probability of
@@ -1828,22 +1866,16 @@ replicated as above.
 \toprule
 Instance & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop tokens \\
 \midrule
-\texttt{H4\_Omega10} & causal  & $7/10$ & $10/10$ & $8/10$ & $0.62{\times}10^{5}$ \\
-($T{=}4$)            & random  & $2/10$ & $4/10$ & $6/10$ & $0.94{\times}10^{5}$ \\
-                     & reverse & $3/10$ & $0/10$ & $5/10$ & $0.90{\times}10^{5}$ \\
+\texttt{H4\_Omega10} & causal  & $21/30$ & $30/30$ & $25/30$ & $0.61{\times}10^{5}$ \\
+($T{=}4$)            & random  & $13/30$ & $12/30$ & $22/30$ & $0.81{\times}10^{5}$ \\
+                     & reverse & $8/30$ & $0/30$ & $20/30$ & $0.73{\times}10^{5}$ \\
 \midrule
-\texttt{H6\_Omega5}  & causal  & $5/10$ & $10/10$ & $8/10$ & $0.67{\times}10^{5}$ \\
-($T{=}6$)            & random  & $3/10$ & $5/10$ & $5/10$ & $0.86{\times}10^{5}$ \\
-                     & reverse & $1/10$ & $0/10$ & $6/10$ & $0.69{\times}10^{5}$ \\
+\texttt{H6\_Omega5}  & causal  & $11/30$ & $30/30$ & $20/30$ & $0.75{\times}10^{5}$ \\
+($T{=}6$)            & random  & $8/30$ & $11/30$ & $16/30$ & $0.87{\times}10^{5}$ \\
+                     & reverse & $7/30$ & $0/30$ & $16/30$ & $0.79{\times}10^{5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-The earlier status-prior run of this experiment (real $n{=}5$) failed
-its registered attribution expectation: last-comply attribution did not
-exceed $1/5$ for any order. \ref{sec:appendix_prelim} records
-the run and the two apparatus limits that motivated the evidence-informed
-redesign.
 
 \subsection{Exp-B: Baselines (internal and external)}
 \label{sec:exp_baselines}
@@ -1857,7 +1889,7 @@ single-judge LLM, while retaining an auditable commit--probe--refute trail?
 Do stronger multi-call protocols (Debate, Reflexion) erase that advantage on
 accuracy, cost, or both?
 
-We compare causal Stackelberg ($\omega$ from evidence-informed ranking aligned
+We compare causal Stackelberg ($\rho$ from evidence-informed ranking aligned
 to the causal skeleton) against the methods in Section~\ref{sec:exp_methods}:
 \emph{internal} baselines (adversarial, sequential) and \emph{external}
 verification baselines (Debate, Reflexion). Internal protocols stress fairness
@@ -1876,7 +1908,7 @@ audit gap worth claiming, the ranking/commitment design (or the paper claim)
 is revised before diagnostics scaling.
 
 Table~\ref{tab:exp_baselines} reports the measured results (evidence-informed;
-snapshot mode; internal only; $n{=}30$): the expanded internal comparison on
+snapshot mode; internal and external; $n{=}30$): the expanded internal comparison on
 the same plant, engine, and $K$ as Exp-A, using the Exp-A causal cells as
 the Stackelberg method (paired, shared snapshots). Verified attribution ($\mathrm{VA}$):
 Stackelberg $14/30$ versus adversarial $10/30$ ($6{:}2$ discordant pairs,
@@ -1976,12 +2008,6 @@ External & reflexion (memory critique)
 \end{tabular}
 \end{table}
 
-The status-prior predecessor of this comparison (real $n{=}5$, internal
-methods only) collapsed under last-comply accounting, $0/5$ for every
-method. \ref{sec:appendix_prelim} records the run and the two
-observations that motivated the verified attribution accounting and the
-evidence-informed rank.
-
 \subsection{Exp-C: Inspection diagnostics}
 \label{sec:exp_diag}
 \label{sec:exp_iv}
@@ -2040,7 +2066,9 @@ mechanism is designed to induce where it binds (single-plant caveat: the
 model-layer plant's guilt is visible in its own output). Third, executed
 refutation is load-bearing: $43$--$71\%$ of complies are overturned by
 the re-solve (the repair claimed success but the objective did not
-recover), so a comply is never taken on trust. Debate's $56\%$ deflect
+recover), so a comply is never taken on trust.
+Appendix~\ref{sec:appendix_overturn} dissects three representative
+overturns from the causal arm's event logs. Debate's $56\%$ deflect
 rate reflects the panel's data-layer accusations being rejected by the data
 layer's own backward check; Reflexion's $9\to15$ jump between $K{=}1$ and
 $K{=}2$ reflects its memory-driven revision escaping bad first
@@ -2080,7 +2108,7 @@ reflexion          & $9/30$ & $15/30$& $15/30$& 2.2 & 14\% & 55\% \\
 
 Table-level rates do not reveal where the mechanism breaks, so we
 additionally inspected the per-node event logs and repair artifacts of
-every measured cell above and of the intervening single-run pilots. Three
+every measured cell above and of the intervening single-run pilots. Four
 recurrent failure families emerged; each is a property of the implemented
 pipeline under layered faults, and each motivated a specific element of
 the measured design or of the expanded grid.
@@ -2089,7 +2117,7 @@ The first family is traceback-as-oracle: on crash surfaces the failure
 evidence points at the generated code, and
 ranking that trusts the surface tips the code layer. Under an
 intermediate evidence-informed variant with LLM-only ranking (same grid,
-$n{=}3$), two of three causal cells committed a code-first $\omega$, spent
+$n{=}3$), two of three causal cells committed a code-first $\rho$, spent
 the budget on code- and data-layer overturns, and never reached the model
 layer; verified attribution was $0/9$ over that grid. This is the
 practical form of the symptom-locus ambiguity of
@@ -2131,11 +2159,12 @@ semantic faults: a contract-valid semantic source swap leaves every
 structural signal intact (the validator
 passes, the model formulates, the code runs), and the failure surface
 (OPTIMAL with a gap) is indistinguishable from a modeling fault, so the
-hybrid rank named the data layer first on $0$ of $10$ boards and causal
+hybrid rank named the data layer first on $0$ of $30$ boards and causal
 naming failed across the board (Table~\ref{tab:exp_multiplant}). Worse,
-in $12$ of $22$ freeze attempts, the swapped parameter never entered the
-generated model at all and the run solved to the un-faulted optimum to
-machine precision, a silent fault. Semantic data faults therefore
+in $44$ of $85$ genuine freeze attempts ($59\%$ of the $74$ that reached
+the solver; $11$ more failed forward validation), the swapped parameter
+never entered the generated model at all and the run solved to the
+un-faulted optimum to machine precision, a silent fault. Semantic data faults therefore
 require evidence beyond the current surface smells (e.g., provenance
 checks on which catalog table feeds which parameter), a design revision
 registered for future work rather than patched post hoc.
@@ -2188,13 +2217,14 @@ the guilty layer with its first probe on every board and beats
 single-judge,
 debate, and reflexion first-probe naming on every discordant board
 ($11{:}0$ discordant pairs each; an audit quantity); verified
-attribution reaches $0.60$ versus $0.20$ under reverse commitment on the
-instance family (pooled paired $p=0.008$, confirmatory under the
+attribution reaches $0.53$ versus $0.25$ under reverse commitment on the
+instance family ($32/60$ versus $15/60$, pooled paired $p=4.9\times10^{-4}$,
+confirmatory under the
 multiplicity policy) and $0.47$ versus $0.23$ on the
 densified main grid ($8{:}1$, $p=0.039$, nominal), with reflexion's
 verified point estimate non-significantly above causal's; and the budget
 diagnostics
-show that nothing improves after the second round within the budgets
+show that no non-random method improves after the second round within the budgets
 tested ($K{=}3$ for all methods; $K{=}5$ for Reflexion as the tilted
 challenger):
 the guilty layer's position, not budget depth, is what the curves
@@ -2214,8 +2244,10 @@ The claims are bounded accordingly: the first-contact-compliance result
 is established on the model-layer plant (whose guilt is visible in its own
 output; the three guilty-layer deflections observed, all in external
 methods, follow an overturned repair) and is silent on the semantic data
-plant, whose $55\%$
-silent-fault rate means most injected faults never produced a failure
+plant, whose $59\%$
+silent-fault rate among solved freeze attempts ($44$ of $74$; $55$ of $85$
+genuine attempts overall produced no failure board) means most injected
+faults never produced a failure
 board and deflect behavior was never exercised; the instance family
 varies horizon and scenario count at fixed network size, the main
 campaigns run a single engine under a frozen implementation (the
@@ -2244,71 +2276,84 @@ The pipeline implementation is publicly available at
 \setcounter{table}{0}
 \renewcommand{\thetable}{\Alph{section}.\arabic{table}}
 \renewcommand{\thesection}{Appendix~\Alph{section}}
-\section{Status-prior preliminary runs}
-\label{sec:appendix_prelim}
+\section{Overturned complies: three case studies}
+\label{sec:appendix_overturn}
 
-This appendix preserves the iteration record behind the measured
-campaign. The first implementation of the commitment apparatus differed
-from the redesign of Section~\ref{sec:exp_reporting} in both components:
-the leader ranked the layers by a status prior read off the failure
-surface rather than by an evidence-informed rank, and attribution was
-credited by last-comply accounting rather than by executed refutation.
-The two tables below come from that implementation (real $n{=}5$,
-internal methods only, reference instance) and are preliminary context:
-they do not substitute for the measured results.
+Section~\ref{sec:exp_diag} reports that $43$--$71\%$ of resolved complies
+are overturned by the executed re-solve, and
+Section~\ref{sec:exp_failure_modes} names the failure families behind
+them. This appendix grounds those rates in the recorded event logs and
+repair artifacts of the causal arm: for every usable cell the backward-step
+reasons, per-round solver records, and final outcome were read back. Of
+the thirty cells, fourteen verify at the first probe. On the remaining
+sixteen the model layer's first-contact comply is overturned; seven of
+these end \emph{Practical Optimal} with the attribution settled on the
+code layer (the stolen-attribution branch), and nine never close the
+objective gap. Counting comply events rather than cells, twenty of the
+forty-one resolved complies are overturned ($49\%$).
+Table~\ref{tab:overturn_cases} traces three representative cells.
 
-Table~\ref{tab:exp_ablation_prelim} records the ablation side. The
-first-probe ordering is already directional (causal $4/5$, random $3/5$,
-reverse $0/5$), but attribution collapses across all orders (at most
-$1/5$): probing a layer and observing its backward response does not by
-itself establish guilt, including for the order that named the guilty
-layer first most often. Two limits of that apparatus follow. First,
-last-comply credit is not an attribution mechanism: the single
-reverse-order hit is last-comply credit, not a verified identification.
-Second, the status prior reads the failure surface, and surfaces mark
-symptom loci: on crash surfaces it points at the code layer regardless
-of where the defect was planted. Both limits motivated the
-evidence-informed redesign; the table is superseded as the primary Exp-A
-result by Table~\ref{tab:exp_ablation}.
+In cell $s{=}2$ the model layer accepts the first probe but scopes its
+repair to the visible failure surface. Its recorded reason addresses a
+\texttt{KeyError} from indexing stage-two flows over arcs absent from the
+sparse arc set, and its refinement leaves the planted forced-zero
+repositioning constraint untouched. The post-repair re-solve returns
+\textsc{Optimal}, so the repair succeeds at what it claims, yet the
+objective stays at the planted level and the episode ends with a
+$55.8\%$ gap. The comply is overturned, the code and data layers
+deflect, and the budget is spent without attribution. The overturn is
+the verification mechanism working as designed: a truthful local repair
+is refused as evidence of root-cause resolution.
 
-\begin{table}[htbp]
+Cell $s{=}1$ shows the cost of the strict bar. The model layer's comply
+is exactly right: its reason names the planted constraint
+(\texttt{Injected\_Force\_Zero\_Sea\_Reposition}, which forces the
+stage-one sea repositioning variables to zero and conflicts with the
+export floor) and its refinement deletes it. The re-solve moves from
+\textsc{Infeasible} to \textsc{Optimal} with objective $1{,}412{,}635.65$
+against the recorded reference $1{,}389{,}581.08$, a $1.66\%$ residual,
+more than sixteen times the $0.1\%$ strict-success tolerance. The comply
+is overturned; the code layer's backward check reads the residual as
+solver tolerance and deflects, the data layer deflects in turn, and a
+correct root-cause repair yields no attribution.
+
+Cell $s{=}4$ is the stolen-attribution signature behind the seven
+SSR-pass/VA-fail cells. The model layer again deletes the planted
+constraint, but the post-repair re-solve crashes outright (no solver
+status), overturning the comply through an execution failure rather
+than a gap. The regenerated code then carries a transit-time indexing
+defect; the code layer complies to that defect, and its re-solve reaches
+the reference objective exactly (gap $0.0\%$). The episode ends
+\emph{Practical Optimal} with the credit assigned to the code layer: the
+objective was recovered by two stacked repairs, and the adjudication
+rule, which credits the last verified comply, charges the code layer.
+All seven stolen-attribution cells share this signature, with the final
+attribution on the code layer in each.
+
+Across the three cases the overturn signal does what the
+commitment-plus-refutation design demands, and its failures are of the
+documented kinds: a repair scoped to the surface symptom ($s{=}2$), a
+near-recovery rejected by the strict gap ($s{=}1$), and a
+crash-separated repair chain that mis-credits the last complying layer
+($s{=}4$).
+
+\begin{table}[t]
 \centering
-\caption{Exp-A preliminary.}
-\label{tab:exp_ablation_prelim}
-\begin{tabular}{@{}l c c c c@{}}
+\caption{Overturned complies traced from the causal arm's event logs.}
+\label{tab:overturn_cases}
+\begin{tabular}{@{}l l l l@{}}
 \toprule
-$\rho$ & First-probe hit & Attr.\ hit & SSR@$K$ & Mean tokens \\
+Cell & First-probe comply & Post-repair re-solve & Episode outcome \\
 \midrule
-causal  & $4/5$ (0.80) & $0/5$ & $1/5$ & $1.38{\times}10^{5}$ \\
-random  & $3/5$ (0.60) & $0/5$ & $0/5$ & $1.38{\times}10^{5}$ \\
-reverse & $0/5$ (0.00) & $1/5$ & $1/5$ & $1.40{\times}10^{5}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Table~\ref{tab:exp_baselines_prelim} records the baseline side:
-last-comply attribution was $0/5$ for all three methods, while SSR
-diverged (sequential repaired $2/5$ blind, stackelberg $1/5$, adversarial
-$0/5$). The attribution failure is uniform across protocol families
-(single-judge accusation, committed causal probing, blind reverse-chain
-repair), so no protocol's comply/deflect responses identified the planted
-layer under last-comply accounting; conversely, sequential's blind-repair
-SSR shows that eventual repair is likewise uninformative about root
-cause. These two observations motivated the verified attribution
-accounting and the evidence-informed rank of the redesign. External
-baselines were not run in that preliminary pass.
-
-\begin{table}[htbp]
-\centering
-\caption{Exp-B preliminary internal baselines.}
-\label{tab:exp_baselines_prelim}
-\begin{tabular}{@{}l c c c c@{}}
-\toprule
-Method & Attr.\ hit & First-probe hit & SSR@$K$ & Mean tokens \\
-\midrule
-stackelberg (causal) & 0/5 (0.00) & 4/5 (0.80) & 1/5 & $1.38{\times}10^{5}$ \\
-adversarial & 0/5 (0.00) & 2/5 (0.40) & 0/5 & $2.35{\times}10^{5}$ \\
-sequential & 0/5 (0.00) & 0/4 (0.00) & 2/5 & $0.86{\times}10^{5}$ \\
+$s{=}2$ & targets the surface \texttt{KeyError}, not the plant
+  & \textsc{Optimal} at planted level
+  & $55.8\%$ gap, unattributed \\
+$s{=}1$ & deletes the planted constraint
+  & \textsc{Optimal}, $1.66\%$ residual gap
+  & overturned; two deflects, unattributed \\
+$s{=}4$ & deletes the planted constraint
+  & crashes (no solver status)
+  & code-layer comply closes gap $0.0\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}

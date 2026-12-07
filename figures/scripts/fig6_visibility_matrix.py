@@ -32,12 +32,13 @@ ROWS = [
 ORDERS = ["causal", "random", "reverse"]
 
 # Figure-contract self-check: (group, key) -> order -> (first_probe, n).
+# 2026-10-10: all rows densified to n=30 (was n=10 for the four non-main rows).
 EXPECTED = {
     ("plants", "meforcezero"): {"causal": (30, 30), "random": (15, 30), "reverse": (0, 30)},
-    ("instances", "famH4O10_mefz"): {"causal": (10, 10), "random": (4, 10), "reverse": (0, 10)},
-    ("instances", "famH6O5_mefz"): {"causal": (10, 10), "random": (5, 10), "reverse": (0, 10)},
-    ("plants", "pdbal"): {"causal": (9, 10), "random": (2, 10), "reverse": (10, 10)},
-    ("plants", "deswap"): {"causal": (0, 10), "random": (4, 10), "reverse": (0, 10)},
+    ("instances", "famH4O10_mefz"): {"causal": (30, 30), "random": (12, 30), "reverse": (0, 30)},
+    ("instances", "famH6O5_mefz"): {"causal": (30, 30), "random": (11, 30), "reverse": (0, 30)},
+    ("plants", "pdbal"): {"causal": (26, 30), "random": (10, 30), "reverse": (30, 30)},
+    ("plants", "deswap"): {"causal": (0, 30), "random": (11, 30), "reverse": (0, 30)},
 }
 
 
@@ -68,10 +69,10 @@ def main():
     rates, counts = load_matrix()
 
     # Designed at final print size: manuscript includes this figure at
-    # 0.72\linewidth = 0.72 x 468.33pt = 4.68in, so nominal font pt equals
-    # printed pt (same convention as fig4/fig5; no silent down-scaling).
-    # Height chosen for ~2:1 cells in the 5x3 grid.
-    fig, ax = plt.subplots(figsize=(4.68, 3.0), constrained_layout=True)
+    # 0.52\linewidth = 0.52 x 468.33pt = 243.5pt = 3.38in, so nominal font
+    # pt equals printed pt (same convention as fig4/fig5; no silent
+    # down-scaling). Height for ~2:1 cells in the 5x3 grid.
+    fig, ax = plt.subplots(figsize=(3.38, 2.35), constrained_layout=True)
     im = ax.imshow(rates, cmap="cividis", vmin=0, vmax=1, aspect="auto")
 
     # Thin white cell edges (standard minor-tick grid recipe over imshow).
@@ -98,7 +99,9 @@ def main():
     ax.set_xticks(range(len(ORDERS)))
     ax.set_xticklabels([o.capitalize() for o in ORDERS])
     ax.set_yticks(range(len(ROWS)))
-    ax.set_yticklabels([label for label, _, _ in ROWS])
+    # Per-row n annotation: same-color saturation at different n would
+    # mislead precision (reviewer consensus), so each row states its n.
+    ax.set_yticklabels([f"{label}, $n$=30" for label, _, _ in ROWS])
     ax.set_xlabel("Probe order", fontsize=9, labelpad=2)
     ax.tick_params(length=0, labelsize=8)
     for spine in ax.spines.values():
