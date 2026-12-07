@@ -248,10 +248,11 @@ finite-state machine. Second, we specify an inspector commitment to
 causal-order probing with executed refutation, inducing verifiable
 attribution rather than confidence-routed accusation. Third, we state a
 proposition that, under explicit premises on causal layering and
-repair-path behavior, causal-order inspection strictly reduces the viable
-root-cause set relative to single-judge play without dropping the true
-layer, and we test it with commitment-order ablations and baselines on
-the two-stage sea--land ECR problem. Fourth, we separate progressive domain-knowledge
+repair-path behavior, committed executed refutation strictly shrinks the
+viable root-cause set without dropping the true layer and confirms a
+rank-visible guilty layer on the first probe, and we test it with
+commitment-order ablations and baselines on the two-stage sea--land ECR
+problem. Fourth, we separate progressive domain-knowledge
 injection (necessary for ECR solvability) from the game-theoretic
 diagnosis claim (necessary for auditable repair).
 
@@ -803,8 +804,11 @@ events emitted by the routing states,
 with $\Sigma_{\textsc{se}}=\{\textsf{pass},\textsf{fail}\}$ the strict-success
 verdict of $a_{\textsc{se}}$, $\Sigma_{\textsc{dg}}$ the three values of the
 diagnosis verdict $\hat{\ell}^{*}$ (one per correctable layer), and
-$\Sigma_{\mathrm{r}}=\{\textsf{accept},\textsf{reject}\}$ the executed
-Stackelberg verdict on a repair. Each symbol is the finite projection of the
+$\Sigma_{\mathrm{r}}=\{\textsf{accept},\textsf{reject}\}$ the backward
+state's outcome: \textsf{accept} when the probed inspectee complies and
+emits a repair (resuming downstream toward $q_{\textsc{se}}$ for executed
+refutation), and \textsf{reject} when it deflects (returning directly to
+$q_{\textsc{dg}}$ if budget remains). Each symbol is the finite projection of the
 firing state's output onto the control fields of $\Scal$
 (Section~\ref{sec:comm}); the unconditional advances of the forward chain
 consume no symbol, and symbols are emitted by the executions themselves rather
@@ -816,8 +820,10 @@ directly below the forward state where an accepted repair resumes, so
 the accept edges of $\delta^{-}$ are straight verticals; within the
 diagnosis--repair cycle the verdict fan and the reject returns inherit
 the color of the implicated layer, so that the diagnosis verdict
-$\hat{\ell}^{*}$ selects the backward state and the return
-transition $\delta^{-}$ routes on the executed Stackelberg verdict
+$\hat{\ell}^{*}$ selects the backward state, $\delta^{-}$ routes on the
+inspectee's response (\textsf{accept} downstream to re-solve, or
+\textsf{reject} back to $q_{\textsc{dg}}$), and $q_{\textsc{se}}$ settles
+every complying repair by executed refutation
 (Section~\ref{sec:stackelberg}); all states exchange data only through
 the shared blackboard $\Scal$, each reading its inputs from $\Scal$ and
 writing its outputs back, and the append-by-field history constitutes the
@@ -847,9 +853,9 @@ Routing function & Source & Event and guard & Target \\
 $\delta_{\textsc{se}}$ & $q_{\textsc{se}}$ & $\textsf{pass}$, or $\textsf{fail}$ with $\mathrm{r}=K$ & $\textsc{End}$ \\
  & & $\textsf{fail}$ with $\mathrm{r}<K$ & $q_{\textsc{dg}}$ \\
 $\delta_{\textsc{dg}}$ & $q_{\textsc{dg}}$ & verdict $\hat{\ell}^{*}$ & $q_{\hat{\ell}^{*}}^{-}$ \\
-$\delta^{-}$ & a backward state & $\textsf{accept}$ & downstream of the repaired agent \\
- & & $\textsf{reject}$, $\mathrm{r}<K$ & $q_{\textsc{dg}}$ \\
- & & $\textsf{reject}$, $\mathrm{r}=K$ & $\textsc{End}$ \\
+$\delta^{-}$ & a backward state & $\textsf{accept}$ (comply: repair emitted) & downstream of the repaired agent \\
+ & & $\textsf{reject}$ (deflect), $\mathrm{r}<K$ & $q_{\textsc{dg}}$ \\
+ & & $\textsf{reject}$ (deflect), $\mathrm{r}=K$ & $\textsc{End}$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1012,11 +1018,11 @@ Inspection-game element & Concretization in our mechanism & Non-committed / sing
 \midrule
 Inspector / leader (moves first, commits) & $a_{\textsc{dg}}$ commits an inspection policy $\sigma$: probe order + executed refutation & One LLM call picks a suspect \\
 Inspectees / followers (best-respond) & Accused agents $a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}}$: comply-and-repair or deflect-upstream & Accused agent self-checks in isolation \\
-Committed policy $\sigma$ & Causal-order probing + verify by real re-solve (no cheap talk) & Fixed heuristic prior + single confidence \\
+Committed policy $\sigma$ & Evidence-ranked causal probing + verify by real re-solve (no cheap talk) & Fixed heuristic prior + single confidence \\
 Conflict of interest & Innocent layer deflects to avoid wasted repair / wrongful blame & (assumed absent) \\
 Inspector payoff & Correct root-cause localization at fewest rounds/tokens & (undefined) \\
 Inspectee payoff & Avoid wrongful blame and wasted repair; fix only if truly at fault & A confidence score \\
-Induced outcome & Guilty layer complies; innocent deflection is verified & Confidence-routed re-accusation \\
+Induced outcome & Guilty layer complies; innocent deflection advances along $\rho$ & Confidence-routed re-accusation \\
 Stage-game apparatus & The LangGraph FSM (states = stage-game states) & (treated as plumbing) \\
 \bottomrule
 \end{tabularx}
@@ -1037,59 +1043,78 @@ the correctable agents $a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}}$; in
 a given probe the active inspectee is the agent $C_{\hat{\ell}}$ at the
 currently probed layer $\hat{\ell}$.
 
-Play is Stackelberg: the inspector first commits to an
-observable inspection policy; the active inspectee then responds; the
-inspector finally settles the response by verification. The probing order
-$\rho$ follows the causal order $a_{\textsc{de}}\tri a_{\textsc{me}}\tri
-a_{\textsc{pd}}$: the inspector probes
-the seeded suspect layer first and, when a layer is cleared, descends to the
-next causal layer. Aligning commitment order with causal order makes the
-first move causally meaningful (an upstream probe is settled by re-solve
-before the inspector descends) rather than a coin flip among
-observationally equivalent layers.
+Play is Stackelberg: upon entering $q_{\textsc{dg}}$ for a failure episode,
+the inspector commits \emph{once}, observably and before any inspectee
+responds, to an inspection policy $\sigma=(\rho,\,\nu)$ consisting of
+(i)~an evidence-ranked probing order $\rho$ over the three layers, and
+(ii)~an executed-refutation rule $\nu$ that settles every complying repair
+through a real downstream re-solve under the strict-success test rather
+than accepting self-reports on trust.
 
-The inspector's strategy is an \emph{inspection
-policy} $\sigma=(\rho,\,\nu)$ fixed \emph{before} any inspectee responds:
-(i)~a probing order $\rho$ over the layers, and (ii)~a verification rule
-$\nu$ that resolves every response by \emph{executed refutation} rather than
-by accepting the inspectee's word. When probed at layer $\ell$, the inspectee
-chooses
-$r\in\{r_{\mathrm{comply}},r_{\mathrm{deflect}}\}$. To \textsc{comply} is to accept
-responsibility and emit a concrete repair $h\in\mathcal{H}_{\ell}$; to
-\textsc{deflect} is to rebut the accusation and assert that the root cause
-lies upstream. Given evidence $\Ecal$ from the blackboard (stack trace,
-solver log, implicated code, model definition, data structures, and pipeline
-input--output pairs $\{(x^{(i)},y^{(i)})\}$), the active inspectee emits
+To construct $\rho$ without relying on poorly calibrated LLM probabilities,
+the inspector maps the blackboard evidence $\Ecal$ to a best-first layer
+permutation $R(\Ecal)$ (discarding any confidence or probability scores).
+In the hybrid ranker used in our experiments, a deterministic feature pass
+first checks solver status, error surfaces, missing stage outputs, and
+structural modeling smells (such as forced-zero sea-repositioning
+constraints); when a decisive structural smell is present, the
+deterministic ranking is adopted directly at zero LLM token cost, and
+otherwise a single structured LLM ranking call orders the three layers
+from the same failure blackboard (falling back to the feature ranking on
+parser failure). Given the top-ranked layer $r_1 = R(\Ecal)_1$, the causal
+commitment rotates the causal skeleton $C=(a_{\textsc{de}},a_{\textsc{me}},
+a_{\textsc{pd}})$ onto $r_1$:
+\begin{equation}\label{eq:commitment}
+\rho \;=\; \bigl(\,C_i,\; C_{(i \bmod 3)+1},\; C_{((i+1) \bmod 3)+1}\,\bigr),
+\qquad C_i = R(\Ecal)_1,
+\end{equation}
+so the top-ranked layer is probed first and remaining layers follow in
+cyclic causal order (the commitment-order ablation in
+Section~\ref{sec:exp_ablation} breaks this alignment by fixing reverse
+order $(a_{\textsc{pd}},a_{\textsc{me}},a_{\textsc{de}})$ or drawing a
+seeded random permutation, both ignoring $R(\Ecal)$).
+
+At each probe of the next uncleared layer $\hat{\ell}$ in $\rho$, the
+active inspectee chooses $r\in\{r_{\mathrm{comply}},r_{\mathrm{deflect}}\}$.
+To \textsc{comply} is to accept responsibility and emit a concrete repair
+$h\in\mathcal{H}_{\hat{\ell}}$; to \textsc{deflect} is to rebut the
+accusation and maintain that the defect lies elsewhere. Given evidence
+$\Ecal$ from the blackboard (stack trace, solver log, implicated code,
+model definition, data structures, and pipeline input--output pairs
+$\{(x^{(i)},y^{(i)})\}$), the inspectee emits
 \begin{equation}\label{eq:inspectee}
 (r,\,h)\;\gets\; C_{\hat{\ell}}^{-}\!\bigl(x^{(\hat{\ell})},\,y^{(\hat{\ell})},\,\Ecal\bigr),
 \qquad r\in\{r_{\mathrm{comply}},r_{\mathrm{deflect}}\},
 \end{equation}
-where, if $r=r_{\mathrm{comply}}$, $h$ carries a justified repair, and if
-$r=r_{\mathrm{deflect}}$, $h$ carries an upstream rebuttal.
+where $h$ carries a justified repair when $r=r_{\mathrm{comply}}$ or an
+upstream rebuttal when $r=r_{\mathrm{deflect}}$.
 
-Under its committed rule $\nu$, the inspector does not take the response on
-trust. It selects and \emph{executes} the cheapest decisive test,
-\begin{equation}\label{eq:follower}
-\chi^{*} \;\gets\; \arg\min_{\chi\in\mathcal{X}(r,h)}\,
-      \mathrm{cost}(\chi)\quad\text{s.t.\ $\chi$ is decisive,}
-\end{equation}
-(a re-solve after applying $h$ when $r=r_{\mathrm{comply}}$, or a targeted
-re-solve isolating the named upstream layer when $r=r_{\mathrm{deflect}}$), and
-issues a verdict
+Under its committed rule $\nu$, the inspector never takes a repair on
+trust. When $r=r_{\mathrm{comply}}$, $h$ is written to $\Scal$ and
+$\delta^{-}$ (\textsf{accept}) resumes the pipeline strictly downstream of
+$C_{\hat{\ell}}$ through the sandbox solver $q_{\textsc{se}}$; the
+resulting strict-success check (\emph{Practical Optimal}: solver
+\textsc{Optimal} with relative gap $|\hat{z}-z^{*}|/|z^{*}|\le 10^{-3}$)
+is the executed refutation. When $r=r_{\mathrm{deflect}}$, no downstream
+re-execution is run; $\delta^{-}$ (\textsf{reject}) returns control
+directly to $q_{\textsc{dg}}$ (if budget remains), clears $\hat{\ell}$ for
+the current failure symptom, and advances along $\rho$ so subsequent
+probes settle whether the deflection stands. Each probe thus settles to a
+verdict
 \begin{equation}\label{eq:verdict}
 v \;=\; \bigl(\,\beta,\;\hat{\ell}^{*}\,\bigr)
-\;=\; I\!\bigl(r,\,h,\,\chi^{*},\,S_t\bigr),
+\;=\; \nu\!\bigl(r,\,h,\,y^{(4)}_{\mathrm{re}},\,S_t\bigr),
 \end{equation}
-where $\beta\in\{0,1\}$ records whether the probed layer is \emph{cleared}
-($\beta{=}1$: a compliance whose re-solve still fails, or a deflection the
-inspector upholds) or \emph{confirmed} ($\beta{=}0$: a compliance whose
-re-solve passes the strict-success rule), and $\hat{\ell}^{*}$ is the
-updated root-cause estimate. Executing the test supplies a grounded signal:
-neither a false confession nor a dishonest deflection survives. The FSM
-transition $\delta^{-}$ routes on this verdict: if $\beta=0$, the repair in
-$h$ is committed and $\Delta$ resumes downstream of $C_{\hat{\ell}}$; if
-$\beta=1$, $\Delta$ re-enters diagnosis and the inspector probes the next
-causal layer, until confirmation or budget exhaustion ($K$).
+where $y^{(4)}_{\mathrm{re}}$ is the post-repair solver outcome (present
+when $r=r_{\mathrm{comply}}$), $\beta=0$ (\emph{confirmed}) holds if and
+only if $r=r_{\mathrm{comply}}$ and $y^{(4)}_{\mathrm{re}}$ passes strict
+success (crediting verified attribution $\hat{\ell}^{*}=\hat{\ell}$ and
+terminating in $\textsc{End}$), and $\beta=1$ (\emph{cleared}) holds
+otherwise: either a complying repair whose re-solve still fails (logged as
+an \emph{overturned} comply) or a deflection (logged as symptom-scoped
+cleared, reopened only if a later repair alters the failure surface).
+When $\beta=1$ and $\mathrm{r}<K$, $q_{\textsc{dg}}$ probes the next
+uncleared layer in $\rho$ until confirmation or budget exhaustion ($K$).
 
 \label{sec:payoff}
 Because LLMs admit no stable, observable utility function, we do \emph{not}
@@ -1135,13 +1160,14 @@ the classical inspection-game deterrence effect. Consider the two cases.
 layering of defects a local repair cannot make the solve pass, so
 \textsc{comply} yields $-c_{\mathrm{rep}}$ (no reward $b$, and it will still
 be seen not to fix the solve), whereas a truthful \textsc{deflect} avoids the
-repair cost and is upheld by the inspector's targeted re-solve. Deflection
-strictly dominates; crucially, only a \emph{truthful} deflection
-survives $\nu$, since a dishonest one is refuted by re-solve.
-\emph{(ii) Guilty inspectee} ($\ell=\ell^{*}$): deflecting cannot succeed,
-because every upstream probe the inspector runs under causal order passes
-verification and the probe returns to $\ell^{*}$ having only consumed
-rounds; complying and repairing yields $b-c_{\mathrm{rep}}$. Whenever
+repair cost and lets the inspector advance along $\rho$ to the true layer.
+Deflection strictly dominates; crucially, only a \emph{truthful}
+deflection stands under $\nu$, because a dishonest one fails to clear the
+failure when other layers are probed.
+\emph{(ii) Guilty inspectee} ($\ell=\ell^{*}$): deflecting cannot resolve
+the failure, because no innocent layer can pass the executed re-solve, so
+the episode either exhausts the budget or returns to $\ell^{*}$ after
+wasting rounds; complying and repairing yields $b-c_{\mathrm{rep}}$. Whenever
 $b>c_{\mathrm{rep}}$ (a resolved solve is worth more than the repair),
 \textsc{comply} is the guilty layer's best response. Hence the committed
 policy makes \emph{truthful attribution} (the guilty complies, the
@@ -1181,106 +1207,148 @@ itself an ablated experimental factor.
 \subsubsection{Proposition}
 \label{sec:proposition}
 
-\begin{proposition}[Causal-order inspection lowers mis-attribution]
+\begin{proposition}[Executed refutation and rank-aligned probe order]
 \label{prop:causal-order}
 The proposition rests on three premises: (A1)~strict causal layering of
 defects (Section~\ref{sec:layered}), that a defect at layer $\ell$ cannot
-cause a symptom that requires only layers ${<}\ell$; (A2)~no absorption, that
-a repair emitted by an \emph{innocent} layer cannot pass the executed
-re-solve; and (A3)~repair sufficiency, that a complying repair emitted by the
-\emph{guilty} layer passes the executed re-solve.
-
-Under A1--A3 and an inspector committed to a causal-order,
-executed-refutation policy, each probe is \emph{decisive} (it confirms or
-clears the probed layer), and cleared layers are innocent, so the true
-layer is never eliminated. Relative to a single-judge round, which produces
-an unverified point hypothesis and therefore changes no layer's status,
-every cleared probe strictly shrinks the viable root-cause set. Formally,
-with $V_{\text{sim}}$ and $V_{\text{ins}}$ the sets of layers consistent
-with the failure observation after one round of, respectively, single-judge
-play (hence the full observationally-equivalent cone) and causal-order
-inspection, $V_{\text{ins}}\subseteq V_{\text{sim}}$ with
-$\ell^{*}\in V_{\text{ins}}$, and the inclusion is strict whenever a
-layer $\ell<\ell^{*}$ is probed and cleared.
+cause a symptom that requires only layers ${<}\ell$; (A2)~no absorption,
+that a repair emitted by an \emph{innocent} layer cannot pass the executed
+re-solve; and (A3)~repair sufficiency, that a complying repair emitted by
+the \emph{guilty} layer passes the executed re-solve. Under A1--A3 and a
+committed inspection policy $\sigma=(\rho,\nu)$ with executed refutation:
+\begin{enumerate}
+\item[(i)] \emph{Monotone viable-set shrinkage.} Each probe is decisive:
+cleared layers are innocent and $\ell^{*}$ is never eliminated. Writing
+$V_t\subseteq\{1,2,3\}$ for the uncleared layers consistent with the
+failure evidence after $t$ probes (with $V_0$ the full observationally
+equivalent cone before executed testing), every cleared probe satisfies
+$V_t\subsetneq V_{t-1}$ with $\ell^{*}\in V_t$, until $V_T=\{\ell^{*}\}$.
+By contrast, an unverified single-judge naming step executes no test and
+leaves $V_0$ unchanged.
+\item[(ii)] \emph{Rank-aligned confirmation speed and visibility boundary.}
+Let $T(\rho)=\min\{t\in\{1,2,3\}:\rho_t=\ell^{*}\}$ be the probe round at
+which $\ell^{*}$ is confirmed (whenever $K\ge T(\rho)$). Whenever the
+evidence ranking observes the guilty layer ($R(\Ecal)_1=\ell^{*}$), the
+rank-aligned commitment $\rho^{\mathrm{causal}}$ of~\eqref{eq:commitment}
+confirms $\ell^{*}$ on the first probe ($T(\rho^{\mathrm{causal}})=1$),
+strictly dominating any committed order with $\rho_1\neq\ell^{*}$
+($T(\rho)\ge 2$) and saving one probe in expectation relative to a
+uniformly random permutation ($\mathbb{E}[T(\rho^{\mathrm{rand}})]=2$).
+Conversely, when $R(\Ecal)_1\neq\ell^{*}$ (a rank-invisible fault),
+$\rho^{\mathrm{causal}}$ holds no first-probe advantage over an arbitrary
+order, although executed refutation still recovers $\ell^{*}$ whenever
+$T(\rho)\le K$.
+\end{enumerate}
 \end{proposition}
 
 \begin{proof}
-An innocent probed layer cannot pass the re-solve by A2: its
-compliance is refuted and its truthful deflection upheld, and either way it
-is cleared, so only innocent layers are ever cleared. For the guilty
-layer, compliance is the best response (Section~\ref{sec:deterrence}) and
-by A3 its repair passes, so it is confirmed and $\ell^{*}$ is never
-eliminated. A single-judge round executes no test, so no layer changes
-status and $V_{\text{sim}}$ is the full observationally-equivalent cone;
-inspection removes from it every cleared layer.
+For (i), an innocent probed layer $\ell\neq\ell^{*}$ cannot pass the
+executed re-solve by A2: if it complies, its repair is overturned by
+$q_{\textsc{se}}$ and $\ell$ is cleared; if it deflects truthfully, $\ell$
+is likewise cleared. For the guilty layer $\ell^{*}$, compliance is the
+best response (Section~\ref{sec:deterrence}) and by A3 its repair passes
+re-solve, so $\ell^{*}$ is confirmed rather than cleared. Thus every
+cleared probe strictly removes one innocent layer from $V_{t-1}$ while
+preserving $\ell^{*}\in V_t$, whereas an unverified naming step performs
+no executed test and cannot remove any layer from $V_0$.
+For (ii), since probes follow the committed sequence $\rho$ without
+revisiting cleared layers, $\ell^{*}$ is first reached at round
+$t=T(\rho)$ and confirmed immediately by A3. Under~\eqref{eq:commitment},
+$R(\Ecal)_1=\ell^{*}$ implies $\rho^{\mathrm{causal}}_1=\ell^{*}$, hence
+$T(\rho^{\mathrm{causal}})=1$, whereas any order with $\rho_1\neq\ell^{*}$
+has $T(\rho)\ge 2$; over the six permutations of three layers, $\ell^{*}$
+appears at positions $1,2,3$ equally often, giving
+$\mathbb{E}[T(\rho^{\mathrm{rand}})]=2$. When $R(\Ecal)_1\neq\ell^{*}$,
+$\rho^{\mathrm{causal}}_1\neq\ell^{*}$ so $T(\rho^{\mathrm{causal}})\ge 2$,
+and recovery depends only on $T(\rho)\le K$.
 \end{proof}
 
 The premises differ in status: A1 is the structural assumption of
 Section~\ref{sec:layered}; A2 and A3 are empirical regularities of the
-implemented repair path, not axioms, and the measured campaign prices both.
-Absorption (A2 failure) occurs on eight reverse-order boards, where an
-innocent code layer's free regeneration silently drops the upstream
-constraint and passes the re-solve; repair insufficiency (A3 failure)
-occurs on nine causal boards, where the guilty layer's complying repair is
-overturned and the search moves past the true layer (both quantified in
-the Exp-A mechanism findings, Section~\ref{sec:exp_ablation}).
-The proposition delimits what commitment buys when the repair path
-cooperates; the funnel measures how often it does.
+implemented repair path, not axioms; and the visibility condition
+$R(\Ecal)_1=\ell^{*}$ is a property of the evidence ranking on each fault
+family. The measured campaign prices all three. Absorption (A2 failure)
+occurs on $8$ of $30$ reverse-order boards on the main grid, where an
+innocent code layer's regeneration silently drops the upstream constraint
+and passes the re-solve; A3 failure occurs on $16$ of $30$ causal boards
+($9$ overturned terminal failures plus $7$ crash-separated regenerations
+where the model repair is overturned and credit settles on the downstream
+code layer, leaving $14$ round-one confirmations;
+Section~\ref{sec:exp_ablation}). Finally, rank visibility
+$R(\Ecal)_1=\ell^{*}$ holds on $30/30$ model-layer boards across all three
+instances and $26/30$ code-layer boards, and fails ($0/30$) on the
+rank-invisible semantic data-layer plant (Table~\ref{tab:exp_multiplant}).
+The proposition delimits what commitment buys when the ranking sees the
+fault and the repair path cooperates; the funnel and multi-plant grid
+measure how often each holds.
 
 %------------------------------------------------------------------------------
 \subsection{The diagnosis--repair algorithm}
 \label{sec:algorithm}
 
-Algorithm~\ref{alg:fsm_stackelberg} unifies the architecture and the repair
-game. The FSM drives the forward pass; on failure it enters the inspection
-stage, where the inspector commits to a causal-order, executed-refutation
-policy and probes layers in causal order (each probe eliciting an
-inspectee response and settling it by re-solve) until a layer is confirmed
-or the budget $K$ is spent. The transition map $\Delta$ is exactly the five
-routing functions of Section~\ref{sec:architecture}, with the return edge out
-of the backward state set by the executed verdict $v$.
+Algorithm~\ref{alg:fsm_stackelberg} unifies the EFSM architecture and the
+inspection game. The forward chain runs through $q_{\textsc{se}}$; on a
+strict-success failure with remaining budget, $q_{\textsc{dg}}$ commits
+once to $\sigma=(\rho,\nu)$ from the evidence-informed layer ranking and
+probes uncleared layers in order. A complying repair resumes strictly
+downstream of the repaired layer so that the subsequent $q_{\textsc{se}}$
+run executes $\nu$; a deflection returns directly to $q_{\textsc{dg}}$ to
+advance along $\rho$. The transition map $\Delta$ is exactly the three
+routing functions of Table~\ref{tab:fsm_transitions}
+($\delta_{\textsc{se}}$, $\delta_{\textsc{dg}}$, and $\delta^{-}$).
 
 \begin{algorithm}[htbp]
-\caption{FSM-Stackelberg diagnosis--repair (inspection game)}\label{alg:fsm_stackelberg}
+\caption{FSM-Stackelberg diagnosis--repair (evidence-informed inspection game)}\label{alg:fsm_stackelberg}
 \begin{algorithmic}[1]
-\Require Problem $\mathcal{P}$; agents $\{a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}},a_{\textsc{se}}\}$; inspector role $a_{\textsc{dg}}$; FSM $M=(\Qcal,\Sigma,\Delta,q_0,\Vcal)$; causal order $a_{\textsc{de}}\tri a_{\textsc{me}}\tri a_{\textsc{pd}}$
-\Ensure Result $Y\in\{\text{success},\text{failure}\}$
-\State $S\gets\textsc{Preprocess}(\mathcal{P})$;\quad $k\gets 0$;\quad $Y\gets\bot$
-\While{$Y=\bot$} \Comment{drive the FSM}
-    \State \textit{\textbf{// Forward chain: $q_{\textsc{de}}\!\tri\!q_{\textsc{me}}\!\tri\!q_{\textsc{pd}}\!\tri\!q_{\textsc{se}}$}}
-    \For{$i=1$ \textbf{to} $4$}
-        \State $y^{(i)}\gets a_{(i)}^{+}(S)$;\quad update $S$;\quad advance $\Delta$
+\Require Problem $\mathcal{P}$; forward chain $(a_{(1)},\dots,a_{(4)})=(a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}},a_{\textsc{se}})$; inspector $a_{\textsc{dg}}$; EFSM $M=(\Qcal,\Sigma,\Delta,q_0,\Vcal)$; causal skeleton $C=(a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}})$; budget $K$
+\Ensure Result $Y\in\{\text{success},\text{failure}\}$, verified attribution $\hat{a}\in C\cup\{\bot\}$, refutation log $\mathcal{L}_{\mathrm{ref}}$
+\State $S\gets\textsc{Preprocess}(\mathcal{P})$;\quad $\mathrm{start}\gets 1$;\quad $k\gets 0$;\quad $\rho\gets\bot$;\quad $\mathcal{C}\gets\emptyset$;\quad $\mathcal{L}_{\mathrm{ref}}\gets[\,]$;\quad $\hat{\ell}\gets\bot$;\quad $\hat{a}\gets\bot$
+\Loop \Comment{drive $M$}
+    \For{$i=\mathrm{start}$ \textbf{to} $4$} \Comment{forward pass or downstream re-solve}
+        \State $y^{(i)}\gets a_{(i)}^{+}(S)$;\quad update $S$
     \EndFor
-    \If{$y^{(4)}.\textsc{status}=\textsc{Optimal}$}
-        \State $Y\gets\text{success}$
-    \ElsIf{$k\ge K$}
-        \State $Y\gets\text{failure}$
-    \Else
-        \State \textit{\textbf{// Inspection stage at $q_{\textsc{dg}}$: inspector commits $\sigma=$ (causal order, executed refutation)}}
-        \State $\hat{\ell}\gets\textsc{Prior}(y^{(4)}.\textsc{status})$ \Comment{seed probe order}
-        \Repeat
-            \State $(r,h)\gets C_{\hat{\ell}}^{-}(S)$ \Comment{inspectee best-responds: comply-repair or deflect}
-            \State $\chi^{*}\gets\arg\min_{\chi\in\mathcal{X}(r,h)}\mathrm{cost}(\chi)$ s.t.\ decisive
-            \State $(\beta,\hat{\ell}^{*})\gets a_{\textsc{dg}}\textsc{.verify}(r,h,\chi^{*},S)$ \Comment{executed refutation (re-solve)}
-            \State $k\gets k+1$
-            \If{$\beta=0$} \Comment{layer confirmed} commit $\tilde{y}\in h$;\quad resume $\Delta$ downstream \EndIf
-            \State $\hat{\ell}\gets\textsc{NextCausalLayer}(\hat{\ell})$ \Comment{layer cleared: descend causal order}
-        \Until{$\beta=0\;\lor\;k\ge K$}
+    \If{$\textsc{StrictSuccess}(y^{(4)})$} \Comment{Practical Optimal: \textsc{Optimal} and gap $\le 10^{-3}$}
+        \If{$\hat{\ell}\neq\bot$} \Comment{complying repair confirmed by executed re-solve}
+            \State append $(\hat{\ell},\,\mathrm{comply},\,\textsf{pass})$ to $\mathcal{L}_{\mathrm{ref}}$;\quad $\hat{a}\gets\hat{\ell}$
+        \EndIf
+        \State \Return $(\text{success},\,\hat{a},\,\mathcal{L}_{\mathrm{ref}})$ \Comment{$\delta_{\textsc{se}}\to\textsc{End}$}
     \EndIf
-\EndWhile
-\State \Return $Y$
+    \If{$k\ge K$} \Comment{$\delta_{\textsc{se}}\to\textsc{End}$ (budget exhausted)}
+        \If{$\hat{\ell}\neq\bot$} append $(\hat{\ell},\,\mathrm{comply},\,\textsf{overturn})$ to $\mathcal{L}_{\mathrm{ref}}$ \EndIf
+        \State \Return $(\text{failure},\,\bot,\,\mathcal{L}_{\mathrm{ref}})$
+    \EndIf
+    \State \textit{\textbf{// Inspection stage at $q_{\textsc{dg}}$ ($\delta_{\textsc{se}}\to q_{\textsc{dg}}$)}}
+    \Repeat \Comment{advance along $\rho$ until a comply resumes downstream or budget ends}
+        \If{$\rho=\bot$} \Comment{first failure entry: commit $\sigma=(\rho,\nu)$ once}
+            \State $R\gets\textsc{RankLayers}(S)$ \Comment{hybrid smells + LLM rank; no probabilities}
+            \State $\rho\gets\textsc{AlignOrder}(R,\,C)$ \Comment{rotate $C$ onto $R_1$, Eq.~\eqref{eq:commitment}}
+        \ElsIf{$\hat{\ell}\neq\bot$} \Comment{re-entry: settle prior probe}
+            \State $\mathcal{C}\gets\mathcal{C}\cup\{\hat{\ell}\}$;\quad append settlement of $\hat{\ell}$ (\textsf{overturn} or \textsf{deflect}) to $\mathcal{L}_{\mathrm{ref}}$
+        \EndIf
+        \State $\hat{\ell}\gets$ first layer in $\rho\setminus\mathcal{C}$ \Comment{select next uncleared layer}
+        \State $k\gets k+1$;\quad route via $\delta_{\textsc{dg}}$ to $q_{\hat{\ell}}^{-}$
+        \State $(r,\,h)\gets C_{\hat{\ell}}^{-}(S)$ \Comment{inspectee responds: comply-repair or deflect}
+        \If{$r=r_{\mathrm{comply}}$}
+            \State write repair $h$ to $S$;\quad $\mathrm{start}\gets\hat{\ell}+1$ \Comment{$\delta^{-}$ \textsf{accept}: resume downstream to execute $\nu$}
+        \ElsIf{$k\ge K$}
+            \State append $(\hat{\ell},\,\mathrm{deflect},\,\textsf{cleared})$ to $\mathcal{L}_{\mathrm{ref}}$;\quad \Return $(\text{failure},\,\bot,\,\mathcal{L}_{\mathrm{ref}})$ \Comment{$\delta^{-}$ \textsf{reject}$\to\textsc{End}$}
+        \EndIf \Comment{if $r=r_{\mathrm{deflect}}$ and $k<K$, $\delta^{-}$ \textsf{reject} returns to $q_{\textsc{dg}}$}
+    \Until{$r=r_{\mathrm{comply}}$}
+\EndLoop
 \end{algorithmic}
 \end{algorithm}
 
-The forward chain, the blackboard, and
-the retry budget are inherited unchanged. The replacement is localized: the
-single-judge diagnosis call and its confidence-routed return are replaced
-by the committed inspection stage, and the return edge of $\delta^{-}$ is
-driven by the executed verdict $\beta$ rather than by a confidence. This
-locality is deliberate: it isolates the contribution (the inspection game)
-from the scaffolding (the FSM) and makes the commitment-order ablation, which
-randomizes the order in which layers are probed, the decisive experiment: if a
-permuted order performs as well as causal order, the thesis is falsified.
+The forward chain, the blackboard, and the retry budget are inherited
+unchanged. The replacement is localized: the single-judge diagnosis call
+and its confidence-routed return are replaced by the committed inspection
+stage at $q_{\textsc{dg}}$, while $\delta^{-}$ sends complying repairs
+strictly downstream so $q_{\textsc{se}}$ settles them by executed
+refutation and returns deflections immediately to $q_{\textsc{dg}}$ to
+advance along $\rho$. This locality is deliberate: it isolates the
+contribution (the inspection game) from the scaffolding (the EFSM) and
+makes the commitment-order ablation, which permutes $\rho$ on identical
+frozen failure blackboards, the decisive test of whether committed
+alignment carries empirical bite.
 
 %==============================================================================
 \section{Experiments}
