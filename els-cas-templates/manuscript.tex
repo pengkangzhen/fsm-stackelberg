@@ -1471,33 +1471,20 @@ Fault plant & Target $a^{*}$ & Injected perturbation & Typical failure surface \
 \label{sec:exp_setup}
 \label{sec:exp_reporting}
 
-Table~\ref{tab:environment} summarizes the software and hardware
-environment, held fixed across the campaign. All agents interact with
-their engines through the providers' official hosted APIs (no local
-weights, no fine-tuning); sampling is deterministic (temperature $0$,
-thinking mode disabled). The MIP solver runs locally in the sandboxed
-execution path on a single desktop workstation.
-
-\begin{table}[pos=htbp]
-\centering
-\caption{Experimental environment.}
-\label{tab:environment}
-\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-\textbf{Component} & \textbf{Version / configuration} \\
-\midrule
-Workstation & Intel Core i9-12900F (24 hardware threads), 16\,GB RAM \\
-Operating system & Ubuntu 26.04 LTS (Windows Subsystem for Linux~2) \\
-Language & Python 3.13.13 \\
-Agent orchestration & LangChain 1.3.11, LangGraph 1.2.7 \\
-LLM API client & langchain-openai 1.3.3 (OpenAI-compatible endpoint) \\
-Primary engine & DeepSeek API, \texttt{deepseek-flash} \\
-Cross-engine spot-check & Qwen API, \texttt{qwen3.8-flash} (Section~\ref{sec:exp_baselines}) \\
-MIP solver & Gurobi 12.0.3 (\texttt{gurobipy} Python API) \\
-\bottomrule
-\end{tabular}
-\end{table}
+All experiments are conducted in a fixed hardware and software environment
+on a single desktop workstation equipped with an Intel Core i9-12900F
+processor (24 hardware threads) and 16\,GB RAM running Ubuntu 26.04 LTS
+under Windows Subsystem for Linux~2. The pipeline is implemented in
+Python 3.13.13 using LangChain 1.3.11 and LangGraph 1.2.7 for agent
+orchestration, with LLM requests routed via \texttt{langchain-openai} 1.3.3
+(OpenAI-compatible endpoint). All agents interact with their engines through
+the providers' official hosted APIs (no local weights, no fine-tuning)
+under deterministic sampling (temperature $0$, thinking mode disabled),
+using the DeepSeek API (\texttt{deepseek-flash}) as the primary engine and
+the Qwen API (\texttt{qwen3.8-flash}) for the cross-engine spot-check
+(Section~\ref{sec:exp_baselines}). The MIP solver, Gurobi 12.0.3 accessed
+through the \texttt{gurobipy} Python API, executes locally in the sandboxed
+execution path on the workstation.
 
 The agentic task is to emit a Gurobi implementation of the extensive-form DEP
 equivalent to~\eqref{eq:d1-obj}--\eqref{eq:d2-nn}. On the reference instance
