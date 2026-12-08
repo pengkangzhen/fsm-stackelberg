@@ -1454,14 +1454,14 @@ the three controlled fault plants, one per layer.
 \toprule
 Fault plant & Target $a^{*}$ & Injected perturbation & Typical failure surface \\
 \midrule
-\texttt{me\_force\_zero\_sea} & $a_{\textsc{me}}$
-  & Appends \texttt{Injected\_\allowbreak Force\_\allowbreak Zero\_\allowbreak Sea\_\allowbreak Reposition} forcing $y_{\mathrm{in}}[h,t]{=}y_{\mathrm{out}}[h,t]{=}0$ for all hubs and periods while keeping objective direction and balances intact.
+\textbf{F-ME} & $a_{\textsc{me}}$
+  & \emph{Zero sea repositioning:} appends a constraint forcing $y_{\mathrm{in}}[h,t]{=}y_{\mathrm{out}}[h,t]{=}0$ for all hubs and periods while keeping objective direction and balances intact.
   & Feasible-but-wrong DEP (\emph{Spurious Optimal} / large gap) or downstream crash; visible to the hybrid ranker's force-zero smell. \\
-\texttt{pd\_comment\_out\_balance} & $a_{\textsc{pd}}$
-  & Comments out Gurobi \texttt{addConstr} statements registering inventory-balance constraints in generated code while leaving $a_{\textsc{me}}$ output intact.
+\textbf{F-PD} & $a_{\textsc{pd}}$
+  & \emph{Omitted balance constraints:} comments out Gurobi \texttt{addConstr} statements registering inventory-balance constraints in generated code while leaving $a_{\textsc{me}}$ output intact.
   & Relaxed DEP (\emph{Spurious Optimal} / large gap); visible to the relaxed-DEP surface and structurally first under reverse order. \\
-\texttt{de\_swap\_demand\_supply\_source} & $a_{\textsc{de}}$
-  & Swaps catalog table sources of demand-like and supply-like parameters under the value-free data contract.
+\textbf{F-DE} & $a_{\textsc{de}}$
+  & \emph{Swapped supply--demand source:} swaps catalog table sources of demand-like and supply-like parameters under the value-free data contract.
   & Passes deterministic schema validation; indistinguishable \emph{Spurious Optimal} surface or silent non-expression ($59\%$ of solved freeze attempts); rank-invisible to surface smells. \\
 \bottomrule
 \end{tabularx}
@@ -1740,7 +1740,7 @@ is revised before baselines.
 
 Table~\ref{tab:exp_ablation} reports the measured results
 (evidence-informed; snapshot mode; $n{=}30$/order): the expanded ablation on
-I1 with plant \texttt{me\_force\_zero\_sea},
+I1 with plant \textbf{F-ME},
 $K{=}3$, provider DeepSeek / \texttt{deepseek-flash}, and
 \texttt{rank\_method}=\texttt{hybrid} (the force-zero smell tips
 \texttt{model\_expert} without inventing a second diagnosis mechanism).
@@ -1820,15 +1820,13 @@ reverse & $7/30$ (0.23) & $0/30$ & $15/30$ & $0.74{\times}10^{5}$ \\
 Table~\ref{tab:exp_multiplant} replicates the ablation (multi-plant grid;
 snapshot mode; $n{=}30$/order) on I1 across the two additional plants of
 Section~\ref{sec:exp_instances} under the identical engine and protocol. The result is a \emph{conditional} replication that
-revises the mechanism claim. On the code-layer plant
-(\texttt{pd\_comment\_out\_balance}), causal attains $26/30$ first-probe,
+revises the mechanism claim. On the code-layer plant (\textbf{F-PD}), causal attains $26/30$ first-probe,
 significantly above random's $10/30$ ($17{:}1$ discordant pairs,
 $p=1.5\times10^{-4}$),
 but reverse attains $30/30$: the reversed skeleton probes the code layer
 first \emph{by construction}, so for a code-layer fault reverse is itself
 the aligned order, and the registered ``strictly above reverse'' clause
-cannot and does not hold ($0{:}4$ discordant pairs, $p=0.125$). On the data-layer plant
-(\texttt{de\_swap\_demand\_supply\_source}), the hybrid rank never names
+cannot and does not hold ($0{:}4$ discordant pairs, $p=0.125$). On the data-layer plant (\textbf{F-DE}), the hybrid rank never names
 the data layer (its smell rules cover force-zero and relaxed-DEP
 surfaces, not contract-valid semantic source swaps): causal and reverse
 both sit at $0/30$ first-probe and the clause is falsified there; the
@@ -1880,13 +1878,13 @@ three plants and both instance replications.
 \toprule
 Plant ($a^{*}$) & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop tokens \\
 \midrule
-\texttt{pd\_comment} & causal  & $16/30$ & $26/30$ & $18/30$ & $0.75{\times}10^{5}$ \\
-(\texttt{python})    & random  & $8/30$ & $10/30$ & $14/30$ & $0.66{\times}10^{5}$ \\
-                     & reverse & $17/30$ & $30/30$ & $17/30$ & $0.49{\times}10^{5}$ \\
+\textbf{F-PD} & causal  & $16/30$ & $26/30$ & $18/30$ & $0.75{\times}10^{5}$ \\
+($a_{\textsc{pd}}$) & random  & $8/30$ & $10/30$ & $14/30$ & $0.66{\times}10^{5}$ \\
+                    & reverse & $17/30$ & $30/30$ & $17/30$ & $0.49{\times}10^{5}$ \\
 \midrule
-\texttt{de\_swap}    & causal  & $9/30$ & $0/30$ & $20/30$ & $1.11{\times}10^{5}$ \\
-(\texttt{data})      & random  & $17/30$ & $11/30$ & $24/30$ & $0.79{\times}10^{5}$ \\
-                     & reverse & $9/30$ & $0/30$ & $21/30$ & $0.81{\times}10^{5}$ \\
+\textbf{F-DE} & causal  & $9/30$ & $0/30$ & $20/30$ & $1.11{\times}10^{5}$ \\
+($a_{\textsc{de}}$) & random  & $17/30$ & $11/30$ & $24/30$ & $0.79{\times}10^{5}$ \\
+                    & reverse & $9/30$ & $0/30$ & $21/30$ & $0.81{\times}10^{5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}

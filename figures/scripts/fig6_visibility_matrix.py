@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path.home() / ".agents/skills/figure-plot/scripts"))
+sys.path.insert(0, "/Users/pengkangzhen/.gemini/config/plugins/scientific-research-plugin/skills/figure-plotting/scripts")
 from figstyle import load_style, save_fig
 load_style()
 
@@ -23,11 +23,11 @@ DATA = REPO / "results" / "p4_grid" / "summary.json"
 
 # (row label, json group, json key) -- rows: ME block first, then PD, then DE.
 ROWS = [
-    ("ME plant (main)", "plants", "meforcezero"),
-    ("ME instance H4·Ω10", "instances", "famH4O10_mefz"),
-    ("ME instance H6·Ω5", "instances", "famH6O5_mefz"),
-    ("PD plant", "plants", "pdbal"),
-    ("DE plant", "plants", "deswap"),
+    ("F-ME (I1, main)", "plants", "meforcezero"),
+    ("F-ME (I2)", "instances", "famH4O10_mefz"),
+    ("F-ME (I3)", "instances", "famH6O5_mefz"),
+    ("F-PD (I1)", "plants", "pdbal"),
+    ("F-DE (I1)", "plants", "deswap"),
 ]
 ORDERS = ["causal", "random", "reverse"]
 
