@@ -1379,8 +1379,97 @@ logs; Section~\ref{sec:exp_diag}). All tables below evaluate the
 evidence-informed hybrid-ranking policy under a single frozen
 implementation and snapshot protocol.
 
-\subsection{Setup}
+\subsection{Test instances and fault-injection suite}
+\label{sec:exp_instances}
+
+All experiments evaluate the two-stage sea--land ECR model of
+Section~\ref{sec:ecr_model} on instances exported from the benchmark
+generator (\texttt{prob\_\allowbreak tslp\_\allowbreak ecr\_\allowbreak demand}).
+All instances instantiate the topology scheme of
+Section~\ref{sec:ecr_desc} on a nine-node, 108-arc Northeast China
+sea--land network (Figure~\ref{fig:ecr-ne-network}): one global hub
+(\texttt{dalian}) linked to all six dry ports, two regional spokes
+(\texttt{yingkou} serving \texttt{shenyang} and \texttt{anshan};
+\texttt{dandong} serving \texttt{changchun}, \texttt{jilin},
+\texttt{tonghua}, and \texttt{harbin}), and two inland transport modes
+(road and rail) carried bidirectionally on every admissible sea--dry and
+shared-hinterland dry--dry pair ($24{+}24{+}60{=}108$ directed arcs). Each
+instance is parameterized with supply--demand ratio $\mathrm{sdr}{=}1.0$,
+continuous nonnegative TEU decisions, deterministic exogenous supply $\xi$,
+and scenario-dependent export demand $\eta^{\omega}$. We consider three test
+instances summarized in Table~\ref{tab:instance_suite}: the reference
+instance \textbf{I1} and two instance-family extensions generated with
+fresh base-data seeds, namely \textbf{I2} (doubled scenario count) and
+\textbf{I3} (extended planning horizon). Across all three instances, the
+expert DEP incurs zero emergency leasing and zero spill at $z^{*}$. Prior to
+fault injection, each instance passed a no-plant end-to-end pipeline gate
+reaching \emph{Practical Optimal} (relative gap $0.0\%$; for I1, this
+included an end-to-end pilot run with progressive knowledge injection).
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{fig_ne_china_network.pdf}
+\caption{Northeast China sea--land ECR benchmark network.}
+\label{fig:ecr-ne-network}
+\end{figure}
+
+\begin{table}[pos=htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Benchmark test instances for the two-stage sea--land ECR task (shared topology: $9$ nodes, $108$ admissible arcs, $2$ inland modes, $\mathrm{sdr}{=}1.0$; base-data seeds $42$, $7$, and $13$ for I1--I3).}
+\label{tab:instance_suite}
+\begin{tabularx}{\linewidth}{@{}l c c r r r r r >{\raggedright\arraybackslash}X@{}}
+\toprule
+& & & \multicolumn{2}{c}{Totals (TEU)} & \multicolumn{2}{c}{DEP size} & & \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7}
+Instance & $H$ & $|\Omega|$ & $\sum\xi$ & $\sum\bar{\eta}$ & Vars & Constrs & Expert $z^{*}$ & Evaluation role \\
+\midrule
+I1 & $4$ & $5$  & $6{,}149.1$ & $6{,}610.2$ & $2{,}708$ & $2{,}532$ & $1{,}389{,}581$ & Exp-A (main, multi-plant), Exp-B, Exp-C \\
+I2 & $4$ & $10$ & $6{,}149.1$ & $6{,}610.2$ & $5{,}408$ & $5{,}052$ & $1{,}433{,}725$ & Exp-A ($|\Omega|$ replication) \\
+I3 & $6$ & $5$  & $9{,}223.6$ & $9{,}915.4$ & $4{,}062$ & $3{,}798$ & $2{,}633{,}850$ & Exp-A ($H$ replication) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ground-truth root causes $a^{*}\in\{a_{\textsc{de}},a_{\textsc{me}},
+a_{\textsc{pd}}\}$ are obtained by controlled injection: a defect is planted
+at one of the three layers so that the surface symptom often appears
+downstream (e.g., a traceback or crash locus in generated code, or a
+feasible-but-wrong optimum). This matches the motivation in
+Section~\ref{sec:stackelberg} that failure evidence records a symptom locus
+rather than a certified identity of $\ell^{*}$. The label $a^{*}$ is defined
+on the same layered pipeline (data $\tri$ model $\tri$ code), is independent
+of the OR model of Section~\ref{sec:ecr_model}, and is used only for
+evaluation, never in agent prompts. Table~\ref{tab:fault_plants} summarizes
+the three controlled fault plants, one per layer.
+
+\begin{table}[pos=htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Controlled fault-injection suite across the three pipeline layers.}
+\label{tab:fault_plants}
+\begin{tabularx}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Fault plant & Target $a^{*}$ & Injected perturbation & Typical failure surface \\
+\midrule
+\texttt{me\_force\_zero\_sea} & $a_{\textsc{me}}$
+  & Appends \texttt{Injected\_\allowbreak Force\_\allowbreak Zero\_\allowbreak Sea\_\allowbreak Reposition} forcing $y_{\mathrm{in}}[h,t]{=}y_{\mathrm{out}}[h,t]{=}0$ for all hubs and periods while keeping objective direction and balances intact.
+  & Feasible-but-wrong DEP (\emph{Spurious Optimal} / large gap) or downstream crash; visible to the hybrid ranker's force-zero smell. \\
+\texttt{pd\_comment\_out\_balance} & $a_{\textsc{pd}}$
+  & Comments out Gurobi \texttt{addConstr} statements registering inventory-balance constraints in generated code while leaving $a_{\textsc{me}}$ output intact.
+  & Relaxed DEP (\emph{Spurious Optimal} / large gap); visible to the relaxed-DEP surface and structurally first under reverse order. \\
+\texttt{de\_swap\_demand\_supply\_source} & $a_{\textsc{de}}$
+  & Swaps catalog table sources of demand-like and supply-like parameters under the value-free data contract.
+  & Passes deterministic schema validation; indistinguishable \emph{Spurious Optimal} surface or silent non-expression ($59\%$ of solved freeze attempts); rank-invisible to surface smells. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Experimental setup and protocol}
 \label{sec:exp_setup}
+\label{sec:exp_reporting}
 
 Table~\ref{tab:environment} summarizes the software and hardware
 environment, held fixed across the campaign. All agents interact with
@@ -1411,9 +1500,10 @@ MIP solver & Gurobi 12.0.3 (\texttt{gurobipy} Python API) \\
 \end{table}
 
 The agentic task is to emit a Gurobi implementation of the extensive-form DEP
-equivalent to~\eqref{eq:d1-obj}--\eqref{eq:d2-nn}. An expert DEP solve on the
-frozen reference instance yields a known optimum $z^{*}$ (approximately
-$1.390\times 10^{6}$ for $H{=}4$, $|\Omega|{=}5$, seed~$42$). Critically,
+equivalent to~\eqref{eq:d1-obj}--\eqref{eq:d2-nn}. On the reference instance
+I1 (Table~\ref{tab:instance_suite}), an expert DEP solve yields $z^{*} =
+1{,}389{,}581$ (approximately $1.390\times 10^{6}$; exact optima for I2 and I3
+are likewise given in Table~\ref{tab:instance_suite}). Critically,
 a solver report of \textsc{Optimal} is \emph{not} by itself a certificate that
 the emitted model is the intended DEP: an incomplete or misspecified
 formulation can still be feasible and yield a spurious optimum
@@ -1441,9 +1531,8 @@ Runtime Error        & (not reached) & (not reached) \\
 \noindent
 Here \emph{model correct} means the relative gap
 $|\hat{z}-z^{*}|/|z^{*}|$ does not exceed $10^{-3}$ (one tenth of a
-percent, the experimental default; see the provenance disclosure in
-Section~\ref{sec:exp_reporting} for how this threshold was set). A pipeline
-run is counted as a \emph{strict success}
+percent, the experimental default; see the threshold provenance disclosure
+below). A pipeline run is counted as a \emph{strict success}
 (SSR) if and only if the outcome is \emph{Practical Optimal}: the solver reports
 \textsc{Optimal} \emph{and} the gap test against $z^{*}$ passes.
 \textsc{Optimal} alone with a failed gap test is classified as
@@ -1467,50 +1556,92 @@ Section~\ref{sec:exp_failure_modes}) would pass any such rule. The
 claims below are therefore established in the oracle regime, and their
 transfer to the no-$z^{*}$ regime is bounded accordingly.
 
-All methods use the TSLP ECR model of
-Section~\ref{sec:ecr_model} on the exported dataset
-\texttt{prob\_\allowbreak tslp\_\allowbreak ecr\_\allowbreak demand}. We start from the reference instance
-\texttt{smoke\_H4\_Omega5} and extend to a small family of
-horizon/scenario configurations from the same generator. The forward
-pipeline, blackboard schema, strict-success rule
-(Table~\ref{tab:outcome_taxonomy}), and sandbox solver path are shared. An
-end-to-end pilot run on \texttt{smoke\_H4\_Omega5} with progressive knowledge
-injection terminated in \emph{Practical Optimal}: the relative gap to
-$z^{*}$ stayed below the $10^{-3}$ threshold, so the solver's
-\textsc{Optimal} status was \emph{not} a Spurious Optimal under the taxonomy
-above.
-
 Provider and model are held fixed within each comparison block and reported
 explicitly. Every method receives the same retry budget $K$
 (\texttt{max\_retries}); the single declared exception is the Reflexion
 budget-tilted challenger sweep at $K{=}5$
-(Section~\ref{sec:exp_baselines}).
+(Section~\ref{sec:exp_baselines}). At failure time every method reads the same
+blackboard (solver status, stack trace, agent input--output history). Repair
+uses the same agent \texttt{backward\_step} maps and the same re-solve
+verification path; methods differ only in how they select or order the
+implicated layer. No method receives privileged tools beyond its diagnosis
+policy. In snapshot mode (below), the same-blackboard promise is exact by
+construction: the failure state is frozen once per seed and all methods
+resume it verbatim.
 
-Ground-truth root causes $a^{*}\in\{a_{\textsc{de}},a_{\textsc{me}},
-a_{\textsc{pd}}\}$ are obtained by
-controlled injection: a defect is planted at one of the three layers
-so that the surface
-symptom often appears downstream (e.g., a traceback or crash locus in
-generated code, or a feasible-but-wrong optimum). The measured grids use
-three plants, one per layer: \texttt{me\_force\_zero\_sea}
-($a^{*}{=}a_{\textsc{me}}$), \texttt{pd\_comment\_out\_balance}
-($a^{*}{=}a_{\textsc{pd}}$; balance constraints commented out of
-generated code), and \texttt{de\_swap\_demand\_supply\_source}
-($a^{*}{=}a_{\textsc{de}}$; a contract-valid semantic swap of demand and
-supply catalog sources). This matches the motivation in
-Section~\ref{sec:stackelberg} that failure evidence records a symptom locus,
-not a certified identity of $\ell^{*}$. The label $a^{*}$ is defined
-on the same layered pipeline (data $\tri$ model $\tri$ code), is independent
-of the OR model of Section~\ref{sec:ecr_model}, and is used only for
-evaluation, never in agent prompts.
+Every experiment is evaluated against expectations fixed prior to running
+the grid: an outcome \emph{supports}, \emph{does not support}, or
+\emph{falsifies} the expectation, and an unsupported expectation triggers
+a mechanism revision rather than post-hoc re-interpretation. An initial
+prototype that ranked layers purely by solver-status priors and credited
+attribution by last-comply accounting failed its attribution expectations
+at pilot scale ($0/5$ across baselines, at most $1/5$ across orders) and
+was replaced by the evidence-informed mechanism and executed-refutation
+accounting of Section~\ref{sec:method}. Freeze-phase attempts that never
+produce a failure blackboard (data-contract rejections by the
+deterministic validator, or injected faults not expressed in the generated
+model) are reported as forward variance and replaced with fresh seeds. SSR
+is never interpreted in isolation from attribution
+(Section~\ref{sec:exp_metrics}).
 
-At failure time every method reads the same blackboard (solver status, stack
-trace, agent input--output history). Repair uses the same agent
-\texttt{backward\_step} maps and the same re-solve verification path;
-methods differ only in how they select or order the implicated layer. No
-method receives privileged tools beyond its diagnosis policy. In snapshot
-mode (below), the same-blackboard promise is exact by construction: the
-failure state is frozen once per seed and all methods resume it verbatim.
+A multiplicity policy governs the paired exact McNemar tests. Each
+experiment block carries one pre-specified primary verified-attribution
+contrast (Exp-A: causal versus reverse; the instance family: causal versus
+reverse, pooled; Exp-B: Stackelberg versus adversarial); all remaining
+contrasts are secondary and evaluated under Holm correction within their
+block. Under this policy the pooled instance-family contrast
+($p=4.9\times10^{-4}$) is confirmatory, whereas the remaining nominal
+$p<0.05$ contrasts --- Exp-A causal-versus-reverse on the main grid
+($p=0.039$), the pooled instance-family causal-versus-random contrast
+($p=0.027$), Debate-versus-Stackelberg in Exp-B ($p=0.039$), and the two
+multi-plant causal-versus-random contrasts ($p=0.021$ each) --- are
+suggestive only and do not survive within-block correction; they are
+labelled as nominal wherever they appear. All grids were expanded to a
+uniform sample size of $n{=}30$ shared boards per arm under unchanged
+expectations; reported $p$-values are conditional on the final $n{=}30$
+sample and are not adjusted for earlier pilot feasibility checks.
+
+All reported tables come from a single frozen implementation with a
+deterministic data-layer catalog and schema validator in both forward and
+backward passes, verified by a no-plant end-to-end gate reaching
+\emph{Practical Optimal} (relative gap $0.0\%$). Runs use provider
+DeepSeek / \texttt{deepseek-flash} (thinking disabled, temperature $0$) in
+\emph{snapshot mode}: the failure blackboard is frozen once per seed at
+the solver$\tri$diagnosis boundary and every method resumes the identical
+board, pairing methods on the same failure state by construction; reported
+token costs are \emph{loop tokens} (total minus the frozen forward
+prefix). Each run writes a machine-readable manifest and per-node event
+log that serve as the sole authority for all aggregates; provider-side API
+outages and aborted zero-probe exits were excluded from forward-variance
+counts and re-run under the identical frozen implementation. Finally, the
+strict-success gap threshold was set at $10^{-3}$ (tightened from an
+initial $10^{-2}$ during analysis) based on the empirical gap distribution:
+across all $609$ measured runs with a computable gap, the distribution is
+sharply bimodal --- $377$ exact zeros ($0.0000\%$) and $227$ runs at
+$\ge 1.01\%$, with only five cells in between ($0.03\%$, $0.03\%$,
+$0.53\%$, $0.64\%$, $0.99\%$) --- reflecting genuine model deviations
+rather than LP solver noise ($\sim10^{-9}$). Recomputing all tables
+offline under $10^{-3}$ reclassifies only two cells on the initial
+$316$-run corpus (one Debate cell at $0.53\%$ and one random-order cell at
+$0.99\%$) and leaves every directional conclusion unchanged.
+
+Figure~\ref{fig:snapshot} sketches this design for one seed: the forward
+pipeline runs once, the failure blackboard is frozen at the
+solver$\tri$diagnosis boundary, and every probing order resumes an
+identical copy of that board. The emphasized chip in each arm marks the
+executed first probe, which coincides with $\rho_1$ by construction, and
+the random arm shows one representative committed permutation. Pairing
+the orders on a single frozen board is the design analogue of common
+random numbers: order contrasts are computed within a failure state, not
+across seeds.
+
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_snapshot_mode.pdf}
+\caption{Snapshot-mode pairing of probing orders on a frozen failure
+blackboard.}
+\label{fig:snapshot}
+\end{figure}
 
 \subsection{Methods compared}
 \label{sec:exp_methods}
@@ -1598,83 +1729,6 @@ Highest SSR alone is not a sufficient claim: under strong models many
 protocols may eventually repair; the scientific contrast is verifiable
 attribution under commitment at competitive naming accuracy.
 
-\subsection{Experimental protocol and statistical policy}
-\label{sec:exp_reporting}
-
-Every experiment is evaluated against expectations fixed prior to running
-the grid: an outcome \emph{supports}, \emph{does not support}, or
-\emph{falsifies} the expectation, and an unsupported expectation triggers
-a mechanism revision rather than post-hoc re-interpretation. An initial
-prototype that ranked layers purely by solver-status priors and credited
-attribution by last-comply accounting failed its attribution expectations
-at pilot scale ($0/5$ across baselines, at most $1/5$ across orders) and
-was replaced by the evidence-informed mechanism and executed-refutation
-accounting of Section~\ref{sec:method}. Freeze-phase attempts that never
-produce a failure blackboard (data-contract rejections by the
-deterministic validator, or injected faults not expressed in the generated
-model) are reported as forward variance and replaced with fresh seeds. SSR
-is never interpreted in isolation from attribution
-(Section~\ref{sec:exp_metrics}).
-
-A multiplicity policy governs the paired exact McNemar tests. Each
-experiment block carries one pre-specified primary verified-attribution
-contrast (Exp-A: causal versus reverse; the instance family: causal versus
-reverse, pooled; Exp-B: Stackelberg versus adversarial); all remaining
-contrasts are secondary and evaluated under Holm correction within their
-block. Under this policy the pooled instance-family contrast
-($p=4.9\times10^{-4}$) is confirmatory, whereas the remaining nominal
-$p<0.05$ contrasts --- Exp-A causal-versus-reverse on the main grid
-($p=0.039$), the pooled instance-family causal-versus-random contrast
-($p=0.027$), Debate-versus-Stackelberg in Exp-B ($p=0.039$), and the two
-multi-plant causal-versus-random contrasts ($p=0.021$ each) --- are
-suggestive only and do not survive within-block correction; they are
-labelled as nominal wherever they appear. All grids were expanded to a
-uniform sample size of $n{=}30$ shared boards per arm under unchanged
-expectations; reported $p$-values are conditional on the final $n{=}30$
-sample and are not adjusted for earlier pilot feasibility checks.
-
-All reported tables come from a single frozen implementation with a
-deterministic data-layer catalog and schema validator in both forward and
-backward passes, verified by a no-plant end-to-end gate reaching
-\emph{Practical Optimal} (relative gap $0.0\%$). Runs use provider
-DeepSeek / \texttt{deepseek-flash} (thinking disabled, temperature $0$) in
-\emph{snapshot mode}: the failure blackboard is frozen once per seed at
-the solver$\tri$diagnosis boundary and every method resumes the identical
-board, pairing methods on the same failure state by construction; reported
-token costs are \emph{loop tokens} (total minus the frozen forward
-prefix). Each run writes a machine-readable manifest and per-node event
-log that serve as the sole authority for all aggregates; provider-side API
-outages and aborted zero-probe exits were excluded from forward-variance
-counts and re-run under the identical frozen implementation. Finally, the
-strict-success gap threshold was set at $10^{-3}$ (tightened from an
-initial $10^{-2}$ during analysis) based on the empirical gap distribution:
-across all $609$ measured runs with a computable gap, the distribution is
-sharply bimodal --- $377$ exact zeros ($0.0000\%$) and $227$ runs at
-$\ge 1.01\%$, with only five cells in between ($0.03\%$, $0.03\%$,
-$0.53\%$, $0.64\%$, $0.99\%$) --- reflecting genuine model deviations
-rather than LP solver noise ($\sim10^{-9}$). Recomputing all tables
-offline under $10^{-3}$ reclassifies only two cells on the initial
-$316$-run corpus (one Debate cell at $0.53\%$ and one random-order cell at
-$0.99\%$) and leaves every directional conclusion unchanged.
-
-Figure~\ref{fig:snapshot} sketches this design for one seed: the forward
-pipeline runs once, the failure blackboard is frozen at the
-solver$\tri$diagnosis boundary, and every probing order resumes an
-identical copy of that board. The emphasized chip in each arm marks the
-executed first probe, which coincides with $\rho_1$ by construction, and
-the random arm shows one representative committed permutation. Pairing
-the orders on a single frozen board is the design analogue of common
-random numbers: order contrasts are computed within a failure state, not
-across seeds.
-
-\begin{figure}[pos=htbp]
-\centering
-\includegraphics[width=0.95\linewidth]{fig_snapshot_mode.pdf}
-\caption{Snapshot-mode pairing of probing orders on a frozen failure
-blackboard.}
-\label{fig:snapshot}
-\end{figure}
-
 \subsection{Exp-A: Commitment-order ablation}
 \label{sec:exp_ablation}
 \label{sec:exp_i}
@@ -1687,7 +1741,7 @@ attribution?
 All cells use \texttt{diagnosis\_mode}=\texttt{stackelberg} with evidence-informed
 ranking at commit time. We vary only
 $\rho\in\{\texttt{causal},\texttt{reverse},\texttt{random}\}$ on the
-injection grid of Section~\ref{sec:exp_setup}. Causal $\rho$ rotates the
+injection suite of Section~\ref{sec:exp_instances}. Causal $\rho$ rotates the
 data$\tri$model$\tri$code skeleton so that the top-ranked layer is probed
 first; reverse and random break that alignment (ignoring the evidence rank), isolating order from naming skill.
 
@@ -1699,7 +1753,7 @@ is revised before baselines.
 
 Table~\ref{tab:exp_ablation} reports the measured results
 (evidence-informed; snapshot mode; $n{=}30$/order): the expanded ablation on
-\texttt{smoke\_H4\_Omega5} with plant \texttt{me\_force\_zero\_sea},
+I1 with plant \texttt{me\_force\_zero\_sea},
 $K{=}3$, provider DeepSeek / \texttt{deepseek-flash}, and
 \texttt{rank\_method}=\texttt{hybrid} (the force-zero smell tips
 \texttt{model\_expert} without inventing a second diagnosis mechanism).
@@ -1777,8 +1831,8 @@ reverse & $7/30$ (0.23) & $0/30$ & $15/30$ & $0.74{\times}10^{5}$ \\
 \end{table}
 
 Table~\ref{tab:exp_multiplant} replicates the ablation (multi-plant grid;
-snapshot mode; $n{=}30$/order) on the two additional plants of
-Section~\ref{sec:exp_setup} under the identical engine and protocol. The result is a \emph{conditional} replication that
+snapshot mode; $n{=}30$/order) on I1 across the two additional plants of
+Section~\ref{sec:exp_instances} under the identical engine and protocol. The result is a \emph{conditional} replication that
 revises the mechanism claim. On the code-layer plant
 (\texttt{pd\_comment\_out\_balance}), causal attains $26/30$ first-probe,
 significantly above random's $10/30$ ($17{:}1$ discordant pairs,
@@ -1854,8 +1908,8 @@ Table~\ref{tab:exp_instances} extends the model-layer plant (snapshot
 mode; $n{=}30$/order/instance, same engine, budget $K{=}3$, and hybrid
 rank as Exp-A) to two further instances exported from the same generator
 with a longer horizon,
-a larger scenario set, and fresh base-data seeds (\texttt{fam\_H4\_Omega10}
-and \texttt{fam\_H6\_Omega5}; each passed a no-plant end-to-end gate at
+a larger scenario set, and fresh base-data seeds (I2 and I3;
+Table~\ref{tab:instance_suite}, each passing a no-plant end-to-end gate at
 relative gap $0.0\%$ before faulting). The first-probe clause replicates
 at full strength: causal attains $30/30$ first-probe on both
 instances and reverse $0/30$ on both; pooled over instances, causal
@@ -1889,13 +1943,13 @@ replicated as above.
 \toprule
 Instance & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop tokens \\
 \midrule
-\texttt{H4\_Omega10} & causal  & $21/30$ & $30/30$ & $25/30$ & $0.61{\times}10^{5}$ \\
-($T{=}4$)            & random  & $13/30$ & $12/30$ & $22/30$ & $0.81{\times}10^{5}$ \\
-                     & reverse & $8/30$ & $0/30$ & $20/30$ & $0.73{\times}10^{5}$ \\
+I2                        & causal  & $21/30$ & $30/30$ & $25/30$ & $0.61{\times}10^{5}$ \\
+($H{=}4,\,|\Omega|{=}10$) & random  & $13/30$ & $12/30$ & $22/30$ & $0.81{\times}10^{5}$ \\
+                          & reverse & $8/30$ & $0/30$ & $20/30$ & $0.73{\times}10^{5}$ \\
 \midrule
-\texttt{H6\_Omega5}  & causal  & $11/30$ & $30/30$ & $20/30$ & $0.75{\times}10^{5}$ \\
-($T{=}6$)            & random  & $8/30$ & $11/30$ & $16/30$ & $0.87{\times}10^{5}$ \\
-                     & reverse & $7/30$ & $0/30$ & $16/30$ & $0.79{\times}10^{5}$ \\
+I3                        & causal  & $11/30$ & $30/30$ & $20/30$ & $0.75{\times}10^{5}$ \\
+($H{=}6,\,|\Omega|{=}5$)  & random  & $8/30$ & $11/30$ & $16/30$ & $0.87{\times}10^{5}$ \\
+                          & reverse & $7/30$ & $0/30$ & $16/30$ & $0.79{\times}10^{5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -2209,7 +2263,7 @@ registered for future work rather than patched post hoc.
 Connecting these modeling failures back to the sea--land ECR problem of
 Section~\ref{sec:ecr_model} shows why even modest objective gaps carry
 severe operational consequences. On the reference instance
-(\texttt{smoke\_H4\_Omega5}, $z^{*}=1{,}389{,}581$), the expert DEP
+(I1, $z^{*}=1{,}389{,}581$), the expert DEP
 meets the hub export floor ($200$~TEU sea departures, cost $120{,}000$,
 $8.6\%$), repositions $2{,}375.4$ expected TEU inland (cost $592{,}417$,
 $42.6\%$; $97.6\%$ by rail and $2.4\%$ by road), holds $10{,}589.6$
@@ -2434,7 +2488,7 @@ $s{=}4$ & deletes planted constraint
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Operational ECR cost and physical expected TEU comparison on \texttt{smoke\_H4\_Omega5} (reference DEP $z^{*}$ versus overturned \emph{Spurious Optimal} cells $s{=}1$ and $s{=}2$). All three solutions incur zero emergency leasing and zero spill.}
+\caption{Operational ECR cost and physical expected TEU comparison on I1 (reference DEP $z^{*}$ versus overturned \emph{Spurious Optimal} cells $s{=}1$ and $s{=}2$). All three solutions incur zero emergency leasing and zero spill.}
 \label{tab:overturn_ecr_costs}
 \begin{tabular}{@{}l r r r r r@{}}
 \toprule
