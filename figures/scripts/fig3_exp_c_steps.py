@@ -1,7 +1,7 @@
 """Fig. 3 (Exp-C): verified attribution rate vs. probe budget K (step curves).
 
 Each curve is a step function (steps-post): its jump position equals the rank
-of the true root-cause layer in the committed probe order omega. Sequential
+of the true root-cause layer in the committed probe order rho. Sequential
 stays at 0; sb_reverse jumps only at K>=2; K=2->3 gains are zero for every arm.
 Methods are identified by an in-axes legend (family style shared with Fig. 5),
 ordered by descending final rate; each entry carries its final verified count
@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path.home() / ".agents/skills/figure-plot/scripts"))
+sys.path.insert(0, "/Users/pengkangzhen/.gemini/config/plugins/scientific-research-plugin/skills/figure-plotting/scripts")
 from figstyle import load_style, save_fig
 
 import matplotlib.pyplot as plt

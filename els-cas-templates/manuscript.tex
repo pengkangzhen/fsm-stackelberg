@@ -710,7 +710,7 @@ $a_{\textsc{dg}}$ (DiagnosisAgent), where each subscript abbreviates the
 role and matches the control-state labels introduced in
 Section~\ref{sec:architecture}. Each agent carries a role-specific prompt
 template with structured output constraints and fixed decoding hyperparameters
-(temperature, \texttt{top\_p}, \texttt{max\_tokens}), while $a_{\textsc{me}}$
+(temperature, nucleus-sampling top-$p$, and maximum token limit), while $a_{\textsc{me}}$
 additionally accesses an on-demand domain knowledge base.
 
 The five roles decompose the modeling task along the causal order
@@ -748,7 +748,7 @@ M=(\Qcal,\,\Sigma,\,\Delta,\,q_0,\,\mathrm{r}),
 where $\Qcal$ is a finite set of control states (the graph nodes), $\Sigma$ the
 finite control-event alphabet defined below, $\Delta$ the transition map, $q_0$
 the unique entry state, and $\mathrm{r}\in\{0,\dots,K\}$ the retry counter
-bounded by the budget $K$ (\texttt{max\_retries}). The state set is
+bounded by the budget $K$. The state set is
 \begin{equation}
 \Qcal=\{\,q_{\textsc{de}},q_{\textsc{me}},q_{\textsc{pd}},
 q_{\textsc{se}},q_{\textsc{dg}}\,\}\;\cup\;\{\,q_{\textsc{de}}^{-},
@@ -1332,14 +1332,14 @@ sandboxed execution path on the workstation.
 \label{sec:exp_methods}
 
 All experiments evaluate the two-stage sea--land ECR model of
-Section~\ref{sec:ecr_model} on instances exported from the benchmark generator
-(\texttt{prob\_\allowbreak tslp\_\allowbreak ecr\_\allowbreak demand}). All
+Section~\ref{sec:ecr_model} on instances exported from the benchmark instance
+generator. All
 instances instantiate the topology scheme of Section~\ref{sec:ecr_desc} on a
 nine-node, 108-arc Northeast China sea--land network
-(Figure~\ref{fig:ecr-ne-network}): one global hub (\texttt{dalian}) linked to
-all six dry ports, two regional spokes (\texttt{yingkou} serving
-\texttt{shenyang} and \texttt{anshan}; \texttt{dandong} serving
-\texttt{changchun}, \texttt{jilin}, \texttt{tonghua}, and \texttt{harbin}), and
+(Figure~\ref{fig:ecr-ne-network}): one global hub (Dalian) linked to
+all six dry ports, two regional spokes (Yingkou serving
+Shenyang and Anshan; Dandong serving
+Changchun, Jilin, Tonghua, and Harbin), and
 two inland transport modes (road and rail) carried bidirectionally on every
 admissible sea--dry and shared-hinterland dry--dry pair
 ($24{+}24{+}60{=}108$ directed arcs). Each instance is parameterized with
@@ -1416,20 +1416,20 @@ one per pipeline layer:
 \end{itemize}
 
 All five compared diagnosis protocols share the same forward chain, failure
-blackboard, backward repair maps (\texttt{backward\_step}), and re-solve
+blackboard, backward repair maps ($a^{-}$), and re-solve
 verification path, differing only in how they select or order the implicated
 layer; internal and external baselines are evaluated together on the same
 shared grid in Section~\ref{sec:exp_baselines}:
 \begin{itemize}
-    \item \textbf{Proposed / ablation family} (\texttt{stackelberg},
+    \item \textbf{Proposed / ablation family} (Stackelberg,
     committed): commits policy $\sigma=(\rho,\nu)$ with evidence-informed
     hybrid ranking (no confidence weights), executed refutation $\nu$, and
-    probing order $\rho\in\{\texttt{causal},\texttt{reverse},\texttt{random}\}$
+    probing order $\rho\in\{\text{causal},\text{reverse},\text{random}\}$
     aligned to or permuted against data$\tri$model$\tri$code.
     \item \textbf{Internal baselines} (uncommitted):
-    (i)~\texttt{adversarial}: single-judge LLM accusation followed by
+    (i)~Adversarial: single-judge LLM accusation followed by
     accused-agent self-check and shared repair/re-solve;
-    (ii)~\texttt{sequential}: fixed reverse-order backward repair chain without
+    (ii)~Sequential: fixed reverse-order backward repair chain without
     an inspection commitment.
     \item \textbf{External baselines} (uncommitted):
     (i)~Debate~\citep{du2023improving}: multi-persona diagnosis panel
@@ -1455,9 +1455,9 @@ resumes an identical copy of that board. Pairing methods on a single frozen
 board is the design analogue of common random numbers: contrasts are computed
 within a failure state rather than across seeds (in Figure~\ref{fig:snapshot},
 the emphasized chip marks the executed first probe $\rho_1$, and the random
-arm shows one representative permutation). Provider and engine are held fixed
+order shows one representative permutation). Provider and engine are held fixed
 within each comparison block, and every method receives the same retry budget
-$K$ (\texttt{max\_retries}) without privileged tools; the single declared
+$K$ without privileged tools; the single declared
 exception is the Reflexion budget-tilted challenger sweep at $K{=}5$
 (Section~\ref{sec:exp_baselines}). Each run writes a machine-readable manifest
 and per-node event log that serve as the sole authority for all aggregates.
@@ -1512,12 +1512,12 @@ that bound.
 \small
 \begin{tabular}{@{}l c c@{}}
 \toprule
-\textbf{Outcome} & \textbf{Solver \texttt{OPTIMAL}?} & \textbf{Model correct?} \\
+\textbf{Outcome} & \textbf{Solver \textsc{Optimal}?} & \textbf{Model correct?} \\
 \midrule
 Practical Optimal    & \checkmark & \checkmark \\
 Spurious Optimal     & \checkmark & $\times$ \\
 Model Infeasibility  & $\times$   & $\times$ \\
-Runtime Error        & (not reached) & (not reached) \\
+Runtime Error        & - & - \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1549,15 +1549,21 @@ attribution-side rates are
 \mathrm{FP}^{(m)}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{\rho^{(m,i)}_{1}=a^{*(i)}\},
 \label{eq:metrics_attr_rates}
 \end{equation}
-where $\rho^{(m,i)}_{1}$ is the executed first probe. Secondary metrics are
-$\mathrm{SSR}@K$, probe rounds, and loop tokens (total minus the frozen
+where $\rho^{(m,i)}_{1}$ is the executed first probe. Writing
+$\mathrm{VA}_{k}^{(m)}$ for cumulative verified attribution within
+budget $k\in\{1,\dots,K\}$ ($\mathrm{VA}_{1}$ denotes round-one
+confirmation and $\mathrm{VA}_{K}{=}\mathrm{VA}$), the standard
+$K{=}3$ experiments report round-one ($\mathrm{VA}_{1}$,
+$\mathrm{SSR}_{1}$) and full-budget ($\mathrm{VA}_{3}$,
+$\mathrm{SSR}_{3}$) rates. Secondary metrics are
+$\mathrm{SSR}_K$, probe rounds, and loop tokens (total minus the frozen
 forward prefix). Letting $\mathrm{r}^{(m,i)}\in\{1,\dots,K,\infty\}$ denote
 the retry count at which method $m$ first reaches strict success (Practical
 Optimal in Table~\ref{tab:outcome_taxonomy}) on board $i$, with
 $\mathrm{r}^{(m,i)}=\infty$ if strict success is not attained within budget
 $K$,
 \begin{equation}
-\mathrm{SSR}@K^{(m)}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{\mathrm{r}^{(m,i)}\le K\}.
+\mathrm{SSR}_{K}^{(m)}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{\mathrm{r}^{(m,i)}\le K\}.
 \label{eq:metrics_ssr}
 \end{equation} For Exp-C (Section~\ref{sec:exp_diag}) we
 additionally record probe-level deflect rates and the fraction of compliances
@@ -1570,7 +1576,7 @@ To evaluate these metrics rigorously across paired boards, each experiment fixes
 supports, does not support, or falsifies the expectation,
 and an unsupported expectation triggers a mechanism revision rather than
 post-hoc re-interpretation. All grids use a uniform sample size of $n{=}30$
-shared boards per arm and are compared via paired exact McNemar tests under a
+shared boards per method and are compared via paired exact McNemar tests under a
 blockwise multiplicity policy. Each experiment block pre-specifies one primary
 verified-attribution contrast (Exp-A: causal versus reverse; the instance
 family: causal versus reverse, pooled; Exp-B: Stackelberg versus adversarial);
@@ -1590,9 +1596,9 @@ faults? Equivalently: holding $\nu$ and $K$ fixed, is causal-order commitment
 better than reverse or random commitment on first-probe hit and verified
 attribution?
 
-All cells use \texttt{diagnosis\_mode}=\texttt{stackelberg} with evidence-informed
+All cells run the committed Stackelberg protocol with evidence-informed
 ranking at commit time. We vary only
-$\rho\in\{\texttt{causal},\texttt{reverse},\texttt{random}\}$ on the
+$\rho\in\{\text{causal},\text{reverse},\text{random}\}$ on the
 injection suite of Section~\ref{sec:exp_instances}. Causal $\rho$ rotates the
 data$\tri$model$\tri$code skeleton so that the top-ranked layer is probed
 first; reverse and random break that alignment (ignoring the evidence rank), isolating order from naming skill.
@@ -1607,15 +1613,14 @@ Table~\ref{tab:exp_ablation} reports the measured results
 (evidence-informed; snapshot mode; $n{=}30$/order): the expanded ablation on
 I1 with plant \textbf{F-ME},
 $K{=}3$, provider DeepSeek / \texttt{deepseek-flash}, and
-\texttt{rank\_method}=\texttt{hybrid} (the force-zero smell tips
-\texttt{model\_expert} without inventing a second diagnosis mechanism).
+hybrid evidence-informed ranking (the force-zero smell tips
+$a_{\textsc{me}}$ without inventing a second diagnosis mechanism).
 Causal commitment attains first-probe $30/30$ ($\mathrm{FP}$,
 equation~\eqref{eq:metrics_attr_rates}) versus $15/30$ under random
 and $0/30$ under reverse ($30{:}0$ and $15{:}0$ discordant pairs; exact
 binomial $p=1.9\times10^{-9}$ and $p=6.1\times10^{-5}$, routing-audit
 checks per Section~\ref{sec:exp_metrics}): the registered first-probe clause
-is strongly supported at the design level. Verified
-attribution ($\mathrm{VA}$) is $14/30$ causal, $13/30$ random, $7/30$
+is strongly supported at the design level. Verified attribution ($\mathrm{VA}$) at $K{=}3$ is $14/30$ causal, $13/30$ random, $7/30$
 reverse; the causal-versus-reverse contrast is nominally significant
 ($8{:}1$ discordant pairs, $p=0.039$; suggestive only under the
 multiplicity policy of Section~\ref{sec:exp_reporting}), and causal
@@ -1623,7 +1628,18 @@ versus random remains a near-tie ($5{:}4$, $p=1.0$). The weak clause
 thus survives only as a tie on the main grid --- its registered
 boundary case --- and is falsified outright on the data-layer plant
 below (Table~\ref{tab:exp_multiplant}); we register the rank-visibility
-revision rather than reinterpret the clause. Two
+revision rather than reinterpret the clause. Why the $K{=}3$ endpoint
+gap against random order narrows on this single grid is structural:
+in a three-layer chain with retry budget $K{=}3$, uniform random shuffles
+align on $1/3$ of boards in expectation and can recover via multi-round
+executed refutation on the remainder
+($\mathbb{E}[\mathrm{VA}_{\text{random}}]\approx\tfrac{1}{3}p_1+\tfrac{2}{3}p_2$),
+and on I1's $30$ seeds random shuffles additionally drew $15/30$ ($50\%$)
+aligned first probes versus the $1/3$ expectation (compared with
+$10/30$--$12/30$ across the other four grids). At round one ($K{=}1$,
+before multi-round recovery), causal already leads $14/30$ ($0.47$)
+versus $9/30$ ($0.30$) under random ($7{:}2$, $p=0.18$) and $0/30$ under
+reverse ($14{:}0$, $p=1.2\times10^{-4}$). Two
 mechanism findings qualify these counts. First, first-probe naming is
 commitment-side by construction
 (Section~\ref{sec:exp_metrics}): the executed first probe equals
@@ -1638,7 +1654,7 @@ run ends in terminal failure (final relative gaps $1.7$--$55.8\%$), and
 $7$ where the model repair is correct but the downstream code
 regeneration injects a fresh defect, the next probe credits the code
 layer, and the run terminates Practical Optimal without verified
-attribution: the whole of causal's $\mathrm{SSR}@K$ margin
+attribution: the whole of causal's $\mathrm{SSR}_3$ margin
 (equation~\eqref{eq:metrics_ssr}; $21{=}14{+}7$). Random
 mirrors the funnel on its aligned half ($9$ of $15$ confirm; the other
 $6$ are overturned terminal failures), and reverse exposes the converse
@@ -1652,32 +1668,41 @@ shuffles and still reach the guilty layer by executed refutation within
 $K$: alignment raises the chance of early verified attribution, but
 multi-round search under executed refutation is a genuine second route.
 Token costs are of the same order across orders (causal marginally
-lowest). Figure~\ref{fig:expa} summarizes the ablation and the alignment
-audit: panel~(a) reports first-probe hit, verified attribution, and
-SSR@$K$ by probing order, and panel~(b) the seed-level audit of the random
-order. Seven freeze attempts (seeds 7, 12, 14, 24, 25, 27, 28) produced no
+lowest). Figure~\ref{fig:expa} isolates the direct round-one ($K{=}1$)
+commitment-order effect prior to multi-round $K{=}3$ recovery: panel~(a)
+reports $\mathrm{FP}$, $\mathrm{VA}_1$, and $\mathrm{SSR}_1$ stacked
+into verified ($\mathrm{VA}_1$, solid) and unverified
+($\mathrm{SSR}_1{-}\mathrm{VA}_1$, hatched) shares---showing zero
+unverified round-one passes under causal ($14/14$ verified) versus
+$8/8$ absorbed unverified passes under reverse---and panel~(b) reports
+the seed-level $\rho_1{=}a^{*}$ alignment audit of the random order; full
+$K{=}3$ endpoints ($\mathrm{VA}_3$, $\mathrm{SSR}_3$) are given
+immediately below in Table~\ref{tab:exp_ablation} and across instances in
+Figure~\ref{fig:expa_family}. Seven freeze attempts (seeds 7, 12, 14, 24, 25, 27, 28) produced no
 failure blackboard (data-contract rejections) and lie outside the
 campaign's $n{=}30$.
 
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{fig5_exp_a_ablation.pdf}
-\caption{Exp-A commitment-order ablation and alignment audit.}
+\caption{Exp-A round-one ($K{=}1$) commitment-order ablation ($\mathrm{FP}$, $\mathrm{VA}_1$, and stacked $\mathrm{SSR}_1$ split into verified solid and unverified hatched shares) and random-order compliance audit ($\rho_1{=}a^{*}$). Full $K{=}3$ endpoints appear in Table~\ref{tab:exp_ablation} and Figure~\ref{fig:expa_family}.}
 \label{fig:expa}
 \end{figure}
 
 \begin{table}[t]
 \centering
+\small
+\setlength{\tabcolsep}{4.5pt}
 \caption{Exp-A commitment-order ablation.}
 \label{tab:exp_ablation}
 \label{tab:exp_i}
-\begin{tabular}{@{}l c c c c@{}}
+\begin{tabular}{@{}l c c c c c c@{}}
 \toprule
-$\rho$ & Verified attr.\ & First-probe hit (audit) & SSR@$K$ & Mean loop tokens \\
+$\rho$ & $\mathrm{VA}_1$ & $\mathrm{SSR}_1$ & $\mathrm{VA}_3$ & $\mathrm{SSR}_3$ & $\mathrm{FP}$ (audit) & Mean loop tokens \\
 \midrule
-causal  & $14/30$ (0.47) & $30/30$ & $21/30$ & $0.64{\times}10^{5}$ \\
-random  & $13/30$ (0.43) & $15/30$ & $17/30$ & $0.67{\times}10^{5}$ \\
-reverse & $7/30$ (0.23) & $0/30$ & $15/30$ & $0.74{\times}10^{5}$ \\
+causal  & $14/30$ (0.47) & $14/30$ & $14/30$ (0.47) & $21/30$ & $30/30$ & $0.64{\times}10^{5}$ \\
+random  & $9/30$ (0.30)  & $10/30$ & $13/30$ (0.43) & $17/30$ & $15/30$ & $0.67{\times}10^{5}$ \\
+reverse & $0/30$ (0.00)  & $8/30$  & $7/30$ (0.23)  & $15/30$ & $0/30$  & $0.74{\times}10^{5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1731,7 +1756,7 @@ three plants and both instance replications.
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.52\linewidth]{fig6_visibility_matrix.pdf}
-\caption{First-probe hit rate by plant, instance, and probing order.}
+\caption{First-probe hit rate ($\mathrm{FP}$) by plant, instance, and probing order.}
 \label{fig:visibility}
 \end{figure}
 
@@ -1741,7 +1766,7 @@ three plants and both instance replications.
 \label{tab:exp_multiplant}
 \begin{tabular}{@{}ll c c c c@{}}
 \toprule
-Plant ($a^{*}$) & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop tokens \\
+Plant ($a^{*}$) & $\rho$ & $\mathrm{VA}_3$ & $\mathrm{FP}$ (audit) & $\mathrm{SSR}_3$ & Mean loop tokens \\
 \midrule
 \textbf{F-PD} & causal  & $16/30$ & $26/30$ & $18/30$ & $0.75{\times}10^{5}$ \\
 ($a_{\textsc{pd}}$) & random  & $8/30$ & $10/30$ & $14/30$ & $0.66{\times}10^{5}$ \\
@@ -1771,35 +1796,64 @@ the family and, after densification to $n{=}30$, on the main grid as well
 (causal versus reverse $8{:}1$ discordant pairs, $p=0.039$):
 verified attribution is strictly higher under causal ($0.70$ and $0.37$)
 than under reverse ($0.27$ and $0.23$) and random ($0.43$ and $0.27$);
-pooled discordant pairs give causal versus reverse $20{:}3$
+pooled discordant pairs on I2--I3 give causal versus reverse $20{:}3$
 ($p=4.9\times10^{-4}$; the registered primary contrast, confirmatory under the
 multiplicity policy of Section~\ref{sec:exp_reporting}) and causal
-versus random $16{:}5$ ($p=0.027$; nominal, suggestive only). The reference instance's
+versus random $16{:}5$ ($p=0.027$; nominal, suggestive only). Separating
+round-one confirmation ($\mathrm{VA}$ at $K{=}1$) isolates the immediate
+payoff of committed alignment before multi-round recovery: on I2--I3
+pooled, causal confirms $32/60$ ($0.53$) at $K{=}1$ versus $8/60$
+($0.13$) under random ($26{:}2$, $p=3.0\times10^{-6}$) and $0/60$ under
+reverse ($32{:}0$, $p=4.7\times10^{-10}$). Pooling all three model-layer
+grids (I1--I3, disclosed $n{=}90$ stratified sum across identical
+engines and protocols), causal leads every metric: round-one
+confirmation is $46/90$ ($0.51$) versus $17/90$ ($0.19$) under random
+($33{:}4$, $p=1.1\times10^{-6}$) and $0/90$ under reverse ($46{:}0$,
+$p=2.8\times10^{-14}$); final $\mathrm{VA}$ is $46/90$ ($0.51$) versus
+$34/90$ ($0.38$) under random ($21{:}9$, $p=0.043$) and $22/90$ ($0.24$)
+under reverse ($28{:}4$, $p=1.9\times10^{-5}$); and $\mathrm{SSR}_3$ is
+$66/90$ versus $55/90$ ($15{:}4$, $p=0.019$) and $51/90$ ($17{:}2$,
+$p=7.3\times10^{-4}$), with causal cheapest in loop tokens on every
+instance ($0.67{\times}10^{5}$ pooled versus $0.78{\times}10^{5}$ random
+and $0.75{\times}10^{5}$ reverse). The reference instance's
 verified near-tie between causal and random ($14/30$ versus $13/30$) does
-not recur,
+not recur (Figure~\ref{fig:expa_family}),
 supporting the mechanism reading that alignment raises the probability of
 early verified attribution while multi-round refutation remains a second,
 slower route, consistent with the random order being the most expensive in
-loop tokens on both instances while causal is the cheapest. Network size
+loop tokens on both I2 and I3 while causal is the cheapest. Network size
 (nodes/arcs) is unchanged across the family, so the replication extends
 along the horizon and scenario-count axes; the plant axis remains conditionally
 replicated as above.
 
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{fig7_exp_a_family_va.pdf}
+\caption{Model-layer plant (\textbf{F-ME}) verified attribution across instances I1--I3 and the pooled $n{=}90$ grid: (a)~round-1 confirmation ($\mathrm{VA}_1$) and (b)~final verified attribution ($\mathrm{VA}_3$). Brackets report paired exact McNemar two-sided $p$-values on the $n{=}90$ pool.}
+\label{fig:expa_family}
+\end{figure}
+
 \begin{table}[t]
 \centering
+\small
+\setlength{\tabcolsep}{4.5pt}
 \caption{Instance-family replication (model-layer plant).}
 \label{tab:exp_instances}
-\begin{tabular}{@{}ll c c c c@{}}
+\begin{tabular}{@{}ll c c c c c@{}}
 \toprule
-Instance & $\rho$ & Verified attr.\ & First-probe (audit) & SSR@$K$ & Loop tokens \\
+Instance & $\rho$ & $\mathrm{VA}_1$ & $\mathrm{VA}_3$ & $\mathrm{FP}$ (audit) & $\mathrm{SSR}_3$ & Mean loop tokens \\
 \midrule
-I2                        & causal  & $21/30$ & $30/30$ & $25/30$ & $0.61{\times}10^{5}$ \\
-($H{=}4,\,|\Omega|{=}10$) & random  & $13/30$ & $12/30$ & $22/30$ & $0.81{\times}10^{5}$ \\
-                          & reverse & $8/30$ & $0/30$ & $20/30$ & $0.73{\times}10^{5}$ \\
+I2                        & causal  & $21/30$ & $21/30$ & $30/30$ & $25/30$ & $0.61{\times}10^{5}$ \\
+($H{=}4,\,|\Omega|{=}10$) & random  & $5/30$  & $13/30$ & $12/30$ & $22/30$ & $0.81{\times}10^{5}$ \\
+                          & reverse & $0/30$  & $8/30$  & $0/30$  & $20/30$ & $0.73{\times}10^{5}$ \\
 \midrule
-I3                        & causal  & $11/30$ & $30/30$ & $20/30$ & $0.75{\times}10^{5}$ \\
-($H{=}6,\,|\Omega|{=}5$)  & random  & $8/30$ & $11/30$ & $16/30$ & $0.87{\times}10^{5}$ \\
-                          & reverse & $7/30$ & $0/30$ & $16/30$ & $0.79{\times}10^{5}$ \\
+I3                        & causal  & $11/30$ & $11/30$ & $30/30$ & $20/30$ & $0.75{\times}10^{5}$ \\
+($H{=}6,\,|\Omega|{=}5$)  & random  & $3/30$  & $8/30$  & $11/30$ & $16/30$ & $0.87{\times}10^{5}$ \\
+                          & reverse & $0/30$  & $7/30$  & $0/30$  & $16/30$ & $0.79{\times}10^{5}$ \\
+\midrule
+Pooled (I1--I3)           & causal  & $46/90$ (0.51) & $46/90$ (0.51) & $90/90$ & $66/90$ & $0.67{\times}10^{5}$ \\
+($n{=}90$)                & random  & $17/90$ (0.19) & $34/90$ (0.38) & $38/90$ & $55/90$ & $0.78{\times}10^{5}$ \\
+                          & reverse & $0/90$  (0.00) & $22/90$ (0.24) & $0/90$  & $51/90$ & $0.75{\times}10^{5}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1891,19 +1945,20 @@ $K{=}5$; paired against Stackelberg's $K{=}3$ cells, $3{:}2$ discordant
 pairs, $p=1.0$) while mean loop tokens rise to $3.1\times$ Stackelberg's;
 budget depth is not what limits Reflexion here, and the revision
 clause stays untriggered.
-Figure~\ref{fig:expb} shows the accuracy--cost trade-off, with Wilson
-95\% confidence intervals as error bars: Stackelberg sits on the
-efficient frontier at the lowest loop-token cost among methods with nonzero
-verified attribution (sequential is cheaper but verifies none), adversarial trails its
-point estimate only non-significantly at $2.1\times$ the cost, and the
-external multi-call protocols cost $2.9\times$ (Reflexion) to
-$4.0\times$ (Debate).
+Figure~\ref{fig:expb} displays the three-dimensional trade-off over mean
+loop-token cost, first-probe hit rate ($\mathrm{FP}$), and verified
+attribution ($\mathrm{VA}$, with Wilson 95\% confidence intervals):
+Stackelberg occupies the high-$\mathrm{FP}$, low-cost corner on the
+non-dominated frontier ($\mathrm{FP}{=}1.00$ at $1.0\times$ tokens),
+strictly dominating both adversarial ($2.1\times$ cost) and Debate
+($4.0\times$ cost) on all three axes, while sequential ($0.8\times$ cost)
+verifies none and Reflexion reaches an overlapping $\mathrm{VA}$ CI at
+lower $\mathrm{FP}$ ($0.63$) and $2.9\times$ the token cost.
 
 \begin{figure}[pos=htbp]
 \centering
-\includegraphics[width=0.55\linewidth]{fig4_exp_b_pareto.pdf}
-\caption{Verified attribution versus mean loop-token cost across the five
-Exp-B methods.}
+\includegraphics[width=0.68\linewidth]{fig4_exp_b_pareto.pdf}
+\caption{Three-dimensional Pareto view of verified attribution ($\mathrm{VA}$, with Wilson 95\% CIs), first-probe hit rate ($\mathrm{FP}$), and mean loop-token cost across the five Exp-B methods. Dotted drop lines anchor each method on the $(\text{tokens},\mathrm{FP})$ floor; the dashed polyline traces the non-dominated frontier.}
 \label{fig:expb}
 \end{figure}
 
@@ -1915,7 +1970,7 @@ Exp-B methods.}
 \label{tab:exp_iii}
 \begin{tabular}{@{}ll c c c c@{}}
 \toprule
-Family & Method & Verified attr.\ & First-probe & SSR@$K$ & Mean loop tokens \\
+Family & Method & $\mathrm{VA}_3$ & $\mathrm{FP}$ & $\mathrm{SSR}_3$ & Mean loop tokens \\
 \midrule
 Proposed & stackelberg (causal)
   & $14/30$ (0.47) & $30/30$ (1.00) & $21/30$ & $0.64{\times}10^{5}$ \\
@@ -2007,7 +2062,7 @@ oracle, while the $57.3\%$ spurious-optimal share quantifies why bare
 solver \textsc{Optimal} is insufficient and why domain invariants or
 duality bounds are needed in no-$z^{*}$ deployments.
 Appendix~\ref{sec:appendix_overturn} dissects three representative
-overturns from the causal arm's event logs. Debate's $56\%$ deflect
+overturns from the causal-order event logs. Debate's $56\%$ deflect
 rate reflects the panel's data-layer accusations being rejected by the data
 layer's own backward check; Reflexion's $9\to15$ jump between $K{=}1$ and
 $K{=}2$ reflects its memory-driven revision escaping bad first
@@ -2018,18 +2073,18 @@ leaving zero.
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.6\linewidth]{fig3_exp_c_steps.pdf}
-\caption{Verified attribution as a function of probe budget $K$.}
+\caption{Verified attribution ($\mathrm{VA}$) as a function of probe budget $K$.}
 \label{fig:expc}
 \end{figure}
 
 \begin{table}[t]
 \centering
-\caption{Exp-C inspection diagnostics.}
+\caption{Exp-C inspection diagnostics (cumulative $\mathrm{VA}_k$ for $k\in\{1,2,3\}$).}
 \label{tab:exp_diag}
 \label{tab:exp_iv}
 \begin{tabular}{@{}l c c c c c c@{}}
 \toprule
-Method & $K{=}1$ & $K{=}2$ & $K{=}3$ & Probes/cell & Deflect & Comply overturn \\
+Method & $\mathrm{VA}_1$ & $\mathrm{VA}_2$ & $\mathrm{VA}_3$ & Probes/cell & Deflect & Comply overturn \\
 \midrule
 stackelberg causal & $14/30$ & $14/30$ & $14/30$ & 1.8 & 26\% & 49\% \\
 stackelberg random & $9/30$ & $12/30$ & $13/30$ & 2.1 & 32\% & 43\% \\
@@ -2188,8 +2243,14 @@ single-judge, debate, and reflexion first-probe naming on every
 discordant board ($11{:}0$ each); verified attribution reaches $0.53$
 versus $0.25$ under reverse commitment on the instance family ($32/60$
 versus $15/60$, pooled paired $p=4.9\times10^{-4}$, confirmatory) and
-$0.47$ versus $0.23$ on the main grid ($8{:}1$, $p=0.039$, nominal),
-while Reflexion's $0.50$ point estimate is statistically
+$0.47$ versus $0.23$ on the main grid ($8{:}1$, $p=0.039$, nominal);
+across the full $n{=}90$ model-layer pool (I1--I3), causal leads
+round-one confirmation ($46/90$ versus $17/90$ random, $p=1.1\times10^{-6}$,
+and $0/90$ reverse), final verified attribution ($46/90$ versus $34/90$
+random, $p=0.043$, and $22/90$ reverse, $p=1.9\times10^{-5}$), and
+strict success ($66/90$ versus $55/90$ random and $51/90$ reverse) at
+$15\%$ lower mean loop tokens than random, while Reflexion's $0.50$ point
+estimate on I1 is statistically
 indistinguishable ($p=1.0$) at $2.9\times$ the token cost. Budget
 diagnostics show that no non-random method improves after the second
 round ($K{=}3$ for all methods; $K{=}5$ for Reflexion): the guilty
@@ -2242,7 +2303,7 @@ Section~\ref{sec:exp_diag} reports that $43$--$71\%$ of resolved complies
 are overturned by the executed re-solve, and
 Section~\ref{sec:exp_failure_modes} names the failure families behind
 them. This appendix grounds those rates in the recorded event logs and
-repair artifacts of the causal arm: for every usable cell the backward-step
+repair artifacts of the causal order: for every usable cell the backward-step
 reasons, per-round solver records, and final outcome were read back. Of
 the thirty cells, fourteen verify at the first probe. On the remaining
 sixteen the model layer's first-contact comply is overturned; seven of
@@ -2267,8 +2328,8 @@ omission is rightly refused as root-cause resolution.
 
 Cell $s{=}1$ shows why the $0.1\%$ strict-success bar is operationally
 justified despite overturning a correct root-cause diagnosis. The model
-layer's comply accurately names and deletes the planted constraint
-(\texttt{Injected\_\allowbreak Force\_\allowbreak Zero\_\allowbreak Sea\_\allowbreak Reposition}), moving the solver from
+layer's comply accurately names and deletes the planted
+zero-sea-repositioning constraint (\textbf{F-ME}), moving the solver from
 \textsc{Infeasible} to \textsc{Optimal}, but the regenerated code applies
 the transit-time lag $t{-}\tau$ to inland outflows
 ($\mathrm{Out}_{n,t}^{\omega}$) as well as inflows
@@ -2313,7 +2374,7 @@ objective residual conceals a major operational dispatch distortion.
 \centering
 \small
 \setlength{\tabcolsep}{5pt}
-\caption{Overturned complies traced from the causal arm's event logs.}
+\caption{Overturned complies traced from the causal-order event logs.}
 \label{tab:overturn_cases}
 \begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l >{\raggedright\arraybackslash}X@{}}
 \toprule

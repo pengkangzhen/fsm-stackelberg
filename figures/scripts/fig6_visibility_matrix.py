@@ -109,7 +109,7 @@ def main():
 
     cbar = fig.colorbar(im, ax=ax, fraction=0.05, pad=0.03,
                         ticks=[0, 0.5, 1.0])
-    cbar.set_label("First-probe hit rate", fontsize=8.5)
+    cbar.set_label("First-probe hit rate (FP)", fontsize=8.5)
     cbar.outline.set_visible(False)
     cbar.ax.set_yticklabels(["0", "0.5", "1"])
     cbar.ax.tick_params(labelsize=7.5, length=2, width=0.6)
