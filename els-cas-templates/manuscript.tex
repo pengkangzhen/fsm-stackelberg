@@ -1354,56 +1354,57 @@ alignment carries empirical bite.
 \section{Experiments}
 \label{sec:experiments}
 
-The campaign tests whether a committed inspection policy improves
-\emph{verifiable} root-cause attribution under layered faults and whether
-it can match a strong single-judge LLM on naming accuracy, rather than
-whether any protocol can eventually repair a failed solve.
-
-We do not claim that Stackelberg inspection is uniquely able to name
-$\ell^{*}$ from a stack trace: at failure time every method sees the same
-blackboard, so a capable single-judge LLM may match first-shot accuracy.
-The intended footing is the conjunction of (i)~accuracy that is at least
-competitive with single-judge diagnosis, (ii)~\emph{verifiable} attribution
-via commitment plus executed refutation, and (iii)~cost/audit properties
-under the same budget $K$. Achieving (i) requires the evidence-informed commitment of
-Section~\ref{sec:stage_game}: the leader forms a layer ranking from the
-failure blackboard (never LLM-reported probabilities, which are poorly
-calibrated), commits $\rho$, and settles every response by executed
-refutation.
-
-Each experiment states an expected outcome fixed prior to execution. The
-evaluation is organized into three blocks: commitment-order ablation
-(Exp-A), unified internal and external baselines (Exp-B), and mechanism
-diagnostics (Exp-C, an offline re-analysis of the same frozen-board event
-logs; Section~\ref{sec:exp_diag}). All tables below evaluate the
-evidence-informed hybrid-ranking policy under a single frozen
+The experimental campaign tests whether committed Stackelberg inspection
+improves \emph{verifiable} root-cause attribution under layered faults while
+matching single-judge naming accuracy at lower token cost under a shared retry
+budget $K$. The evaluation is organized into three blocks: commitment-order
+ablation (\textbf{Exp-A}, Section~\ref{sec:exp_ablation}), unified internal and
+external baselines (\textbf{Exp-B}, Section~\ref{sec:exp_baselines}), and
+mechanism diagnostics (\textbf{Exp-C}, an offline re-analysis of the same
+frozen-board event logs; Section~\ref{sec:exp_diag}). All reported tables
+evaluate the evidence-informed hybrid-ranking policy under a single frozen
 implementation and snapshot protocol.
 
-\subsection{Test instances and fault-injection suite}
+All experiments run in a fixed hardware and software environment on a single
+desktop workstation equipped with an Intel Core i9-12900F processor
+(24 hardware threads) and 16\,GB RAM running Ubuntu 26.04 LTS under Windows
+Subsystem for Linux~2. The pipeline is implemented in Python 3.13.13 using
+LangChain 1.3.11 and LangGraph 1.2.7 for agent orchestration, with LLM requests
+routed via \texttt{langchain-openai} 1.3.3 (OpenAI-compatible endpoint). All
+agents call their providers' official hosted APIs (no local weights, no
+fine-tuning) under deterministic sampling (temperature $0$, thinking mode
+disabled), using the DeepSeek API (\texttt{deepseek-flash}) as the primary
+engine and the Qwen API (\texttt{qwen3.8-flash}) for the cross-engine
+spot-check (Section~\ref{sec:exp_baselines}). The MIP solver, Gurobi 12.0.3
+accessed through the \texttt{gurobipy} Python API, executes locally in the
+sandboxed execution path on the workstation.
+
+\subsection{Benchmark instances, fault suite, and compared methods}
 \label{sec:exp_instances}
+\label{sec:exp_methods}
 
 All experiments evaluate the two-stage sea--land ECR model of
-Section~\ref{sec:ecr_model} on instances exported from the benchmark
-generator (\texttt{prob\_\allowbreak tslp\_\allowbreak ecr\_\allowbreak demand}).
-All instances instantiate the topology scheme of
-Section~\ref{sec:ecr_desc} on a nine-node, 108-arc Northeast China
-sea--land network (Figure~\ref{fig:ecr-ne-network}): one global hub
-(\texttt{dalian}) linked to all six dry ports, two regional spokes
-(\texttt{yingkou} serving \texttt{shenyang} and \texttt{anshan};
-\texttt{dandong} serving \texttt{changchun}, \texttt{jilin},
-\texttt{tonghua}, and \texttt{harbin}), and two inland transport modes
-(road and rail) carried bidirectionally on every admissible sea--dry and
-shared-hinterland dry--dry pair ($24{+}24{+}60{=}108$ directed arcs). Each
-instance is parameterized with supply--demand ratio $\mathrm{sdr}{=}1.0$,
-continuous nonnegative TEU decisions, deterministic exogenous supply $\xi$,
-and scenario-dependent export demand $\eta^{\omega}$. We consider three test
-instances summarized in Table~\ref{tab:instance_suite}: the reference
-instance \textbf{I1} and two instance-family extensions generated with
-fresh base-data seeds, namely \textbf{I2} (doubled scenario count) and
-\textbf{I3} (extended planning horizon). Across all three instances, the
-expert DEP incurs zero emergency leasing and zero spill at $z^{*}$. Prior to
-fault injection, each instance passed a no-plant end-to-end pipeline gate
-reaching \emph{Practical Optimal} (relative gap $0.0\%$; for I1, this
+Section~\ref{sec:ecr_model} on instances exported from the benchmark generator
+(\texttt{prob\_\allowbreak tslp\_\allowbreak ecr\_\allowbreak demand}). All
+instances instantiate the topology scheme of Section~\ref{sec:ecr_desc} on a
+nine-node, 108-arc Northeast China sea--land network
+(Figure~\ref{fig:ecr-ne-network}): one global hub (\texttt{dalian}) linked to
+all six dry ports, two regional spokes (\texttt{yingkou} serving
+\texttt{shenyang} and \texttt{anshan}; \texttt{dandong} serving
+\texttt{changchun}, \texttt{jilin}, \texttt{tonghua}, and \texttt{harbin}), and
+two inland transport modes (road and rail) carried bidirectionally on every
+admissible sea--dry and shared-hinterland dry--dry pair
+($24{+}24{+}60{=}108$ directed arcs). Each instance is parameterized with
+supply--demand ratio $\mathrm{sdr}{=}1.0$, continuous nonnegative TEU
+decisions, deterministic exogenous supply $\xi$, and scenario-dependent export
+demand $\eta^{\omega}$. We consider three test instances summarized in
+Table~\ref{tab:instance_suite}: the reference instance \textbf{I1} and two
+instance-family extensions generated with fresh base-data seeds, namely
+\textbf{I2} (doubled scenario count) and \textbf{I3} (extended planning
+horizon). Across all three instances, the expert DEP incurs zero emergency
+leasing and zero spill at $z^{*}$. Prior to fault injection, each instance
+passed a no-plant end-to-end pipeline gate reaching \emph{Practical Optimal}
+(relative gap $0.0\%$, defined in Section~\ref{sec:exp_metrics}; for I1, this
 included an end-to-end pilot run with progressive knowledge injection).
 
 \begin{figure}[pos=htbp]
@@ -1467,36 +1468,108 @@ Fault plant & Target $a^{*}$ & Injected perturbation & Typical failure surface \
 \end{tabularx}
 \end{table}
 
-\subsection{Experimental setup and protocol}
+All five compared diagnosis protocols share the same forward chain, failure
+blackboard, backward repair maps (\texttt{backward\_step}), and re-solve
+verification path, differing only in how they select or order the implicated
+layer. Internal and external baselines are evaluated together on the same
+shared grid in Section~\ref{sec:exp_baselines}; Table~\ref{tab:methods_compared}
+summarizes the five protocols.
+
+\begin{table}[pos=htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Summary of compared diagnosis--repair protocols (shared forward chain, blackboard, and \texttt{backward\_step} repair maps).}
+\label{tab:methods_compared}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X c@{}}
+\toprule
+Family & Method & Diagnosis / probing mechanism & Committed? \\
+\midrule
+Proposed & \texttt{stackelberg}
+  & Committed policy $\sigma=(\rho,\nu)$ with evidence-informed hybrid ranking (no confidence weights), executed refutation $\nu$, and probing order $\rho\in\{\texttt{causal},\texttt{reverse},\texttt{random}\}$ aligned to or permuted against data$\tri$model$\tri$code.
+  & \checkmark \\
+Internal & \texttt{adversarial}
+  & Single-judge LLM accusation followed by accused-agent self-check and shared repair/re-solve.
+  & $\times$ \\
+Internal & \texttt{sequential}
+  & Fixed reverse-order backward repair chain without an inspection commitment.
+  & $\times$ \\
+External & Debate~\citep{du2023improving}
+  & Multi-persona diagnosis panel arguing over fixed rounds; majority vote (no confidence weights; status-prior tie-break) routes the accused layer to shared repair/re-solve.
+  & $\times$ \\
+External & Reflexion~\citep{shinn2023reflexion}
+  & Single-judge accusation augmented with verbal reflections accumulated across failed diagnose--repair rounds, sharing the same repair/re-solve path.
+  & $\times$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Experimental protocol and evaluation metrics}
 \label{sec:exp_setup}
 \label{sec:exp_reporting}
+\label{sec:exp_metrics}
 
-All experiments are conducted in a fixed hardware and software environment
-on a single desktop workstation equipped with an Intel Core i9-12900F
-processor (24 hardware threads) and 16\,GB RAM running Ubuntu 26.04 LTS
-under Windows Subsystem for Linux~2. The pipeline is implemented in
-Python 3.13.13 using LangChain 1.3.11 and LangGraph 1.2.7 for agent
-orchestration, with LLM requests routed via \texttt{langchain-openai} 1.3.3
-(OpenAI-compatible endpoint). All agents interact with their engines through
-the providers' official hosted APIs (no local weights, no fine-tuning)
-under deterministic sampling (temperature $0$, thinking mode disabled),
-using the DeepSeek API (\texttt{deepseek-flash}) as the primary engine and
-the Qwen API (\texttt{qwen3.8-flash}) for the cross-engine spot-check
-(Section~\ref{sec:exp_baselines}). The MIP solver, Gurobi 12.0.3 accessed
-through the \texttt{gurobipy} Python API, executes locally in the sandboxed
-execution path on the workstation.
+\paragraph{Snapshot-mode pairing and fairness controls.}
+All reported tables come from a single frozen implementation with a
+deterministic data-layer catalog and schema validator in both forward and
+backward passes. In \emph{snapshot mode} (Figure~\ref{fig:snapshot}), the
+forward pipeline runs once per seed, the failure blackboard (solver status,
+stack trace, agent input--output history) is frozen at the
+solver$\tri$diagnosis boundary, and every compared method or probing order
+resumes an identical copy of that board. Pairing methods on a single frozen
+board is the design analogue of common random numbers: contrasts are computed
+within a failure state rather than across seeds (in Figure~\ref{fig:snapshot},
+the emphasized chip marks the executed first probe $\rho_1$, and the random
+arm shows one representative permutation). Provider and engine are held fixed
+within each comparison block, and every method receives the same retry budget
+$K$ (\texttt{max\_retries}) without privileged tools; the single declared
+exception is the Reflexion budget-tilted challenger sweep at $K{=}5$
+(Section~\ref{sec:exp_baselines}). Each run writes a machine-readable manifest
+and per-node event log that serve as the sole authority for all aggregates.
+Freeze-phase attempts that never yield a failure blackboard (deterministic
+data-contract rejections or unexpressed injected faults) are reported as forward
+variance and replaced with fresh seeds, whereas provider-side API outages and
+aborted zero-probe exits are excluded from forward-variance counts and re-run
+under the identical frozen implementation.
 
-The agentic task is to emit a Gurobi implementation of the extensive-form DEP
-equivalent to~\eqref{eq:d1-obj}--\eqref{eq:d2-nn}. On the reference instance
-I1 (Table~\ref{tab:instance_suite}), an expert DEP solve yields $z^{*} =
-1{,}389{,}581$ (approximately $1.390\times 10^{6}$; exact optima for I2 and I3
-are likewise given in Table~\ref{tab:instance_suite}). Critically,
-a solver report of \textsc{Optimal} is \emph{not} by itself a certificate that
-the emitted model is the intended DEP: an incomplete or misspecified
-formulation can still be feasible and yield a spurious optimum
-$\hat{z}\neq z^{*}$. Table~\ref{tab:outcome_taxonomy} therefore
-distinguishes four terminal outcomes by crossing the solver status with
-model correctness relative to $z^{*}$.
+\begin{figure}[pos=htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_snapshot_mode.pdf}
+\caption{Snapshot-mode pairing of probing orders on a frozen failure
+blackboard.}
+\label{fig:snapshot}
+\end{figure}
+
+\paragraph{Outcome taxonomy and verification regime.}
+As noted in Section~\ref{sec:ecr_model}, a solver report of \textsc{Optimal} is
+not by itself a certificate that the emitted model matches the intended DEP:
+a misspecified formulation can still be feasible and yield a spurious optimum
+$\hat{z}\neq z^{*}$. Table~\ref{tab:outcome_taxonomy} therefore crosses solver
+status with model correctness relative to $z^{*}$. Here \emph{model correct}
+means the relative gap $|\hat{z}-z^{*}|/|z^{*}|$ does not exceed $10^{-3}$
+(one tenth of a percent), and a pipeline run counts as a \emph{strict success}
+(SSR) if and only if the outcome is \emph{Practical Optimal}; bare
+\textsc{Optimal} solves failing the gap test are \emph{Spurious Optimal} and
+do not contribute to SSR. The $10^{-3}$ cutoff was tightened from an initial
+$10^{-2}$ during analysis because the empirical gap distribution is sharply
+bimodal between exact zeros and genuine modeling deviations rather than LP
+solver noise ($\sim 10^{-9}$), and recomputing all tables under $10^{-3}$
+leaves every directional conclusion unchanged.\footnote{Across all $609$
+measured runs with a computable gap, $377$ are exact zeros ($0.0000\%$) and
+$227$ are $\ge 1.01\%$, with only five cells in between ($0.03\%$, $0.03\%$,
+$0.53\%$, $0.64\%$, $0.99\%$); tightening from $10^{-2}$ to $10^{-3}$
+reclassifies only two cells on the initial $316$-run corpus (one Debate cell
+at $0.53\%$ and one random-order cell at $0.99\%$).} Note that inside the
+benchmark oracle regime $a_{\textsc{se}}$ consumes $z^{*}$ directly, pricing
+every executed refutation of Section~\ref{sec:stackelberg} against it. On
+newly modeled problems without $z^{*}$, the verification rule $\nu$ degrades to
+an executed hierarchy---solver status, flow-conservation and inventory
+invariants, bound or duality certificates, and scenario subproblem
+recomputation---which still refutes complies that alter feasibility or cost,
+whereas invariant-preserving silent semantic faults
+(Section~\ref{sec:exp_failure_modes}) pass; claims below are therefore
+established in the oracle regime and transfer to no-$z^{*}$ deployments within
+that bound.
 
 \begin{table}[pos=htbp]
 \centering
@@ -1515,206 +1588,66 @@ Runtime Error        & (not reached) & (not reached) \\
 \end{tabular}
 \end{table}
 
-\noindent
-Here \emph{model correct} means the relative gap
-$|\hat{z}-z^{*}|/|z^{*}|$ does not exceed $10^{-3}$ (one tenth of a
-percent, the experimental default; see the threshold provenance disclosure
-below). A pipeline run is counted as a \emph{strict success}
-(SSR) if and only if the outcome is \emph{Practical Optimal}: the solver reports
-\textsc{Optimal} \emph{and} the gap test against $z^{*}$ passes.
-\textsc{Optimal} alone with a failed gap test is classified as
-\emph{Spurious Optimal} and does not count toward SSR.
-
-\noindent
-A remark on the verification regime. The strict-success rule consumes
-the expert optimum $z^{*}$ not only in offline evaluation but inside
-the mechanism: $a_{\textsc{se}}$ validates against it, the blackboard
-carries it as a data field, and every executed refutation of
-Section~\ref{sec:stackelberg} is priced by it. This is a property of the
-benchmark regime (frozen instances with exactly solvable DEPs), not of
-the inspection design. On newly modeled problems, where no $z^{*}$
-exists, the verification rule $\nu$ must degrade to an executed
-hierarchy --- solver status, flow-conservation and inventory invariants,
-bound or duality certificates, and scenario subproblem recomputation ---
-each of which still refutes complies that alter the model's feasibility
-or cost structure, while silent semantic faults that leave every
-invariant intact (the class measured in
-Section~\ref{sec:exp_failure_modes}) would pass any such rule. The
-claims below are therefore established in the oracle regime, and their
-transfer to the no-$z^{*}$ regime is bounded accordingly.
-
-Provider and model are held fixed within each comparison block and reported
-explicitly. Every method receives the same retry budget $K$
-(\texttt{max\_retries}); the single declared exception is the Reflexion
-budget-tilted challenger sweep at $K{=}5$
-(Section~\ref{sec:exp_baselines}). At failure time every method reads the same
-blackboard (solver status, stack trace, agent input--output history). Repair
-uses the same agent \texttt{backward\_step} maps and the same re-solve
-verification path; methods differ only in how they select or order the
-implicated layer. No method receives privileged tools beyond its diagnosis
-policy. In snapshot mode (below), the same-blackboard promise is exact by
-construction: the failure state is frozen once per seed and all methods
-resume it verbatim.
-
-Every experiment is evaluated against expectations fixed prior to running
-the grid: an outcome \emph{supports}, \emph{does not support}, or
-\emph{falsifies} the expectation, and an unsupported expectation triggers
-a mechanism revision rather than post-hoc re-interpretation. An initial
-prototype that ranked layers purely by solver-status priors and credited
-attribution by last-comply accounting failed its attribution expectations
-at pilot scale ($0/5$ across baselines, at most $1/5$ across orders) and
-was replaced by the evidence-informed mechanism and executed-refutation
-accounting of Section~\ref{sec:method}. Freeze-phase attempts that never
-produce a failure blackboard (data-contract rejections by the
-deterministic validator, or injected faults not expressed in the generated
-model) are reported as forward variance and replaced with fresh seeds. SSR
-is never interpreted in isolation from attribution
-(Section~\ref{sec:exp_metrics}).
-
-A multiplicity policy governs the paired exact McNemar tests. Each
-experiment block carries one pre-specified primary verified-attribution
-contrast (Exp-A: causal versus reverse; the instance family: causal versus
-reverse, pooled; Exp-B: Stackelberg versus adversarial); all remaining
-contrasts are secondary and evaluated under Holm correction within their
-block. Under this policy the pooled instance-family contrast
-($p=4.9\times10^{-4}$) is confirmatory, whereas the remaining nominal
-$p<0.05$ contrasts --- Exp-A causal-versus-reverse on the main grid
-($p=0.039$), the pooled instance-family causal-versus-random contrast
-($p=0.027$), Debate-versus-Stackelberg in Exp-B ($p=0.039$), and the two
-multi-plant causal-versus-random contrasts ($p=0.021$ each) --- are
-suggestive only and do not survive within-block correction; they are
-labelled as nominal wherever they appear. All grids were expanded to a
-uniform sample size of $n{=}30$ shared boards per arm under unchanged
-expectations; reported $p$-values are conditional on the final $n{=}30$
-sample and are not adjusted for earlier pilot feasibility checks.
-
-All reported tables come from a single frozen implementation with a
-deterministic data-layer catalog and schema validator in both forward and
-backward passes, verified by a no-plant end-to-end gate reaching
-\emph{Practical Optimal} (relative gap $0.0\%$). Runs use provider
-DeepSeek / \texttt{deepseek-flash} (thinking disabled, temperature $0$) in
-\emph{snapshot mode}: the failure blackboard is frozen once per seed at
-the solver$\tri$diagnosis boundary and every method resumes the identical
-board, pairing methods on the same failure state by construction; reported
-token costs are \emph{loop tokens} (total minus the frozen forward
-prefix). Each run writes a machine-readable manifest and per-node event
-log that serve as the sole authority for all aggregates; provider-side API
-outages and aborted zero-probe exits were excluded from forward-variance
-counts and re-run under the identical frozen implementation. Finally, the
-strict-success gap threshold was set at $10^{-3}$ (tightened from an
-initial $10^{-2}$ during analysis) based on the empirical gap distribution:
-across all $609$ measured runs with a computable gap, the distribution is
-sharply bimodal --- $377$ exact zeros ($0.0000\%$) and $227$ runs at
-$\ge 1.01\%$, with only five cells in between ($0.03\%$, $0.03\%$,
-$0.53\%$, $0.64\%$, $0.99\%$) --- reflecting genuine model deviations
-rather than LP solver noise ($\sim10^{-9}$). Recomputing all tables
-offline under $10^{-3}$ reclassifies only two cells on the initial
-$316$-run corpus (one Debate cell at $0.53\%$ and one random-order cell at
-$0.99\%$) and leaves every directional conclusion unchanged.
-
-Figure~\ref{fig:snapshot} sketches this design for one seed: the forward
-pipeline runs once, the failure blackboard is frozen at the
-solver$\tri$diagnosis boundary, and every probing order resumes an
-identical copy of that board. The emphasized chip in each arm marks the
-executed first probe, which coincides with $\rho_1$ by construction, and
-the random arm shows one representative committed permutation. Pairing
-the orders on a single frozen board is the design analogue of common
-random numbers: order contrasts are computed within a failure state, not
-across seeds.
-
-\begin{figure}[pos=htbp]
-\centering
-\includegraphics[width=0.95\linewidth]{fig_snapshot_mode.pdf}
-\caption{Snapshot-mode pairing of probing orders on a frozen failure
-blackboard.}
-\label{fig:snapshot}
-\end{figure}
-
-\subsection{Methods compared}
-\label{sec:exp_methods}
-
-\begin{itemize}
-    \item \textbf{(A) Proposed / ablation family.}
-    \texttt{diagnosis\_mode}=\texttt{stackelberg} with committed policy
-    $\sigma=(\rho,\nu)$ and $\nu$ fixed as executed refutation. The leader
-    forms an evidence-informed layer ranking (no confidence weights), then
-    commits a probing order $\rho\in\{\texttt{causal},\texttt{reverse},
-    \texttt{random}\}$ obtained by aligning that ranking with
-    (or permuting against) the data$\tri$model$\tri$code skeleton.
-    \item \textbf{(B) Internal baselines} (Exp-B, same table as C).
-    (i)~\texttt{adversarial}: single-judge LLM accusation plus accused-agent
-    self-check; (ii)~\texttt{sequential}: fixed reverse-order backward chain
-    without an inspection commitment.
-    \item \textbf{(C) External verification baselines} (Exp-B).
-    (i)~\emph{Debate}~\citep{du2023improving}: multiple diagnosis personas
-    argue for a fixed number of rounds; terminal positions are aggregated by
-    majority vote (no LLM-reported confidence weights; ties broken by the
-    status prior), then the accused layer enters the shared repair/re-solve
-    path. (ii)~\emph{Reflexion}~\citep{shinn2023reflexion}: single-judge-style
-    accusation augmented with verbal reflections after failed
-    diagnose--repair attempts, conditioned upon in later diagnosis rounds,
-    again sharing the same repair/re-solve machinery.
-    Internal and external protocols answer one baseline question and are
-    reported together in Section~\ref{sec:exp_baselines}; execution may stage
-    (B) before (C) for cost control.
-\end{itemize}
-
-\subsection{Metrics}
-\label{sec:exp_metrics}
-
+\paragraph{Evaluation metrics.}
 The primary metric is \emph{verified} root-cause attribution accuracy
-$\mathbf{1}\{\hat{a}=a^{*}\}$ where $\hat{a}$ is the layer supported by
-executed refutation (not merely last-comply credit), optionally stratified by
-injected origin and solver-status surface. The adjudication rule is
-mechanical and shared by all methods: an episode credits verified
+$\mathbf{1}\{\hat{a}=a^{*}\}$, where $\hat{a}$ is the layer supported by
+executed refutation (not merely last-comply credit). The adjudication rule is
+mechanical and shared across all methods: an episode credits verified
 attribution to layer $\hat{a}$ exactly when a backward repair emitted at
-$\hat{a}$ immediately precedes the first executed re-solve that passes
-strict success; no credit is issued if the episode never passes, or if
-the passing repair is attributed to a layer other than $a^{*}$. For
-non-committed methods, first-probe is the layer named by the method's first
-diagnosis decision. For commitment-order contrasts we
-also report the first-probe hit $\mathbf{1}\{\rho_1=a^{*}\}$, a
-\emph{commitment-side} quantity: under the committed policy the engine
-routes every probe to the first not-yet-cleared layer of $\rho$, so the
-executed first probe coincides with $\rho_1$ by construction and the
-metric reads out whether the committed order (rank-aligned, reversed,
-or shuffled) targeted the true layer. First-probe hit is therefore
-reported as a design audit and carries no inferential claim: the
-binomial tail probabilities attached to it below are routing-audit
-checks, not hypothesis tests. Its
-outcome-side complement is \emph{first-probe confirmation}: the probed
-guilty layer complies and its repair passes the executed re-solve at the
-first probe (equivalently, verified attribution at $K{=}1$). Confirmation
+$\hat{a}$ immediately precedes the first executed re-solve that passes strict
+success; no credit is issued if the episode never passes, or if the passing
+repair is attributed to a layer other than $a^{*}$. For commitment-order
+contrasts we also report the first-probe hit $\mathbf{1}\{\rho_1=a^{*}\}$ (for
+non-committed methods, the first layer named by diagnosis), a
+\emph{commitment-side} quantity: under committed inspection every first probe
+coincides with $\rho_1$ by construction, so first-probe hit and its binomial
+tail probabilities are reported strictly as routing audits rather than
+inferential tests. Its outcome-side complement is \emph{first-probe
+confirmation}: the probed guilty layer complies and its repair passes re-solve
+at the first probe (equivalently, verified attribution at $K{=}1$); confirmation
 requires alignment \emph{and} repairability, and the gap between the two
-metrics locates the repair path's failure modes. Writing the grid as
-$N$ frozen failure blackboards, board $i$ carrying the planted cause
-$a^{*(i)}$, and letting $\hat{a}^{(m,i)}$ denote the layer credited to
-method $m$ on board $i$ under the adjudication rule above, the reported
-attribution-side quantities are the empirical means
+locates repair-path failure modes. Writing the grid as $N$ frozen failure
+blackboards, board $i$ carrying planted cause $a^{*(i)}$, and letting
+$\hat{a}^{(m,i)}$ denote the layer credited to method $m$ on board $i$, the
+attribution-side rates are
 \begin{equation}
 \mathrm{VA}^{(m)}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\{\hat{a}^{(m,i)}=a^{*(i)}\},
 \qquad
 \mathrm{FP}^{(m)}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\{\rho^{(m,i)}_{1}=a^{*(i)}\},
 \label{eq:metrics_attr_rates}
 \end{equation}
-where $\rho^{(m,i)}_{1}$ is the executed first probe. Secondary
-metrics are SSR@$K$, probe rounds, and loop tokens (total minus the
-frozen forward prefix, Section~\ref{sec:exp_reporting}), with
+where $\rho^{(m,i)}_{1}$ is the executed first probe. Secondary metrics are
+$\mathrm{SSR}@K$, probe rounds, and \emph{loop tokens} (total minus the frozen
+forward prefix), with
 \begin{equation}
 \mathrm{SSR}@K^{(m)}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\{\text{method
 }m\text{ reaches strict success on board }i\text{ within }K\text{
 retries}\},
 \label{eq:metrics_ssr}
 \end{equation}
-where strict success is the \emph{Practical Optimal} outcome of
-Table~\ref{tab:outcome_taxonomy}: a bare \textsc{Optimal} that fails
-the $z^{*}$ gap test (\emph{Spurious Optimal}) does not contribute.
-For Exp.~\ref{sec:exp_diag} we additionally record deflect rates and
-the fraction of compliances and deflections overturned by executed
-refutation, both as probe-level fractions.
-Highest SSR alone is not a sufficient claim: under strong models many
-protocols may eventually repair; the scientific contrast is verifiable
+where strict success is \emph{Practical Optimal} in
+Table~\ref{tab:outcome_taxonomy}. For Exp-C (Section~\ref{sec:exp_diag}) we
+additionally record probe-level deflect rates and the fraction of compliances
+and deflections overturned by executed refutation. Throughout, SSR is never
+interpreted in isolation from verified attribution: under strong models many
+protocols can eventually repair, whereas the scientific test is verifiable
 attribution under commitment at competitive naming accuracy.
+
+\paragraph{Pre-specified expectations and statistical testing.}
+Each experiment fixes an expected outcome prior to running the grid: an outcome
+\emph{supports}, \emph{does not support}, or \emph{falsifies} the expectation,
+and an unsupported expectation triggers a mechanism revision rather than
+post-hoc re-interpretation. All grids use a uniform sample size of $n{=}30$
+shared boards per arm and are compared via paired exact McNemar tests under a
+blockwise multiplicity policy. Each experiment block pre-specifies one primary
+verified-attribution contrast (Exp-A: causal versus reverse; the instance
+family: causal versus reverse, pooled; Exp-B: Stackelberg versus adversarial);
+all remaining contrasts are secondary and evaluated under Holm correction
+within their block. Secondary or unadjusted contrasts with nominal $p<0.05$ that
+do not survive within-block Holm correction are treated as suggestive only and
+labelled as nominal wherever reported; all reported $p$-values are conditional
+on the final $n{=}30$ sample and are not adjusted for earlier pilot feasibility
+checks.
 
 \subsection{Exp-A: Commitment-order ablation}
 \label{sec:exp_ablation}
@@ -1956,9 +1889,8 @@ to the causal skeleton) against the methods in Section~\ref{sec:exp_methods}:
 \emph{internal} baselines (adversarial, sequential) and \emph{external}
 verification baselines (Debate, Reflexion). Internal protocols stress fairness
 inside the same stack; external protocols stress the strong-LLM ceiling.
-Implementation may stage internal cells before external ones for cost control;
-scientifically they answer one comparison question and are reported in one
-table.
+Because both families address the same baseline comparison on identical frozen
+boards, they are reported together in one table.
 
 The registered expectation is that verified attribution satisfies
 Stackelberg $\geq$ adversarial $\gg$ sequential, and that SSR may favor
