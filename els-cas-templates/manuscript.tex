@@ -26,10 +26,8 @@
 \newtheorem{proposition}{Proposition}
 
 \newcommand{\Ecal}{\mathcal{E}}
-\newcommand{\Acal}{\mathcal{A}}
 \newcommand{\Qcal}{\mathcal{Q}}
 \newcommand{\Scal}{\mathcal{S}}
-\newcommand{\Vcal}{\mathcal{V}}
 \newcommand{\tri}{\triangleright}
 
 \begin{document}
@@ -72,19 +70,19 @@
 \begin{abstract}
 We recast the error diagnosis and repair stage of an LLM multi-agent
 pipeline for Empty Container Repositioning (ECR) as a Stackelberg
-\emph{inspection game} defined on a state machine. A LangGraph
+inspection game defined on a state machine. A LangGraph
 finite-state machine orchestrates role-specialized agents and serves
 as the stage-game apparatus. When a solve fails, the diagnosis agent
-acts as an \emph{inspector} (the Stackelberg leader) committing,
+acts as an inspector (the Stackelberg leader) committing,
 first and observably, to an inspection policy: an evidence-ranked
-probing order with \emph{executed refutation}, which verifies every
+probing order with executed refutation, which verifies every
 response by a real re-solve rather than cheap talk. The accused
-agents are \emph{inspectees} (followers): because a downstream layer
+agents are inspectees (followers): because a downstream layer
 is routinely implicated by an upstream defect it did not cause, each
 has a private incentive to deflect blame. We formalize the mechanism,
 state a proposition linking committed inspection to a reduced viable
 root-cause set, and test it on a two-stage sea--land ECR problem
-under \emph{export-demand uncertainty}, a stochastic linear program,
+under export-demand uncertainty, a stochastic linear program,
 with three fault plants (one per layer), three instances, five
 diagnosis protocols, and shared frozen failure blackboards. Probing
 is bound to the committed order, so first-probe naming is exactly
@@ -138,7 +136,7 @@ caps~\citep{poiani2024ecr,wang2025ecrslot}, and every new trade lane,
 sailing season, or revised demand outlook restarts the modeling cycle:
 operations are re-described, the mathematical program is rebuilt, and
 the solver code is rewritten. ECR is therefore not only a high-stakes
-application but a \emph{modeling-intensive} one, in which the recurring
+application but a modeling-intensive one, in which the recurring
 cost concentrates exactly where automation would pay most: in the
 expert labor that turns an operational description into a correct
 optimization model.
@@ -175,7 +173,7 @@ mathematical program has been commoditized by industrial solvers; what
 stays scarce is the craft of compiling an operational description into
 that program, much as programming capacity was once bottlenecked by the
 few who could hand-write machine code. Every new network, planning
-window, or uncertainty description must be \emph{hand-modeled} by OR
+window, or uncertainty description must be hand-modeled by OR
 specialists: reformulation is slow, expertise is hard to transfer
 across carriers, and the passage from how operations are described in
 language to how they appear in an LP remains human-mediated.
@@ -205,7 +203,7 @@ automation path is opening for container logistics.
 Automation, however, relocates rather than removes the reliability
 problem --- and a compiler without a type checker or a debugger would
 not be trusted. In a natural-language optimization (NLO) pipeline,
-defects propagate along \emph{data $\tri$ model $\tri$ code}: an
+defects propagate along data $\tri$ model $\tri$ code: an
 upstream modeling error surfaces as a downstream crash or wrong
 objective, so stack traces mark the symptom locus rather than the
 certified root cause. When a solve fails, existing systems, namely
@@ -223,8 +221,8 @@ where that presumption fails. Once the inspectee may misreport,
 diagnosis stops being classification and becomes verification against
 a strategic opponent, the setting of classical inspection
 games~\citep{maschler1966inspection,avenhaus2002inspection}. What is
-needed is to make ``the model is wrong'' a \emph{falsifiable
-compilation error}, settled by executed re-solve rather than post-hoc
+needed is to make ``the model is wrong'' a falsifiable
+compilation error, settled by executed re-solve rather than post-hoc
 blame-guessing.
 
 We argue that diagnosis--repair under layered ECR modeling errors is a
@@ -292,7 +290,7 @@ text-to-stowage pipelines and conceptual LLM-agent transportation
 frameworks)~\citep{liu2025llmtransport} suggests that natural-language
 interfaces are becoming plausible for container logistics, but reliability
 of the modeling--coding--solving chain remains open. We therefore use the
-two-stage sea--land ECR problem as a \emph{validation bed} with an expert DEP
+two-stage sea--land ECR problem as a validation bed with an expert DEP
 optimum $z^{*}$, not as a claim of a new ECR theory.
 
 \subsection{From expert modeling to agentic natural-language optimization}
@@ -314,13 +312,13 @@ self-refinement~\citep{madaan2023selfrefine} marks the contrast, since
 without an executed verifier the refinement loop remains cheap talk.
 Relative to classical
 ``expert writes the math, solver optimizes,'' this body of work exhibits
-three coupled shifts. First, the \emph{object of study} moves from solving
+three coupled shifts. First, the object of study moves from solving
 a given mathematical program to turning unstructured descriptions and data
-into a solvable, correct model. Second, \emph{verification} moves from
+into a solvable, correct model. Second, verification moves from
 textual resemblance or manual reading toward executable checks (compile,
 solve, and comparison to $z^{*}$ when available), so success is judged
 by whether the artifact passes a solver rather than by whether the prose
-looks right. Third, once modeling is a multi-stage pipeline, \emph{reliability}
+looks right. Third, once modeling is a multi-stage pipeline, reliability
 becomes first-class: errors cascade along data, model, and code; the failure
 surface is often downstream of the true root cause. Domain knowledge
 injection is necessary for problems such as ECR to be formulated at all;
@@ -357,7 +355,7 @@ repair, multi-agent debate~\citep{du2023improving,liang2024mad}, and
 Reflexion-style verbal memory~\citep{shinn2023reflexion}. These lines
 increase deliberation or observability, yet they typically stop at naming
 (or reflective re-prompting). Missing for layered OR pipelines is a
-\emph{committed} inspection policy whose replies are settled by re-solve
+committed inspection policy whose replies are settled by re-solve
 under a strict success rule: the incentive-compatible, executed-refutation
 mechanism we develop as a Stackelberg inspection game in
 Section~\ref{sec:stackelberg}.
@@ -382,7 +380,7 @@ causal-order probing plus executed refutation on the ECR blackboard. This
 differs from resource Stackelberg controllers (token or tool budgets) and
 from debate equilibria (message-passing agreement) in both players and
 payoffs. The empirical spine is whether committed causal order improves
-\emph{verifiable} attribution relative to unordered commitment and to
+verifiable attribution relative to unordered commitment and to
 non-committed single-judge or multi-call baselines
 (Section~\ref{sec:experiments}).
 
@@ -395,7 +393,7 @@ non-committed single-judge or multi-call baselines
 \label{sec:ecr_network}
 
 We validate the diagnosis--repair mechanism on the two-stage sea--land ECR
-problem under \emph{export-demand uncertainty}. The
+problem under export-demand uncertainty. The
 application model is a two-stage stochastic linear program on a weekly
 planning window, solved as its extensive-form deterministic equivalent
 (DEP) and adapted from our companion
@@ -413,7 +411,7 @@ $\mathcal{H}=\mathcal{H}^{\mathrm{hub}}\sqcup\mathcal{H}^{\mathrm{spoke}}$
 partition into global hubs and regional spokes, and $\mathcal{L}$ is the set
 of dry ports. Inland moves use modes $\kappa\in\mathcal{K}$ (road, rail).
 Rather than writing Big-M hinterland restrictions inside the LP, we
-\emph{compile} topology into an admissible arc set
+compile topology into an admissible arc set
 \begin{equation}
 \mathcal{A}
 \subseteq
@@ -423,9 +421,9 @@ Rather than writing Big-M hinterland restrictions inside the LP, we
 built once from hinterland indicators $\lambda_{ij}$: include sea--dry arcs
 $(i,j,\kappa)$ and $(j,i,\kappa)$ if and only if $\lambda_{ij}=1$, and dry--dry arcs
 $(j_1,j_2,\kappa)$ if and only if $j_1$ and $j_2$ share a common hinterland sea port.
-Each arc $a=(i,j,\kappa)\in\mathcal{A}$ carries transit time
-$\tau_a$, unit repositioning cost $c_a^{\mathrm{repo}}$, and capacity
-$F_a^{\mathrm{cap}}$. Flow variables exist only on $\mathcal{A}$;
+Each arc $(i,j,\kappa)\in\mathcal{A}$ carries transit time
+$\tau_{ij\kappa}$, unit repositioning cost $c_{ij\kappa}^{\mathrm{repo}}$, and capacity
+$F_{ij\kappa}^{\mathrm{cap}}$. Flow variables exist only on $\mathcal{A}$;
 inadmissible hinterland pairs simply never appear.
 Figure~\ref{fig:ecr-schematic} depicts the nine-node reference instance, in
 which the hub's hinterland spans all six dry ports while the two spokes
@@ -450,7 +448,7 @@ every admissible pair admits both directions and both modes.
 
 Time is discrete by week. Empty containers held at sea or dry ports serve
 export demand. The empty supply $\xi_{n,t}$ at node $n$ in week $t$ is an
-\emph{exogenous deterministic} parameter (no laden-to-empty conversion
+exogenous deterministic parameter (no laden-to-empty conversion
 dynamics). The core uncertainty is the scenario-dependent export demand
 $\eta_{n,t}^{\omega}$ for $\omega\in\Omega$ with probabilities $\pi_{\omega}$.
 Leasing is unbounded (at a premium); relatively complete recourse holds
@@ -475,8 +473,8 @@ so the program is a linear one.
     \item $\mathcal{H}^{\mathrm{hub}}$: global hub sea ports;
     \item $\mathcal{H}^{\mathrm{spoke}}$: regional spoke sea ports;
     \item $\mathcal{L}$: dry ports;
-    \item $\mathcal{N}^{\mathrm{inv}}=\mathcal{H}\cup\mathcal{L}$:
-    inventory-holding nodes;
+    \item $\mathcal{N}=\mathcal{H}\sqcup\mathcal{L}$:
+    all nodes (all sea and dry ports hold inventory);
     \item $\mathcal{K}$: inland transport modes (road, rail);
     \item $\mathcal{A}$: admissible arcs
     $\mathcal{A}\subseteq\mathcal{N}\times\mathcal{N}\times\mathcal{K}$
@@ -524,13 +522,12 @@ so the program is a linear one.
     $\sum_{\omega}\pi_{\omega}=1$;
     \item $y_{i,t}^{\mathrm{in}}\in\mathbb{R}_+$: first-stage
     (here-and-now) hub sea arrivals (arrival-week accounting), chosen
-    \emph{before} demand is revealed;
+    before demand is revealed;
     \item $y_{i,t}^{\mathrm{out}}\in\mathbb{R}_+$: first-stage
     (here-and-now) hub sea departures, likewise chosen before demand is
     revealed;
     \item $x_{ij\kappa,t}^{\omega}\in\mathbb{R}_+$: second-stage
-    (wait-and-see) arc flows for each $\omega\in\Omega$, written
-    interchangeably as $x_{a,t}^{\omega}$ for $a=(i,j,\kappa)$;
+    (wait-and-see) arc flows for each $\omega\in\Omega$;
     \item $I_{n,t}^{\omega}\in\mathbb{R}_+$: second-stage inventories;
     \item $r_{n,t}^{\omega}\in\mathbb{R}_+$: second-stage leases;
     \item $s_{n,t}^{\omega}\in\mathbb{R}_+$: second-stage spill.
@@ -539,7 +536,7 @@ so the program is a linear one.
 \subsubsection{Mathematical model}
 \label{sec:ecr_mathmodel}
 
-The inland submodel is a \emph{node--arc} network formulation on the
+The inland submodel is a node--arc network formulation on the
 admissible digraph $(\mathcal{N},\mathcal{A})$: topology is encoded by the
 stars~\eqref{eq:star-sets}, and conservation at each node is written with
 incidence sums over $\mathcal{A}_n^{\pm}$.
@@ -591,40 +588,20 @@ incidence sums over $\mathcal{A}_n^{\pm}$.
   (lagged arrivals outside the window enter via $\bar{Q}_{n,t}^{\mathrm{arr}}$).
   The recourse problem is
   \begin{equation}
+  \begin{aligned}
   \Theta^{\mathrm{D}}(\boldsymbol{y},\omega)
-  =\min_{\boldsymbol{x},\boldsymbol{I},\boldsymbol{r},\boldsymbol{s}}
-  \Bigl(
-  C^{\mathrm{repo}}(\omega)
-  +C^{\mathrm{hold}}(\omega)
-  +C^{\mathrm{lease}}(\omega)
-  +C^{\mathrm{spill}}(\omega)
-  \Bigr),
+  =\min_{\boldsymbol{x},\boldsymbol{I},\boldsymbol{r},\boldsymbol{s}}\;
+  \sum_{t\in\mathcal{T}}\Biggl(&
+  \sum_{(i,j,\kappa)\in\mathcal{A}}
+  c_{ij\kappa}^{\mathrm{repo}}\,x_{ij\kappa,t}^{\omega}
+  \\
+  &+\sum_{n\in\mathcal{N}}
+  \bigl(c_n^{\mathrm{hold}}\,I_{n,t}^{\omega}
+  +c_n^{\mathrm{lease}}\,r_{n,t}^{\omega}
+  +c^{\mathrm{spill}}\,s_{n,t}^{\omega}\bigr)\Biggr),
+  \end{aligned}
   \label{eq:d2-obj}
   \end{equation}
-  where the four activity cost blocks (repositioning / holding / leasing / spill)
-  are
-  \begin{align}
-  C^{\mathrm{repo}}(\omega)
-  &=\sum_{t\in\mathcal{T}}
-    \sum_{(i,j,\kappa)\in\mathcal{A}}
-    c_{ij\kappa}^{\mathrm{repo}}\,x_{ij\kappa,t}^{\omega},
-  \label{eq:d2-cost-repo}\\
-  C^{\mathrm{hold}}(\omega)
-  &=\sum_{t\in\mathcal{T}}
-    \sum_{n\in\mathcal{N}^{\mathrm{inv}}}
-    c_n^{\mathrm{hold}}\,I_{n,t}^{\omega},
-  \label{eq:d2-cost-hold}\\
-  C^{\mathrm{lease}}(\omega)
-  &=\sum_{t\in\mathcal{T}}
-    \sum_{n\in\mathcal{N}^{\mathrm{inv}}}
-    c_n^{\mathrm{lease}}\,r_{n,t}^{\omega},
-  \label{eq:d2-cost-lease}\\
-  C^{\mathrm{spill}}(\omega)
-  &=\sum_{t\in\mathcal{T}}
-    \sum_{n\in\mathcal{N}^{\mathrm{inv}}}
-    c^{\mathrm{spill}}\,s_{n,t}^{\omega}.
-  \label{eq:d2-cost-spill}
-  \end{align}
   subject to
   \begin{equation}
   \begin{aligned}
@@ -677,10 +654,10 @@ incidence sums over $\mathcal{A}_n^{\pm}$.
   &&\forall(i,j,\kappa)\in\mathcal{A},\;t\in\mathcal{T},
   \label{eq:d2-flowcap}\\
   0&\le I_{n,t}^{\omega}\le U_n^{\mathrm{cap}},
-  &&\forall n\in\mathcal{N}^{\mathrm{inv}},\;t\in\mathcal{T},
+  &&\forall n\in\mathcal{N},\;t\in\mathcal{T},
   \label{eq:d2-invcap}\\
   &r_{n,t}^{\omega},\;s_{n,t}^{\omega}\ge 0,
-  &&\forall n\in\mathcal{N}^{\mathrm{inv}},\;t\in\mathcal{T},
+  &&\forall n\in\mathcal{N},\;t\in\mathcal{T},
   \label{eq:d2-nn}
   \end{align}
   with $I_{n,0}$ fixed as the window initial inventory.
@@ -714,10 +691,10 @@ and their interfaces (Section~\ref{sec:agents}), compose them into a
 state-machine architecture (Section~\ref{sec:architecture}), and specify their
 communication through a shared blackboard (Section~\ref{sec:comm}). The final
 two subsections present the core contribution: a Stackelberg
-\emph{inspection game} for diagnosis--repair defined \emph{on} the state
+inspection game for diagnosis--repair defined on the state
 machine (Section~\ref{sec:stackelberg}) and its algorithmic realization
 (Section~\ref{sec:algorithm}). Throughout, the framework targets
-\emph{layered-error} natural-language optimization: OR pipelines with a
+layered-error natural-language optimization: OR pipelines with a
 data $\tri$ model $\tri$ code dependency in which errors propagate strictly
 downstream and contaminate downstream signals; we do not claim gains for
 general LLM reasoning.
@@ -726,27 +703,18 @@ general LLM reasoning.
 \subsection{Agent definitions}
 \label{sec:agents}
 
-We retain the role-specialized agents of the underlying pipeline. Let
-$\Acal=\{a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}},a_{\textsc{se}},
-a_{\textsc{dg}}\}$, where $a_{\textsc{de}}$ is the DataEngineer,
-$a_{\textsc{me}}$ the ModelExpert, $a_{\textsc{pd}}$ the PythonDeveloper,
-$a_{\textsc{se}}$ the SolverExecutor, and $a_{\textsc{dg}}$ the
-DiagnosisAgent, each subscript abbreviating its role and matching the
-control-state labels introduced in Section~\ref{sec:architecture}. Each agent
-$a\in\Acal$ is characterized by a tuple
-\begin{equation}\label{eq:agent}
-a=(\mathrm{id}(a),\,\mathcal{R}_a,\,\mathcal{T}_a,\,\mathcal{B}_a,\,\mathcal{H}_a),
-\end{equation}
-where $\mathrm{id}(a)$ is a unique identifier (the role abbreviation carried
-in the agent's subscript), $\mathcal{R}_a$ the functional role, $\mathcal{T}_a$
-the prompt template encoding role-specific instructions and output-format
-constraints, $\mathcal{B}_a$ an optional knowledge base (active only for
-$a_{\textsc{me}}$, whose modeling decisions are domain-specialized), and
-$\mathcal{H}_a$ the hyper-parameter configuration (temperature,
-\texttt{top\_p}, \texttt{max\_tokens}).
+We retain the five role-specialized agents of the underlying pipeline:
+$a_{\textsc{de}}$ (DataEngineer), $a_{\textsc{me}}$ (ModelExpert),
+$a_{\textsc{pd}}$ (PythonDeveloper), $a_{\textsc{se}}$ (SolverExecutor), and
+$a_{\textsc{dg}}$ (DiagnosisAgent), where each subscript abbreviates the
+role and matches the control-state labels introduced in
+Section~\ref{sec:architecture}. Each agent carries a role-specific prompt
+template with structured output constraints and fixed decoding hyperparameters
+(temperature, \texttt{top\_p}, \texttt{max\_tokens}), while $a_{\textsc{me}}$
+additionally accesses an on-demand domain knowledge base.
 
 The five roles decompose the modeling task along the causal order
-\emph{data $\tri$ model $\tri$ code}: $a_{\textsc{de}}$ parses the
+data $\tri$ model $\tri$ code: $a_{\textsc{de}}$ parses the
 problem description and raw instance into structured parameters with symbol
 anchoring for downstream consistency; $a_{\textsc{me}}$ designs the
 optimization model (decision variables, objective, constraints);
@@ -756,19 +724,15 @@ validates the result against the strict-success rule
 (Section~\ref{sec:exp_setup}), and reports status;
 $a_{\textsc{dg}}$ analyzes any failure and drives repair.
 
-Each correctable agent $a$ exposes two maps: a \emph{forward} map $a^{+}$ that
-produces its nominal output, and a \emph{backward} (repair) map $a^{-}$ that,
+Each correctable agent $a$ exposes two maps: a forward map $a^{+}$ that
+produces its nominal output, and a backward (repair) map $a^{-}$ that,
 given an error signal, either accepts responsibility and emits a corrected
-output or rebuts. The forward chain visits the agents in the order
+output or rebuts. The forward chain executes the agents in the causal order
 $a_{\textsc{de}}\tri a_{\textsc{me}}\tri a_{\textsc{pd}}\tri a_{\textsc{se}}$;
-writing $a_{(i)}$ for the $i$-th agent of this chain, agent $a_{(i)}$ receives
-an input assembled from prior outputs,
-\begin{equation}\label{eq:forward}
-x^{(i)}\gets f_i(y^{(0)},y^{(1)},\dots,y^{(i-1)}),\qquad
-y^{(i)}\gets a_{(i)}^{+}(x^{(i)}),
-\end{equation}
-where $f_i$ selects the necessary dependencies. The backward map is invoked
-only on the agent implicated by diagnosis (Section~\ref{sec:stackelberg}).
+writing $(a_1,a_2,a_3,a_4)$ for this sequence, each $a_i^{+}$ reads its required
+upstream outputs from the shared blackboard $\Scal$ and writes its own output
+back (Section~\ref{sec:comm}). The backward map $a^{-}$ is invoked only on the
+agent implicated by diagnosis (Section~\ref{sec:stackelberg}).
 
 %------------------------------------------------------------------------------
 \subsection{Multi-agent architecture and state-machine orchestration}
@@ -779,36 +743,30 @@ finite-state machine (EFSM), whose transitions are guarded by event matches
 over a finite alphabet and by counter conditions \citep{cheng1993efsm}, rather
 than a free-form graph. The pipeline is compiled as
 \begin{equation}\label{eq:fsm}
-M=(\Qcal,\,\Sigma,\,\Delta,\,q_0,\,\Vcal),
+M=(\Qcal,\,\Sigma,\,\Delta,\,q_0,\,\mathrm{r}),
 \end{equation}
 where $\Qcal$ is a finite set of control states (the graph nodes), $\Sigma$ the
 finite control-event alphabet defined below, $\Delta$ the transition map, $q_0$
-the unique entry state, and $\Vcal=\{\mathrm{r},\mathrm{n}\}$ the retry and
-round counters, the retry counter bounded by the budget $K$
-(\texttt{max\_retries}). The state set is
+the unique entry state, and $\mathrm{r}\in\{0,\dots,K\}$ the retry counter
+bounded by the budget $K$ (\texttt{max\_retries}). The state set is
 \begin{equation}
 \Qcal=\{\,q_{\textsc{de}},q_{\textsc{me}},q_{\textsc{pd}},
 q_{\textsc{se}},q_{\textsc{dg}}\,\}\;\cup\;\{\,q_{\textsc{de}}^{-},
 q_{\textsc{me}}^{-},q_{\textsc{pd}}^{-}\,\},
 \end{equation}
-comprising five forward states, one per agent in $\Acal$, and three backward
+comprising five forward states, one per agent, and three backward
 (repair) states, one per correctable agent, i.e., per member of
 $\{a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}}\}$; the superscript
 $-$ reuses the backward-map convention $a^{-}$ of
 Section~\ref{sec:agents}. The entry state is $q_0=q_{\textsc{de}}$ and
-the lone terminal is $\textsc{End}$. The alphabet collects the control
-events emitted by the routing states,
-\begin{equation}\label{eq:alphabet}
-\Sigma=\Sigma_{\textsc{se}}\cup\Sigma_{\textsc{dg}}\cup\Sigma_{\mathrm{r}},
-\end{equation}
-with $\Sigma_{\textsc{se}}=\{\textsf{pass},\textsf{fail}\}$ the strict-success
-verdict of $a_{\textsc{se}}$, $\Sigma_{\textsc{dg}}$ the three values of the
-diagnosis verdict $\hat{\ell}^{*}$ (one per correctable layer), and
-$\Sigma_{\mathrm{r}}=\{\textsf{accept},\textsf{reject}\}$ the backward
-state's outcome: \textsf{accept} when the probed inspectee complies and
-emits a repair (resuming downstream toward $q_{\textsc{se}}$ for executed
-refutation), and \textsf{reject} when it deflects (returning directly to
-$q_{\textsc{dg}}$ if budget remains). Each symbol is the finite projection of the
+the lone terminal is $\textsc{End}$. The alphabet $\Sigma$ collects the control
+events emitted by the routing states: \textsf{pass} or \textsf{fail} from
+$a_{\textsc{se}}$, the probed layer $\hat{\ell}$ from $a_{\textsc{dg}}$, and
+\textsf{accept} or \textsf{reject} from a backward state---\textsf{accept}
+when the probed inspectee complies and emits a repair (resuming downstream
+toward $q_{\textsc{se}}$ for executed refutation), and \textsf{reject} when it
+deflects (returning directly to $q_{\textsc{dg}}$ if budget remains). Each
+symbol is the finite projection of the
 firing state's output onto the control fields of $\Scal$
 (Section~\ref{sec:comm}); the unconditional advances of the forward chain
 consume no symbol, and symbols are emitted by the executions themselves rather
@@ -819,8 +777,8 @@ states, and the double circle is the terminal; each backward state sits
 directly below the forward state where an accepted repair resumes, so
 the accept edges of $\delta^{-}$ are straight verticals; within the
 diagnosis--repair cycle the verdict fan and the reject returns inherit
-the color of the implicated layer, so that the diagnosis verdict
-$\hat{\ell}^{*}$ selects the backward state, $\delta^{-}$ routes on the
+the color of the implicated layer, so that the probed layer
+$\hat{\ell}$ selects the backward state, $\delta^{-}$ routes on the
 inspectee's response (\textsf{accept} downstream to re-solve, or
 \textsf{reject} back to $q_{\textsc{dg}}$), and $q_{\textsc{se}}$ settles
 every complying repair by executed refutation
@@ -832,13 +790,13 @@ evidence base $\Ecal$ of the inspection game.
 \begin{figure}[pos=htbp]
 \centering
 \includegraphics[width=0.95\linewidth]{fig_fsm.pdf}
-\caption{The extended finite-state machine $M=(\Qcal,\Sigma,\Delta,q_0,\Vcal)$.}
+\caption{The extended finite-state machine $M=(\Qcal,\Sigma,\Delta,q_0,\mathrm{r})$.}
 \label{fig:fsm}
 \end{figure}
 
 Each transition consumes one event and evaluates the counters. The transition
 map $\Delta$ is realized by three routing functions, each a partial map from
-$\Sigma\times\Vcal$ to $\Qcal$; Table~\ref{tab:fsm_transitions} lists the
+$\Sigma\times\{0,\dots,K\}$ to $\Qcal$; Table~\ref{tab:fsm_transitions} lists the
 source, event, guard, and target of each.
 
 \begin{table}[pos=htbp]
@@ -852,7 +810,7 @@ Routing function & Source & Event and guard & Target \\
 \midrule
 $\delta_{\textsc{se}}$ & $q_{\textsc{se}}$ & $\textsf{pass}$, or $\textsf{fail}$ with $\mathrm{r}=K$ & $\textsc{End}$ \\
  & & $\textsf{fail}$ with $\mathrm{r}<K$ & $q_{\textsc{dg}}$ \\
-$\delta_{\textsc{dg}}$ & $q_{\textsc{dg}}$ & verdict $\hat{\ell}^{*}$ & $q_{\hat{\ell}^{*}}^{-}$ \\
+$\delta_{\textsc{dg}}$ & $q_{\textsc{dg}}$ & probed layer $\hat{\ell}$ & $q_{\hat{\ell}}^{-}$ \\
 $\delta^{-}$ & a backward state & $\textsf{accept}$ (comply: repair emitted) & downstream of the repaired agent \\
  & & $\textsf{reject}$ (deflect), $\mathrm{r}<K$ & $q_{\textsc{dg}}$ \\
  & & $\textsf{reject}$ (deflect), $\mathrm{r}=K$ & $\textsc{End}$ \\
@@ -866,7 +824,7 @@ number of diagnosis--repair cycles over the diagnostic sub-graph.
 Domain knowledge enters the pipeline as progressive scaffolding inside
 $a_{\textsc{me}}$'s execution. The agent does not receive a dump of every
 domain file, nor a retrieval-augmented generation (RAG) retriever. It first
-sees a \emph{catalog} (module name + short description); it may then request
+sees a catalog (module name + short description); it may then request
 modules by name, and an internal loader injects only those full texts before
 the agent refines its formulation, likewise after a ModelExpert repair. This
 on-demand loop is required for correct modeling of the two-stage linear
@@ -882,7 +840,7 @@ strategy profile (the inspector's committed inspection policy and the
 inspectee's verified response; Section~\ref{sec:stackelberg}) rather than of a
 fixed heuristic. Treating $M$
 as the stage-game apparatus is what lets the commitment order carry
-\emph{causal} meaning and what supports the proposition in
+causal meaning and what supports the proposition in
 Section~\ref{sec:stackelberg}; without this formalization, the FSM would be
 indistinguishable from generic graph orchestration.
 
@@ -894,15 +852,15 @@ Agents never exchange messages pairwise. All communication is mediated by a
 single typed blackboard $\Scal$: every node reads its inputs from $\Scal$ and
 writes its outputs back to
 $\Scal$, and the transition functions $\Delta$ route solely on the control
-fields of $\Scal$, which realize the event alphabet $\Sigma$ and the counters
-$\Vcal$. This \emph{shared-state, no-direct-links} design, in the spirit of
+fields of $\Scal$, which realize the event alphabet $\Sigma$ and the retry counter
+$\mathrm{r}$. This shared-state, no-direct-links design, in the spirit of
 shared-message-pool collaboration \citep{hong2024metagpt} and in contrast to
 chain-of-expert pipelines for OR modeling \citep{xiao2023coe}, has three
 consequences.
 
 First, control and payload sit on one schema, separated by
 reader~\citep{ahmaditeshnizi2024optimus}. $\Scal$
-carries both \emph{control state} and \emph{data payload}. Control fields
+carries both control state and data payload. Control fields
 (retry count, the currently implicated agent, a resolved flag, the diagnosis
 mode, the round counter, the retry budget) drive $\Delta$ and are the only
 fields a routing function inspects. Data fields (each agent's output, the
@@ -924,7 +882,7 @@ than overwrite: a backward step writes a corrected output together with a
 resolved flag without erasing the prior forward
 outputs~\citep{wang2025evosched}. The diagnosis
 mechanism can therefore inspect the full input--output history
-$\{(x^{(i)},y^{(i)})\}$ when attributing a failure. This history is the
+when attributing a failure. This history is the
 evidence base $\Ecal$ on which the Stackelberg game of
 Section~\ref{sec:stackelberg} is defined, and its completeness is what makes
 blame attributable rather than heuristic.
@@ -944,11 +902,12 @@ extensive form is sequential rather than simultaneous classification.
 \subsubsection{Causal layering of defects and the deflection incentive}
 \label{sec:layered}
 
-Let the correctable core of the pipeline be the chain
-$C:\ a_{\textsc{de}}\tri a_{\textsc{me}}\tri a_{\textsc{pd}}$, i.e.\ \emph{data
-$\tri$ model $\tri$ code}, where $\tri$ denotes ``is a causal prerequisite of'' and
-$C_{\ell}$ denotes the agent at layer $\ell\in\{1,2,3\}$ of the chain. We
-assume \emph{strict causal layering of defects}: a defect
+Let the correctable core of the pipeline be the causally ordered chain
+$a_{\textsc{de}}\tri a_{\textsc{me}}\tri a_{\textsc{pd}}$ (data $\tri$ model
+$\tri$ code), where $\tri$ denotes ``is a causal prerequisite of'' and layers
+$\ell\in\{1,2,3\}$ correspond to
+$(a_1,a_2,a_3)=(a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}})$. We
+assume strict causal layering of defects: a defect
 introduced at layer $\ell\in\{1,2,3\}$ may manifest at any layer $j\ge \ell$,
 but a defect at layer $\ell$ cannot be the root cause of a symptom that
 requires only layers $<\ell$ to be well-formed. Consequently, the observation
@@ -956,12 +915,12 @@ of a downstream failure (e.g.\ an infeasible solve, a wrong objective, or a
 traceback into the solver code) is consistent with several root-cause
 layers, and localizing the true root cause $\ell^{*}$ from the failure
 evidence $\Ecal$ alone is fundamentally ambiguous: $\Ecal$ records the
-\emph{symptom locus} (often $a_{\textsc{pd}}$), not a certified identity of
+symptom locus (often $a_{\textsc{pd}}$), not a certified identity of
 $\ell^{*}$. In particular, one cannot read the root-cause layer off the
 failure surface of $a_{\textsc{se}}$ alone: a Python traceback or crash
-locus typically marks where the pipeline \emph{broke}, most often in
-generated code, rather than where the defect was \emph{introduced}. The
-failure surface therefore motivates an \emph{inspection} protocol rather than
+locus typically marks where the pipeline broke, most often in
+generated code, rather than where the defect was introduced. The
+failure surface therefore motivates an inspection protocol rather than
 a one-shot classification of the traceback locus.
 Figure~\ref{fig:layering} sketches this structure: the star marks the
 layer $\ell^{*}$ where the defect is introduced, the dashed arrow
@@ -977,30 +936,30 @@ and $\times$ the failed re-solve of a comply at the wrong layer.
 \end{figure}
 
 Causal layering of defects does not merely make attribution ambiguous; it
-gives the accused agents \emph{misaligned private incentives}, which is what
+gives the accused agents misaligned private incentives, which is what
 turns diagnosis into a game rather than a classification. Consider an agent
 at layer $\ell$ that a failure has implicated. Two facts hold simultaneously:
 (i) repair is costly: a backward step regenerates the agent's output,
 consumes tokens, and risks injecting a fresh defect; and (ii) if
 $\ell\neq\ell^{*}$ (the layer is innocent, merely downstream of the true
-cause), then \emph{no} local repair at $\ell$ can make the solve pass,
+cause), then no local repair at $\ell$ can make the solve pass,
 because by strict causal layering of defects the true defect lies upstream.
-An innocent implicated agent therefore strictly prefers to \emph{deflect}
+An innocent implicated agent therefore strictly prefers to deflect
 (to rebut the accusation and point blame upstream) rather than to
 accept a repair that wastes effort and cannot succeed. Symmetrically, even a
 guilty layer, if it could avoid the repair cost by deflecting, would be
 tempted to do so. The accused agents are thus not neutral truth-seekers whose
 objective coincides with the diagnostician's; they are self-interested
-inspectees. Resolving this requires an inspector that \emph{commits} to
+inspectees. Resolving this requires an inspector that commits to
 verification, which is what Section~\ref{sec:stage_game} constructs.
 
 This incentive structure is exactly that of an inspectee facing an inspector.
 We accordingly specialize the stage game to a Stackelberg
-\emph{inspection game}~\citep{avenhaus2002inspection,maschler1966inspection},
+inspection game~\citep{avenhaus2002inspection,maschler1966inspection},
 a canonical class of leader--follower games in which an inspector commits to a
 monitoring policy and an inspectee best-responds. The diagnosis agent is the
 inspector (leader); the accused correctable agents are inspectees (followers);
-and the inspector's first-mover \emph{commitment} to a causal-order,
+and the inspector's first-mover commitment to a causal-order,
 executed-refutation policy is what induces truthful attribution as the
 inspectees' best response. Table~\ref{tab:game_mapping} maps the
 inspection-game elements to the pipeline and contrasts them with
@@ -1031,20 +990,19 @@ Stage-game apparatus & The LangGraph FSM (states = stage-game states) & (treated
 \subsubsection{Game formulation}
 \label{sec:stage_game}
 
-A diagnosis--repair stage game $G$ is instantiated whenever $\Delta$ routes
+A diagnosis--repair stage game is instantiated whenever $\Delta$ routes
 from $q_{\textsc{se}}$ to $q_{\textsc{dg}}$ (the solver has failed and the
-budget is not exhausted). The game is played on the current blackboard
-$S_t\in\Scal$ and has the following structure.
+budget is not exhausted). The game is played on the current blackboard state in
+$\Scal$ and has the following structure.
 
-The players are an \emph{inspector} $I$ (the leader) and a set of
-\emph{inspectees} (the followers). The inspector is
-$a_{\textsc{dg}}$, operating as an independent examiner. The inspectees are
-the correctable agents $a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}}$; in
-a given probe the active inspectee is the agent $C_{\hat{\ell}}$ at the
-currently probed layer $\hat{\ell}$.
+The players are the inspector $a_{\textsc{dg}}$ (the leader, operating as an
+independent examiner) and the inspectees (the followers, namely the correctable
+agents $a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}}$); in a given probe
+the active inspectee is the agent $a_{\hat{\ell}}$ at the currently probed
+layer $\hat{\ell}$.
 
 Play is Stackelberg: upon entering $q_{\textsc{dg}}$ for a failure episode,
-the inspector commits \emph{once}, observably and before any inspectee
+the inspector commits once, observably and before any inspectee
 responds, to an inspection policy $\sigma=(\rho,\,\nu)$ consisting of
 (i)~an evidence-ranked probing order $\rho$ over the three layers, and
 (ii)~an executed-refutation rule $\nu$ that settles every complying repair
@@ -1061,12 +1019,12 @@ constraints); when a decisive structural smell is present, the
 deterministic ranking is adopted directly at zero LLM token cost, and
 otherwise a single structured LLM ranking call orders the three layers
 from the same failure blackboard (falling back to the feature ranking on
-parser failure). Given the top-ranked layer $r_1 = R(\Ecal)_1$, the causal
-commitment rotates the causal skeleton $C=(a_{\textsc{de}},a_{\textsc{me}},
-a_{\textsc{pd}})$ onto $r_1$:
+parser failure). Given the top-ranked layer $\ell_1 = R(\Ecal)_1\in\{1,2,3\}$,
+the causal commitment rotates the causal skeleton $(a_1,a_2,a_3)$ onto
+$\ell_1$:
 \begin{equation}\label{eq:commitment}
-\rho \;=\; \bigl(\,C_i,\; C_{(i \bmod 3)+1},\; C_{((i+1) \bmod 3)+1}\,\bigr),
-\qquad C_i = R(\Ecal)_1,
+\rho \;=\; \bigl(\,\ell_1,\; (\ell_1 \bmod 3)+1,\; ((\ell_1+1) \bmod 3)+1\,\bigr),
+\qquad \ell_1 = R(\Ecal)_1,
 \end{equation}
 so the top-ranked layer is probed first and remaining layers follow in
 cyclic causal order (the commitment-order ablation in
@@ -1075,73 +1033,64 @@ order $(a_{\textsc{pd}},a_{\textsc{me}},a_{\textsc{de}})$ or drawing a
 seeded random permutation, both ignoring $R(\Ecal)$).
 
 At each probe of the next uncleared layer $\hat{\ell}$ in $\rho$, the
-active inspectee chooses $r\in\{r_{\mathrm{comply}},r_{\mathrm{deflect}}\}$.
+active inspectee chooses $d\in\{\textsf{comply},\textsf{deflect}\}$.
 To \textsc{comply} is to accept responsibility and emit a concrete repair
-$h\in\mathcal{H}_{\hat{\ell}}$; to \textsc{deflect} is to rebut the
-accusation and maintain that the defect lies elsewhere. Given evidence
-$\Ecal$ from the blackboard (stack trace, solver log, implicated code,
-model definition, data structures, and pipeline input--output pairs
-$\{(x^{(i)},y^{(i)})\}$), the inspectee emits
-\begin{equation}\label{eq:inspectee}
-(r,\,h)\;\gets\; C_{\hat{\ell}}^{-}\!\bigl(x^{(\hat{\ell})},\,y^{(\hat{\ell})},\,\Ecal\bigr),
-\qquad r\in\{r_{\mathrm{comply}},r_{\mathrm{deflect}}\},
-\end{equation}
-where $h$ carries a justified repair when $r=r_{\mathrm{comply}}$ or an
-upstream rebuttal when $r=r_{\mathrm{deflect}}$.
+$h$; to \textsc{deflect} is to rebut the accusation and maintain that the
+defect lies elsewhere. Given evidence $\Ecal$ from the blackboard (stack
+trace, solver log, implicated code, model definition, data structures, and
+upstream agent input--output history), the inspectee emits
+$(d,\,h)\gets a_{\hat{\ell}}^{-}(\Ecal)$, where $h$ carries a justified
+repair when $d=\textsf{comply}$ or an upstream rebuttal when
+$d=\textsf{deflect}$.
 
 Under its committed rule $\nu$, the inspector never takes a repair on
-trust. When $r=r_{\mathrm{comply}}$, $h$ is written to $\Scal$ and
+trust. When $d=\textsf{comply}$, $h$ is written to $\Scal$ and
 $\delta^{-}$ (\textsf{accept}) resumes the pipeline strictly downstream of
-$C_{\hat{\ell}}$ through the sandbox solver $q_{\textsc{se}}$; the
-resulting strict-success check (\emph{Practical Optimal}: solver
+$a_{\hat{\ell}}$ through the sandbox solver $q_{\textsc{se}}$; the
+resulting strict-success check (Practical Optimal: solver
 \textsc{Optimal} with relative gap $|\hat{z}-z^{*}|/|z^{*}|\le 10^{-3}$)
-is the executed refutation. When $r=r_{\mathrm{deflect}}$, no downstream
+is the executed refutation. When $d=\textsf{deflect}$, no downstream
 re-execution is run; $\delta^{-}$ (\textsf{reject}) returns control
 directly to $q_{\textsc{dg}}$ (if budget remains), clears $\hat{\ell}$ for
 the current failure symptom, and advances along $\rho$ so subsequent
-probes settle whether the deflection stands. Each probe thus settles to a
-verdict
-\begin{equation}\label{eq:verdict}
-v \;=\; \bigl(\,\beta,\;\hat{\ell}^{*}\,\bigr)
-\;=\; \nu\!\bigl(r,\,h,\,y^{(4)}_{\mathrm{re}},\,S_t\bigr),
-\end{equation}
-where $y^{(4)}_{\mathrm{re}}$ is the post-repair solver outcome (present
-when $r=r_{\mathrm{comply}}$), $\beta=0$ (\emph{confirmed}) holds if and
-only if $r=r_{\mathrm{comply}}$ and $y^{(4)}_{\mathrm{re}}$ passes strict
-success (crediting verified attribution $\hat{\ell}^{*}=\hat{\ell}$ and
-terminating in $\textsc{End}$), and $\beta=1$ (\emph{cleared}) holds
-otherwise: either a complying repair whose re-solve still fails (logged as
-an \emph{overturned} comply) or a deflection (logged as symptom-scoped
-cleared, reopened only if a later repair alters the failure surface).
-When $\beta=1$ and $\mathrm{r}<K$, $q_{\textsc{dg}}$ probes the next
-uncleared layer in $\rho$ until confirmation or budget exhaustion ($K$).
+probes settle whether the deflection stands. Each probe thus settles under
+$\nu$ to a confirmation bit $\beta\in\{0,1\}$: $\beta=0$ (confirmed) holds
+if and only if $d=\textsf{comply}$ and the post-repair solver run at
+$q_{\textsc{se}}$ passes strict success (crediting verified attribution
+$\hat{\ell}^{*}=\hat{\ell}$ and terminating in $\textsc{End}$), and
+$\beta=1$ (cleared) holds otherwise---either a complying repair whose
+re-solve still fails (logged as an overturned comply) or a deflection
+(logged as symptom-scoped cleared, reopened only if a later repair alters
+the failure surface). When $\beta=1$ and $\mathrm{r}<K$, $q_{\textsc{dg}}$
+probes the next uncleared layer in $\rho$ until confirmation or budget
+exhaustion ($K$).
 
 \label{sec:payoff}
-Because LLMs admit no stable, observable utility function, we do \emph{not}
+Because LLMs admit no stable, observable utility function, we do not
 claim that an LLM ``feels'' a payoff. Instead we define numeric payoffs that
-the orchestrator optimizes and treat each LLM call as a \emph{black-box
-best-responder}, analyzing the resulting trajectory. The inspector's payoff
+the orchestrator optimizes and treat each LLM call as a black-box
+best-responder, analyzing the resulting trajectory. The inspector's payoff
 rewards correct localization at low cost,
 \begin{equation}\label{eq:ui}
-u_{I}(\sigma) = \mathbf{1}\!\bigl[\,\hat{\ell}^{*}=\ell^{*}\bigr]
-                 \;-\;\lambda_{I}\,\mathrm{cost}(\sigma),
+u_{\textsc{dg}}(\sigma) = \mathbf{1}\!\bigl[\,\hat{\ell}^{*}=\ell^{*}\bigr]
+                 \;-\;\lambda_{\textsc{dg}}\,\mathrm{cost}(\sigma),
 \end{equation}
-while the inspectee at layer $\ell$, responding $r$, has the misaligned payoff
+while the inspectee at layer $\ell$, responding $d$, has the misaligned payoff
 \begin{equation}\label{eq:ue}
-u_{\ell}(r;\sigma) =
-   b\cdot\mathbf{1}\!\bigl[\,r{=}r_{\mathrm{comply}}\wedge\text{re-solve passes}\bigr]
-   \;-\;c_{\mathrm{rep}}\,\mathbf{1}\!\bigl[\,r{=}r_{\mathrm{comply}}\bigr]
-   \;-\;c_{\mathrm{blame}}\,\mathbf{1}\!\bigl[\,\text{held responsible}\wedge \ell\neq\ell^{*}\bigr],
+u_{\ell}(d;\sigma) =
+   b\,\mathbf{1}\!\bigl[\,d{=}\textsf{comply}\wedge\beta{=}0\,\bigr]
+   \;-\;c_{\mathrm{rep}}\,\mathbf{1}\!\bigl[\,d{=}\textsf{comply}\,\bigr]
+   \;-\;c_{\mathrm{blame}}\,\mathbf{1}\!\bigl[\,\hat{\ell}^{*}{=}\ell\wedge \ell\neq\ell^{*}\,\bigr],
 \end{equation}
 where $b>0$ is the reward for actually resolving the failure,
 $c_{\mathrm{rep}}>0$ the cost/risk of a repair, $c_{\mathrm{blame}}>0$ the
-penalty for carrying blame that does not fix the solve, $\mathrm{cost}(\cdot)$
-is token/round cost, and $\lambda_{I}\ge 0$ trades accuracy against budget.
+penalty for wrongful attribution ($\hat{\ell}^{*}=\ell\neq\ell^{*}$), $\mathrm{cost}(\cdot)$
+is token/round cost, and $\lambda_{\textsc{dg}}\ge 0$ trades accuracy against budget.
 Eq.~\eqref{eq:ue} makes the conflict explicit: the inspectee is rewarded only
-when it is \emph{both} at fault \emph{and} repairs, and is otherwise penalized
+when it is both at fault and repairs, and is otherwise penalized
 for complying, so its interests diverge from the inspector's whenever
 $\ell\neq\ell^{*}$. The ground-truth label $\ell^{*}$ enters only the
-\emph{evaluation} of payoffs, never any agent's prompt, so the game remains
+evaluation of payoffs, never any agent's prompt, so the game remains
 well-defined at inference time; equilibria are properties of the
 orchestrator-defined game, while each LLM is a sampled best-responder within
 it. No numeric parameter values are attached to
@@ -1156,23 +1105,23 @@ measured in Section~\ref{sec:exp_diag}.
 The value of the inspector's first move is that its committed
 executed-refutation rule $\nu$ reshapes the inspectee's best response,
 the classical inspection-game deterrence effect. Consider the two cases.
-\emph{(i) Innocent inspectee} ($\ell\neq\ell^{*}$): by strict causal
+(i) Innocent inspectee ($\ell\neq\ell^{*}$): by strict causal
 layering of defects a local repair cannot make the solve pass, so
 \textsc{comply} yields $-c_{\mathrm{rep}}$ (no reward $b$, and it will still
 be seen not to fix the solve), whereas a truthful \textsc{deflect} avoids the
 repair cost and lets the inspector advance along $\rho$ to the true layer.
-Deflection strictly dominates; crucially, only a \emph{truthful}
+Deflection strictly dominates; crucially, only a truthful
 deflection stands under $\nu$, because a dishonest one fails to clear the
 failure when other layers are probed.
-\emph{(ii) Guilty inspectee} ($\ell=\ell^{*}$): deflecting cannot resolve
+(ii) Guilty inspectee ($\ell=\ell^{*}$): deflecting cannot resolve
 the failure, because no innocent layer can pass the executed re-solve, so
 the episode either exhausts the budget or returns to $\ell^{*}$ after
 wasting rounds; complying and repairing yields $b-c_{\mathrm{rep}}$. Whenever
 $b>c_{\mathrm{rep}}$ (a resolved solve is worth more than the repair),
 \textsc{comply} is the guilty layer's best response. Hence the committed
-policy makes \emph{truthful attribution} (the guilty complies, the
+policy makes truthful attribution (the guilty complies, the
 innocent deflects honestly) the induced best-response profile. It is the
-inspector's \emph{commitment}, not any assumed benevolence of the agents,
+inspector's commitment, not any assumed benevolence of the agents,
 that aligns individually optimal responses with correct root-cause
 localization. Without commitment, deflection is cheap talk and truthful
 attribution is not incentive-compatible.
@@ -1189,8 +1138,7 @@ faults. The measured comply--deflect profile (Section~\ref{sec:exp_diag})
 is therefore read as evidence of how closely the implemented agents
 approximate this intended equilibrium, not as a proof of it.
 
-\paragraph{Scope of the game-theoretic reading.}
-The inspection-game formulation is the design and analysis language of
+To clarify the scope of this game-theoretic reading, the inspection-game formulation serves as the design and analysis language of
 the mechanism. It fixes the comply--deflect response typology and the
 payoff analysis whose behavioral signature --- guilty-layer
 first-contact compliance under commitment, deflections concentrated on
@@ -1212,20 +1160,20 @@ itself an ablated experimental factor.
 The proposition rests on three premises: (A1)~strict causal layering of
 defects (Section~\ref{sec:layered}), that a defect at layer $\ell$ cannot
 cause a symptom that requires only layers ${<}\ell$; (A2)~no absorption,
-that a repair emitted by an \emph{innocent} layer cannot pass the executed
+that a repair emitted by an innocent layer cannot pass the executed
 re-solve; and (A3)~repair sufficiency, that a complying repair emitted by
-the \emph{guilty} layer passes the executed re-solve. Under A1--A3 and a
+the guilty layer passes the executed re-solve. Under A1--A3 and a
 committed inspection policy $\sigma=(\rho,\nu)$ with executed refutation:
 \begin{enumerate}
-\item[(i)] \emph{Monotone viable-set shrinkage.} Each probe is decisive:
+\item[(i)] Monotone viable-set shrinkage. Each probe is decisive:
 cleared layers are innocent and $\ell^{*}$ is never eliminated. Writing
-$V_t\subseteq\{1,2,3\}$ for the uncleared layers consistent with the
-failure evidence after $t$ probes (with $V_0$ the full observationally
+$W_t\subseteq\{1,2,3\}$ for the uncleared layers consistent with the
+failure evidence after $t$ probes (with $W_0$ the full observationally
 equivalent cone before executed testing), every cleared probe satisfies
-$V_t\subsetneq V_{t-1}$ with $\ell^{*}\in V_t$, until $V_T=\{\ell^{*}\}$.
+$W_t\subsetneq W_{t-1}$ with $\ell^{*}\in W_t$, until $W_T=\{\ell^{*}\}$.
 By contrast, an unverified single-judge naming step executes no test and
-leaves $V_0$ unchanged.
-\item[(ii)] \emph{Rank-aligned confirmation speed and visibility boundary.}
+leaves $W_0$ unchanged.
+\item[(ii)] Rank-aligned confirmation speed and visibility boundary.
 Let $T(\rho)=\min\{t\in\{1,2,3\}:\rho_t=\ell^{*}\}$ be the probe round at
 which $\ell^{*}$ is confirmed (whenever $K\ge T(\rho)$). Whenever the
 evidence ranking observes the guilty layer ($R(\Ecal)_1=\ell^{*}$), the
@@ -1248,9 +1196,9 @@ $q_{\textsc{se}}$ and $\ell$ is cleared; if it deflects truthfully, $\ell$
 is likewise cleared. For the guilty layer $\ell^{*}$, compliance is the
 best response (Section~\ref{sec:deterrence}) and by A3 its repair passes
 re-solve, so $\ell^{*}$ is confirmed rather than cleared. Thus every
-cleared probe strictly removes one innocent layer from $V_{t-1}$ while
-preserving $\ell^{*}\in V_t$, whereas an unverified naming step performs
-no executed test and cannot remove any layer from $V_0$.
+cleared probe strictly removes one innocent layer from $W_{t-1}$ while
+preserving $\ell^{*}\in W_t$, whereas an unverified naming step performs
+no executed test and cannot remove any layer from $W_0$.
 For (ii), since probes follow the committed sequence $\rho$ without
 revisiting cleared layers, $\ell^{*}$ is first reached at round
 $t=T(\rho)$ and confirmed immediately by A3. Under~\eqref{eq:commitment},
@@ -1300,40 +1248,40 @@ routing functions of Table~\ref{tab:fsm_transitions}
 \begin{algorithm}[htbp]
 \caption{FSM-Stackelberg diagnosis--repair (evidence-informed inspection game)}\label{alg:fsm_stackelberg}
 \begin{algorithmic}[1]
-\Require Problem $\mathcal{P}$; forward chain $(a_{(1)},\dots,a_{(4)})=(a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}},a_{\textsc{se}})$; inspector $a_{\textsc{dg}}$; EFSM $M=(\Qcal,\Sigma,\Delta,q_0,\Vcal)$; causal skeleton $C=(a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}})$; budget $K$
-\Ensure Result $Y\in\{\text{success},\text{failure}\}$, verified attribution $\hat{a}\in C\cup\{\bot\}$, refutation log $\mathcal{L}_{\mathrm{ref}}$
-\State $S\gets\textsc{Preprocess}(\mathcal{P})$;\quad $\mathrm{start}\gets 1$;\quad $k\gets 0$;\quad $\rho\gets\bot$;\quad $\mathcal{C}\gets\emptyset$;\quad $\mathcal{L}_{\mathrm{ref}}\gets[\,]$;\quad $\hat{\ell}\gets\bot$;\quad $\hat{a}\gets\bot$
+\Require Problem instance; forward chain $(a_1,a_2,a_3,a_4)=(a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}},a_{\textsc{se}})$; inspector $a_{\textsc{dg}}$; EFSM $M=(\Qcal,\Sigma,\Delta,q_0,\mathrm{r})$; budget $K$
+\Ensure Outcome $\in\{\textsf{success},\textsf{failure}\}$, verified attribution $\hat{a}\in\{a_{\textsc{de}},a_{\textsc{me}},a_{\textsc{pd}},\bot\}$, refutation log $\Lambda$
+\State $S\gets\textsc{Preprocess}(\text{instance})$;\quad $\mathrm{start}\gets 1$;\quad $\mathrm{r}\gets 0$;\quad $\rho\gets\bot$;\quad $\mathcal{C}\gets\emptyset$;\quad $\Lambda\gets[\,]$;\quad $\hat{\ell}\gets\bot$;\quad $\hat{a}\gets\bot$
 \Loop \Comment{drive $M$}
     \For{$i=\mathrm{start}$ \textbf{to} $4$} \Comment{forward pass or downstream re-solve}
-        \State $y^{(i)}\gets a_{(i)}^{+}(S)$;\quad update $S$
+        \State run $a_i^{+}(S)$ and update $S$
     \EndFor
-    \If{$\textsc{StrictSuccess}(y^{(4)})$} \Comment{Practical Optimal: \textsc{Optimal} and gap $\le 10^{-3}$}
+    \If{$\textsc{StrictSuccess}(S)$} \Comment{Practical Optimal: \textsc{Optimal} and gap $\le 10^{-3}$}
         \If{$\hat{\ell}\neq\bot$} \Comment{complying repair confirmed by executed re-solve}
-            \State append $(\hat{\ell},\,\mathrm{comply},\,\textsf{pass})$ to $\mathcal{L}_{\mathrm{ref}}$;\quad $\hat{a}\gets\hat{\ell}$
+            \State append $(\hat{\ell},\,\textsf{comply},\,\textsf{pass})$ to $\Lambda$;\quad $\hat{a}\gets a_{\hat{\ell}}$
         \EndIf
-        \State \Return $(\text{success},\,\hat{a},\,\mathcal{L}_{\mathrm{ref}})$ \Comment{$\delta_{\textsc{se}}\to\textsc{End}$}
+        \State \Return $(\textsf{success},\,\hat{a},\,\Lambda)$ \Comment{$\delta_{\textsc{se}}\to\textsc{End}$}
     \EndIf
-    \If{$k\ge K$} \Comment{$\delta_{\textsc{se}}\to\textsc{End}$ (budget exhausted)}
-        \If{$\hat{\ell}\neq\bot$} append $(\hat{\ell},\,\mathrm{comply},\,\textsf{overturn})$ to $\mathcal{L}_{\mathrm{ref}}$ \EndIf
-        \State \Return $(\text{failure},\,\bot,\,\mathcal{L}_{\mathrm{ref}})$
+    \If{$\mathrm{r}\ge K$} \Comment{$\delta_{\textsc{se}}\to\textsc{End}$ (budget exhausted)}
+        \If{$\hat{\ell}\neq\bot$} append $(\hat{\ell},\,\textsf{comply},\,\textsf{overturn})$ to $\Lambda$ \EndIf
+        \State \Return $(\textsf{failure},\,\bot,\,\Lambda)$
     \EndIf
     \State \textit{\textbf{// Inspection stage at $q_{\textsc{dg}}$ ($\delta_{\textsc{se}}\to q_{\textsc{dg}}$)}}
     \Repeat \Comment{advance along $\rho$ until a comply resumes downstream or budget ends}
         \If{$\rho=\bot$} \Comment{first failure entry: commit $\sigma=(\rho,\nu)$ once}
             \State $R\gets\textsc{RankLayers}(S)$ \Comment{hybrid smells + LLM rank; no probabilities}
-            \State $\rho\gets\textsc{AlignOrder}(R,\,C)$ \Comment{rotate $C$ onto $R_1$, Eq.~\eqref{eq:commitment}}
+            \State $\rho\gets\textsc{AlignOrder}(R)$ \Comment{rotate $(a_1,a_2,a_3)$ onto $R_1$, Eq.~\eqref{eq:commitment}}
         \ElsIf{$\hat{\ell}\neq\bot$} \Comment{re-entry: settle prior probe}
-            \State $\mathcal{C}\gets\mathcal{C}\cup\{\hat{\ell}\}$;\quad append settlement of $\hat{\ell}$ (\textsf{overturn} or \textsf{deflect}) to $\mathcal{L}_{\mathrm{ref}}$
+            \State $\mathcal{C}\gets\mathcal{C}\cup\{\hat{\ell}\}$;\quad append settlement of $\hat{\ell}$ (\textsf{overturn} or \textsf{deflect}) to $\Lambda$
         \EndIf
         \State $\hat{\ell}\gets$ first layer in $\rho\setminus\mathcal{C}$ \Comment{select next uncleared layer}
-        \State $k\gets k+1$;\quad route via $\delta_{\textsc{dg}}$ to $q_{\hat{\ell}}^{-}$
-        \State $(r,\,h)\gets C_{\hat{\ell}}^{-}(S)$ \Comment{inspectee responds: comply-repair or deflect}
-        \If{$r=r_{\mathrm{comply}}$}
+        \State $\mathrm{r}\gets \mathrm{r}+1$;\quad route via $\delta_{\textsc{dg}}$ to $q_{\hat{\ell}}^{-}$
+        \State $(d,\,h)\gets a_{\hat{\ell}}^{-}(S)$ \Comment{inspectee responds: comply-repair or deflect}
+        \If{$d=\textsf{comply}$}
             \State write repair $h$ to $S$;\quad $\mathrm{start}\gets\hat{\ell}+1$ \Comment{$\delta^{-}$ \textsf{accept}: resume downstream to execute $\nu$}
-        \ElsIf{$k\ge K$}
-            \State append $(\hat{\ell},\,\mathrm{deflect},\,\textsf{cleared})$ to $\mathcal{L}_{\mathrm{ref}}$;\quad \Return $(\text{failure},\,\bot,\,\mathcal{L}_{\mathrm{ref}})$ \Comment{$\delta^{-}$ \textsf{reject}$\to\textsc{End}$}
-        \EndIf \Comment{if $r=r_{\mathrm{deflect}}$ and $k<K$, $\delta^{-}$ \textsf{reject} returns to $q_{\textsc{dg}}$}
-    \Until{$r=r_{\mathrm{comply}}$}
+        \ElsIf{$\mathrm{r}\ge K$}
+            \State append $(\hat{\ell},\,\textsf{deflect},\,\textsf{cleared})$ to $\Lambda$;\quad \Return $(\textsf{failure},\,\bot,\,\Lambda)$ \Comment{$\delta^{-}$ \textsf{reject}$\to\textsc{End}$}
+        \EndIf \Comment{if $d=\textsf{deflect}$ and $\mathrm{r}<K$, $\delta^{-}$ \textsf{reject} returns to $q_{\textsc{dg}}$}
+    \Until{$d=\textsf{comply}$}
 \EndLoop
 \end{algorithmic}
 \end{algorithm}
@@ -1355,7 +1303,7 @@ alignment carries empirical bite.
 \label{sec:experiments}
 
 The experimental campaign tests whether committed Stackelberg inspection
-improves \emph{verifiable} root-cause attribution under layered faults while
+improves verifiable root-cause attribution under layered faults while
 matching single-judge naming accuracy at lower token cost under a shared retry
 budget $K$. The evaluation is organized into three blocks: commitment-order
 ablation (\textbf{Exp-A}, Section~\ref{sec:exp_ablation}), unified internal and
@@ -1403,7 +1351,7 @@ instance-family extensions generated with fresh base-data seeds, namely
 \textbf{I2} (doubled scenario count) and \textbf{I3} (extended planning
 horizon). Across all three instances, the expert DEP incurs zero emergency
 leasing and zero spill at $z^{*}$. Prior to fault injection, each instance
-passed a no-plant end-to-end pipeline gate reaching \emph{Practical Optimal}
+passed a no-plant end-to-end pipeline gate reaching Practical Optimal
 (relative gap $0.0\%$, defined in Section~\ref{sec:exp_metrics}; for I1, this
 included an end-to-end pilot run with progressive knowledge injection).
 
@@ -1439,80 +1387,67 @@ at one of the three layers so that the surface symptom often appears
 downstream (e.g., a traceback or crash locus in generated code, or a
 feasible-but-wrong optimum). This matches the motivation in
 Section~\ref{sec:stackelberg} that failure evidence records a symptom locus
-rather than a certified identity of $\ell^{*}$. The label $a^{*}$ is defined
+rather than a certified identity of $\ell^{*}$. Identifying each layer
+$\ell\in\{1,2,3\}$ with its agent $a_\ell$, we denote the planted root-cause
+agent by $a^{*}=a_{\ell^{*}}$; this label is defined
 on the same layered pipeline (data $\tri$ model $\tri$ code), is independent
 of the OR model of Section~\ref{sec:ecr_model}, and is used only for
-evaluation, never in agent prompts. Table~\ref{tab:fault_plants} summarizes
-the three controlled fault plants, one per layer.
-
-\begin{table}[pos=htbp]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{Controlled fault-injection suite across the three pipeline layers.}
-\label{tab:fault_plants}
-\begin{tabularx}{\linewidth}{@{}l c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
-\toprule
-Fault plant & Target $a^{*}$ & Injected perturbation & Typical failure surface \\
-\midrule
-\textbf{F-ME} & $a_{\textsc{me}}$
-  & \emph{Zero sea repositioning:} appends a constraint forcing $y_{\mathrm{in}}[h,t]{=}y_{\mathrm{out}}[h,t]{=}0$ for all hubs and periods while keeping objective direction and balances intact.
-  & Feasible-but-wrong DEP (\emph{Spurious Optimal} / large gap) or downstream crash; visible to the hybrid ranker's force-zero smell. \\
-\textbf{F-PD} & $a_{\textsc{pd}}$
-  & \emph{Omitted balance constraints:} comments out Gurobi \texttt{addConstr} statements registering inventory-balance constraints in generated code while leaving $a_{\textsc{me}}$ output intact.
-  & Relaxed DEP (\emph{Spurious Optimal} / large gap); visible to the relaxed-DEP surface and structurally first under reverse order. \\
-\textbf{F-DE} & $a_{\textsc{de}}$
-  & \emph{Swapped supply--demand source:} swaps catalog table sources of demand-like and supply-like parameters under the value-free data contract.
-  & Passes deterministic schema validation; indistinguishable \emph{Spurious Optimal} surface or silent non-expression ($59\%$ of solved freeze attempts); rank-invisible to surface smells. \\
-\bottomrule
-\end{tabularx}
-\end{table}
+evaluation, never in agent prompts. We evaluate three controlled fault plants,
+one per pipeline layer:
+\begin{itemize}
+    \item \textbf{F-ME} ($a^{*}=a_{\textsc{me}}$, zero sea repositioning):
+    appends a constraint forcing $y_{\mathrm{in}}[h,t]{=}y_{\mathrm{out}}[h,t]{=}0$
+    for all hubs and periods while keeping objective direction and balances
+    intact, yielding a feasible-but-wrong DEP (Spurious Optimal /
+    large gap) or downstream crash that is visible to the hybrid ranker's
+    force-zero smell.
+    \item \textbf{F-PD} ($a^{*}=a_{\textsc{pd}}$, omitted balance
+    constraints): comments out Gurobi \texttt{addConstr} statements registering
+    inventory-balance constraints in generated code while leaving
+    $a_{\textsc{me}}$ output intact, yielding a relaxed DEP (Spurious
+    Optimal / large gap) that is visible to the relaxed-DEP surface and
+    structurally first under reverse order.
+    \item \textbf{F-DE} ($a^{*}=a_{\textsc{de}}$, swapped supply--demand
+    source): swaps catalog table sources of demand-like and supply-like
+    parameters under the value-free data contract; it passes deterministic
+    schema validation and produces either an indistinguishable Spurious
+    Optimal surface (rank-invisible to surface smells) or silent
+    non-expression ($59\%$ of solved freeze attempts).
+\end{itemize}
 
 All five compared diagnosis protocols share the same forward chain, failure
 blackboard, backward repair maps (\texttt{backward\_step}), and re-solve
 verification path, differing only in how they select or order the implicated
-layer. Internal and external baselines are evaluated together on the same
-shared grid in Section~\ref{sec:exp_baselines}; Table~\ref{tab:methods_compared}
-summarizes the five protocols.
-
-\begin{table}[pos=htbp]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{Summary of compared diagnosis--repair protocols (shared forward chain, blackboard, and \texttt{backward\_step} repair maps).}
-\label{tab:methods_compared}
-\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X c@{}}
-\toprule
-Family & Method & Diagnosis / probing mechanism & Committed? \\
-\midrule
-Proposed & \texttt{stackelberg}
-  & Committed policy $\sigma=(\rho,\nu)$ with evidence-informed hybrid ranking (no confidence weights), executed refutation $\nu$, and probing order $\rho\in\{\texttt{causal},\texttt{reverse},\texttt{random}\}$ aligned to or permuted against data$\tri$model$\tri$code.
-  & \checkmark \\
-Internal & \texttt{adversarial}
-  & Single-judge LLM accusation followed by accused-agent self-check and shared repair/re-solve.
-  & $\times$ \\
-Internal & \texttt{sequential}
-  & Fixed reverse-order backward repair chain without an inspection commitment.
-  & $\times$ \\
-External & Debate~\citep{du2023improving}
-  & Multi-persona diagnosis panel arguing over fixed rounds; majority vote (no confidence weights; status-prior tie-break) routes the accused layer to shared repair/re-solve.
-  & $\times$ \\
-External & Reflexion~\citep{shinn2023reflexion}
-  & Single-judge accusation augmented with verbal reflections accumulated across failed diagnose--repair rounds, sharing the same repair/re-solve path.
-  & $\times$ \\
-\bottomrule
-\end{tabularx}
-\end{table}
+layer; internal and external baselines are evaluated together on the same
+shared grid in Section~\ref{sec:exp_baselines}:
+\begin{itemize}
+    \item \textbf{Proposed / ablation family} (\texttt{stackelberg},
+    committed): commits policy $\sigma=(\rho,\nu)$ with evidence-informed
+    hybrid ranking (no confidence weights), executed refutation $\nu$, and
+    probing order $\rho\in\{\texttt{causal},\texttt{reverse},\texttt{random}\}$
+    aligned to or permuted against data$\tri$model$\tri$code.
+    \item \textbf{Internal baselines} (uncommitted):
+    (i)~\texttt{adversarial}: single-judge LLM accusation followed by
+    accused-agent self-check and shared repair/re-solve;
+    (ii)~\texttt{sequential}: fixed reverse-order backward repair chain without
+    an inspection commitment.
+    \item \textbf{External baselines} (uncommitted):
+    (i)~Debate~\citep{du2023improving}: multi-persona diagnosis panel
+    arguing over fixed rounds, whose majority vote (no confidence weights;
+    status-prior tie-break) routes the accused layer to shared repair/re-solve;
+    (ii)~Reflexion~\citep{shinn2023reflexion}: single-judge accusation
+    augmented with verbal reflections accumulated across failed
+    diagnose--repair rounds, sharing the same repair/re-solve path.
+\end{itemize}
 
 \subsection{Experimental protocol and evaluation metrics}
 \label{sec:exp_setup}
 \label{sec:exp_reporting}
 \label{sec:exp_metrics}
 
-\paragraph{Snapshot-mode pairing and fairness controls.}
-All reported tables come from a single frozen implementation with a
+To ensure fair, paired comparisons across protocols, all reported tables come from a single frozen implementation with a
 deterministic data-layer catalog and schema validator in both forward and
-backward passes. In \emph{snapshot mode} (Figure~\ref{fig:snapshot}), the
+backward passes. In snapshot mode (Figure~\ref{fig:snapshot}), the
 forward pipeline runs once per seed, the failure blackboard (solver status,
 stack trace, agent input--output history) is frozen at the
 solver$\tri$diagnosis boundary, and every compared method or probing order
@@ -1540,16 +1475,15 @@ blackboard.}
 \label{fig:snapshot}
 \end{figure}
 
-\paragraph{Outcome taxonomy and verification regime.}
-As noted in Section~\ref{sec:ecr_model}, a solver report of \textsc{Optimal} is
+Evaluating each resumed episode requires a solver-verified outcome criterion: as noted in Section~\ref{sec:ecr_model}, a solver report of \textsc{Optimal} is
 not by itself a certificate that the emitted model matches the intended DEP:
 a misspecified formulation can still be feasible and yield a spurious optimum
 $\hat{z}\neq z^{*}$. Table~\ref{tab:outcome_taxonomy} therefore crosses solver
-status with model correctness relative to $z^{*}$. Here \emph{model correct}
+status with model correctness relative to $z^{*}$. Here model correct
 means the relative gap $|\hat{z}-z^{*}|/|z^{*}|$ does not exceed $10^{-3}$
-(one tenth of a percent), and a pipeline run counts as a \emph{strict success}
-(SSR) if and only if the outcome is \emph{Practical Optimal}; bare
-\textsc{Optimal} solves failing the gap test are \emph{Spurious Optimal} and
+(one tenth of a percent), and a pipeline run counts as a strict success
+(SSR) if and only if the outcome is Practical Optimal; bare
+\textsc{Optimal} solves failing the gap test are Spurious Optimal and
 do not contribute to SSR. The $10^{-3}$ cutoff was tightened from an initial
 $10^{-2}$ during analysis because the empirical gap distribution is sharply
 bimodal between exact zeros and genuine modeling deviations rather than LP
@@ -1588,10 +1522,9 @@ Runtime Error        & (not reached) & (not reached) \\
 \end{tabular}
 \end{table}
 
-\paragraph{Evaluation metrics.}
-The primary metric is \emph{verified} root-cause attribution accuracy
-$\mathbf{1}\{\hat{a}=a^{*}\}$, where $\hat{a}$ is the layer supported by
-executed refutation (not merely last-comply credit). The adjudication rule is
+Built on this outcome taxonomy, the primary evaluation metric is verified root-cause attribution accuracy
+$\mathbf{1}\{\hat{a}=a^{*}\}$, where $\hat{a}=a_{\hat{\ell}^{*}}$ is the layer
+credited by executed refutation (not merely last-comply credit). The adjudication rule is
 mechanical and shared across all methods: an episode credits verified
 attribution to layer $\hat{a}$ exactly when a backward repair emitted at
 $\hat{a}$ immediately precedes the first executed re-solve that passes strict
@@ -1599,43 +1532,42 @@ success; no credit is issued if the episode never passes, or if the passing
 repair is attributed to a layer other than $a^{*}$. For commitment-order
 contrasts we also report the first-probe hit $\mathbf{1}\{\rho_1=a^{*}\}$ (for
 non-committed methods, the first layer named by diagnosis), a
-\emph{commitment-side} quantity: under committed inspection every first probe
+commitment-side quantity: under committed inspection every first probe
 coincides with $\rho_1$ by construction, so first-probe hit and its binomial
 tail probabilities are reported strictly as routing audits rather than
-inferential tests. Its outcome-side complement is \emph{first-probe
-confirmation}: the probed guilty layer complies and its repair passes re-solve
+inferential tests. Its outcome-side complement is first-probe
+confirmation: the probed guilty layer complies and its repair passes re-solve
 at the first probe (equivalently, verified attribution at $K{=}1$); confirmation
-requires alignment \emph{and} repairability, and the gap between the two
-locates repair-path failure modes. Writing the grid as $N$ frozen failure
+requires alignment and repairability, and the gap between the two
+locates repair-path failure modes. Writing the grid as $n$ frozen failure
 blackboards, board $i$ carrying planted cause $a^{*(i)}$, and letting
 $\hat{a}^{(m,i)}$ denote the layer credited to method $m$ on board $i$, the
 attribution-side rates are
 \begin{equation}
-\mathrm{VA}^{(m)}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\{\hat{a}^{(m,i)}=a^{*(i)}\},
+\mathrm{VA}^{(m)}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{\hat{a}^{(m,i)}=a^{*(i)}\},
 \qquad
-\mathrm{FP}^{(m)}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\{\rho^{(m,i)}_{1}=a^{*(i)}\},
+\mathrm{FP}^{(m)}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{\rho^{(m,i)}_{1}=a^{*(i)}\},
 \label{eq:metrics_attr_rates}
 \end{equation}
 where $\rho^{(m,i)}_{1}$ is the executed first probe. Secondary metrics are
-$\mathrm{SSR}@K$, probe rounds, and \emph{loop tokens} (total minus the frozen
-forward prefix), with
+$\mathrm{SSR}@K$, probe rounds, and loop tokens (total minus the frozen
+forward prefix). Letting $\mathrm{r}^{(m,i)}\in\{1,\dots,K,\infty\}$ denote
+the retry count at which method $m$ first reaches strict success (Practical
+Optimal in Table~\ref{tab:outcome_taxonomy}) on board $i$, with
+$\mathrm{r}^{(m,i)}=\infty$ if strict success is not attained within budget
+$K$,
 \begin{equation}
-\mathrm{SSR}@K^{(m)}=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\{\text{method
-}m\text{ reaches strict success on board }i\text{ within }K\text{
-retries}\},
+\mathrm{SSR}@K^{(m)}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{\mathrm{r}^{(m,i)}\le K\}.
 \label{eq:metrics_ssr}
-\end{equation}
-where strict success is \emph{Practical Optimal} in
-Table~\ref{tab:outcome_taxonomy}. For Exp-C (Section~\ref{sec:exp_diag}) we
+\end{equation} For Exp-C (Section~\ref{sec:exp_diag}) we
 additionally record probe-level deflect rates and the fraction of compliances
 and deflections overturned by executed refutation. Throughout, SSR is never
 interpreted in isolation from verified attribution: under strong models many
 protocols can eventually repair, whereas the scientific test is verifiable
 attribution under commitment at competitive naming accuracy.
 
-\paragraph{Pre-specified expectations and statistical testing.}
-Each experiment fixes an expected outcome prior to running the grid: an outcome
-\emph{supports}, \emph{does not support}, or \emph{falsifies} the expectation,
+To evaluate these metrics rigorously across paired boards, each experiment fixes an expected outcome prior to running the grid: an outcome
+supports, does not support, or falsifies the expectation,
 and an unsupported expectation triggers a mechanism revision rather than
 post-hoc re-interpretation. All grids use a uniform sample size of $n{=}30$
 shared boards per arm and are compared via paired exact McNemar tests under a
@@ -1705,17 +1637,17 @@ into $9$ whose model-layer repair is overturned by the re-solve and the
 run ends in terminal failure (final relative gaps $1.7$--$55.8\%$), and
 $7$ where the model repair is correct but the downstream code
 regeneration injects a fresh defect, the next probe credits the code
-layer, and the run terminates \emph{Practical Optimal} without verified
+layer, and the run terminates Practical Optimal without verified
 attribution: the whole of causal's $\mathrm{SSR}@K$ margin
 (equation~\eqref{eq:metrics_ssr}; $21{=}14{+}7$). Random
 mirrors the funnel on its aligned half ($9$ of $15$ confirm; the other
 $6$ are overturned terminal failures), and reverse exposes the converse
-hazard: on $8$ boards an \emph{unaligned} first probe absorbs the
+hazard: on $8$ boards an unaligned first probe absorbs the
 model-layer fault outright (the regenerated code silently drops the
 injected constraint, the re-solve passes, and the credit settles on the
 code layer); these eight boards are more than half of reverse's SSR
 ($8$ of $15$) and none is a verified attribution. Second, $4$ of the
-random order's $13$ verified attributions start from \emph{unaligned}
+random order's $13$ verified attributions start from unaligned
 shuffles and still reach the guilty layer by executed refutation within
 $K$: alignment raises the chance of early verified attribution, but
 multi-round search under executed refutation is a genuine second route.
@@ -1752,12 +1684,12 @@ reverse & $7/30$ (0.23) & $0/30$ & $15/30$ & $0.74{\times}10^{5}$ \\
 
 Table~\ref{tab:exp_multiplant} replicates the ablation (multi-plant grid;
 snapshot mode; $n{=}30$/order) on I1 across the two additional plants of
-Section~\ref{sec:exp_instances} under the identical engine and protocol. The result is a \emph{conditional} replication that
+Section~\ref{sec:exp_instances} under the identical engine and protocol. The result is a conditional replication that
 revises the mechanism claim. On the code-layer plant (\textbf{F-PD}), causal attains $26/30$ first-probe,
 significantly above random's $10/30$ ($17{:}1$ discordant pairs,
 $p=1.5\times10^{-4}$),
 but reverse attains $30/30$: the reversed skeleton probes the code layer
-first \emph{by construction}, so for a code-layer fault reverse is itself
+first by construction, so for a code-layer fault reverse is itself
 the aligned order, and the registered ``strictly above reverse'' clause
 cannot and does not hold ($0{:}4$ discordant pairs, $p=0.125$). On the data-layer plant (\textbf{F-DE}), the hybrid rank never names
 the data layer (its smell rules cover force-zero and relaxed-DEP
@@ -1787,7 +1719,7 @@ excluded and replaced with fresh seeds, and their $59\%$ silent-fault
 rate among solved attempts is itself a
 measured property of semantic data faults in LLM-generated pipelines.
 The cross-plant reading is therefore not ``causal order wins'' but
-\emph{alignment wins when the evidence ranking can see the fault layer}:
+alignment wins when the evidence ranking can see the fault layer:
 visible for the model-layer plant through the force-zero smell and for
 the code-layer plant through the relaxed-DEP surface (and structurally
 through reverse), invisible for the semantic data fault, where naming
@@ -1886,7 +1818,7 @@ accuracy, cost, or both?
 
 We compare causal Stackelberg ($\rho$ from evidence-informed ranking aligned
 to the causal skeleton) against the methods in Section~\ref{sec:exp_methods}:
-\emph{internal} baselines (adversarial, sequential) and \emph{external}
+internal baselines (adversarial, sequential) and external
 verification baselines (Debate, Reflexion). Internal protocols stress fairness
 inside the same stack; external protocols stress the strong-LLM ceiling.
 Because both families address the same baseline comparison on identical frozen
@@ -1917,7 +1849,7 @@ $30/30$.
 The external rows extend the comparison on the identical thirty frozen
 blackboards. Debate (three lens-diverse voters, single round, mechanical
 majority with status-prior tie-break; no LLM-reported confidence) attains
-first-probe $19/30$, \emph{cell-for-cell identical} to the single-judge
+first-probe $19/30$, cell-for-cell identical to the single-judge
 baseline ($0{:}0$ discordant pairs), and verified attribution $7/30$,
 now nominally below Stackelberg's ($8{:}1$ discordant pairs,
 $p=0.039$; suggestive only under the multiplicity policy), at
@@ -1952,7 +1884,7 @@ is commitment-side and engine-robust, round-one confirmation rides on the
 repair path and is engine-sensitive; the cells are never pooled across
 engines.
 Second, the common budget $K{=}3$ is the least favorable to Reflexion's
-memory-based revision, so a \emph{budget-tilted challenger sweep} re-ran
+memory-based revision, so a budget-tilted challenger sweep re-ran
 Reflexion alone with $K{=}5$ on all thirty boards: verified attribution is
 unchanged at $15/30$ ($9$ at $K{=}1$, $15$ by $K{=}2$, flat through
 $K{=}5$; paired against Stackelberg's $K{=}3$ cells, $3{:}2$ discordant
@@ -2022,19 +1954,19 @@ Table~\ref{tab:exp_diag} reports the measured results as an offline
 re-analysis of the completed grid, reconstructing per-probe dynamics from
 the event logs of the shared-grid campaigns above (seven
 methods, all on the same thirty frozen blackboards; re-analysis adds
-no runs): verified-at-round-$k$ is read cumulatively within the completed
-$K{=}3$ episodes, a comply is \emph{overturned} when the executed re-solve
-re-enters diagnosis, and a deflect is \emph{false} when it comes from the
+no runs): verified-at-round-$\mathrm{r}$ is read cumulatively within the completed
+$K{=}3$ episodes, a comply is overturned when the executed re-solve
+re-enters diagnosis, and a deflect is false when it comes from the
 eventually verified layer. Three readings follow. First, the curves are
 step functions positioned by where the guilty layer sits in the order:
 under causal commitment all fourteen verified attributions occur at the
-\emph{first} probe ($14/30$ at $K{=}1$, saturated, the first-probe
+first probe ($14/30$ at $K{=}1$, saturated, the first-probe
 confirmations of Section~\ref{sec:exp_metrics}), reverse reaches zero at
 $K{=}1$ and its full $7/30$ only at $K{\ge}2$, and random lies between
 ($9$ hits at $K{=}1$, $12$ by $K{=}2$, $13$ at $K{=}3$). The
 registered ``rises faster under causal'' clause thus holds in the
 step-function sense, and the deeper diagnostic is that every method
-\emph{except} random is flat from $K{=}2$ to $K{=}3$ (random's single
+except random is flat from $K{=}2$ to $K{=}3$ (random's single
 $K{=}3$ recovery is one more shuffle whose order reaches the guilty layer
 only on the third probe): within this budget the operative variable is the
 alignment of $\rho_1$ with $a^{*}$, not budget depth (for the
@@ -2048,7 +1980,7 @@ stage before any probe), $116$ deflects were recorded, $113$ of them
 from innocent downstream layers, and within the three committed
 orders the guilty layer complied at first contact on every board. The
 exception is instructive: the only three guilty-layer deflections (two
-Debate cells, one Reflexion cell) all occur \emph{after} the guilty
+Debate cells, one Reflexion cell) all occur after the guilty
 layer's round-one complying repair was overturned by the re-solve,
 late-stage re-accusation defenses arguing that a passing solver status
 leaves no error to own, not concealment of visible guilt. This matches the truthful-best-response behavior induced by commitment
@@ -2061,14 +1993,14 @@ Decomposing those $199$ overturned complies by their immediate
 post-repair solver outcome separates the oracle-free and
 oracle-dependent halves of verification (answering how much refutation
 survives without $z^{*}$, Section~\ref{sec:exp_setup}). Exactly $85$ of
-$199$ overturns ($42.7\%$) are caught \emph{without} consulting $z^{*}$:
+$199$ overturns ($42.7\%$) are caught without consulting $z^{*}$:
 $32$ ($16.1\%$) by runtime or execution crashes and $53$ ($26.6\%$) by
 solver-level infeasibility or unboundedness (spanning $17\%$--$68\%$
 across methods: $30\%$ for causal Stackelberg, $17\%$ for random, $35\%$
 for reverse, $41\%$ for adversarial, $68\%$ for sequential, $43\%$ for
 debate, and $45\%$ for reflexion; including the $50$ terminal
 budget-exhausted failed complies yields $104/249 = 41.8\%$ oracle-free).
-The remaining $114$ overturns ($57.3\%$) are \emph{Spurious Optimal}
+The remaining $114$ overturns ($57.3\%$) are Spurious Optimal
 solves that return \textsc{Optimal} with an objective gap above $0.1\%$.
 Executed refutation therefore retains substantial bite even without an
 oracle, while the $57.3\%$ spurious-optimal share quantifies why bare
@@ -2152,7 +2084,7 @@ gap despite a correct strip); one sequential grid cell terminated before
 any model call; and replicate variance remains high: the adversarial method
 reached a verified attribution in a single-run pilot but $0/3$ on the
 grid. Success can also occur without attribution: seven causal cells
-reached \emph{Practical Optimal} through a downstream repair while their
+reached Practical Optimal through a downstream repair while their
 attributed layer settled on the code layer (the stolen-attribution branch
 of the Exp-A confirmation funnel). These residuals concentrate in the paths
 the deterministic data-layer contract now constrains; the no-plant gate
@@ -2176,7 +2108,6 @@ require evidence beyond the current surface smells (e.g., provenance
 checks on which catalog table feeds which parameter), a design revision
 registered for future work rather than patched post hoc.
 
-\paragraph{Operational ECR impact of spurious optima.}
 Connecting these modeling failures back to the sea--land ECR problem of
 Section~\ref{sec:ecr_model} shows why even modest objective gaps carry
 severe operational consequences. On the reference instance
@@ -2186,7 +2117,7 @@ $8.6\%$), repositions $2{,}375.4$ expected TEU inland (cost $592{,}417$,
 $42.6\%$; $97.6\%$ by rail and $2.4\%$ by road), holds $10{,}589.6$
 expected TEU-weeks across port and dry-port yards (cost $677{,}164$,
 $48.7\%$), and incurs zero emergency leasing and zero spill. Tracing
-overturned \emph{Spurious Optimal} cells back to their Gurobi plans
+overturned Spurious Optimal cells back to their Gurobi plans
 reveals how defective formulations distort physical container flows even
 while reporting \textsc{Optimal} with zero leasing and zero spill
 (full breakdown in Appendix~\ref{sec:appendix_overturn},
@@ -2216,7 +2147,7 @@ inspection matches (or exceeds) strong single-judge naming accuracy while
 improving verifiable attribution and auditability relative to unordered
 commitment and to non-committed verification baselines under the injection
 regime above. The visibility reading carries one further threat: each fault
-layer is represented by a \emph{single} plant, so ``the model layer is
+layer is represented by a single plant, so ``the model layer is
 visible to the rank / the semantic data layer is not'' is established for
 the tested plant families, not for layers as such: a different model-layer
 plant without a symptom signature could be as rank-invisible as the
@@ -2234,7 +2165,7 @@ is actually worth. The empirical answer, across three fault plants,
 three problem instances, five diagnosis protocols, and the $465$ probe
 rounds recorded across the seven methods of the shared grid, is precise
 about the mechanism:
-\emph{committed alignment carries the information}. Probing is bound to
+committed alignment carries the information. Probing is bound to
 the committed order (the executed first probe equals $\rho_1$ on
 every board ever run), so first-probe naming is exactly the ranking's
 alignment, and the ranking sees the model layer (through
@@ -2315,7 +2246,7 @@ repair artifacts of the causal arm: for every usable cell the backward-step
 reasons, per-round solver records, and final outcome were read back. Of
 the thirty cells, fourteen verify at the first probe. On the remaining
 sixteen the model layer's first-contact comply is overturned; seven of
-these end \emph{Practical Optimal} with the attribution settled on the
+these end Practical Optimal with the attribution settled on the
 code layer (the stolen-attribution branch), and nine never close the
 objective gap. Counting comply events rather than cells, twenty of the
 forty-one resolved complies are overturned ($49\%$).
@@ -2339,7 +2270,7 @@ justified despite overturning a correct root-cause diagnosis. The model
 layer's comply accurately names and deletes the planted constraint
 (\texttt{Injected\_\allowbreak Force\_\allowbreak Zero\_\allowbreak Sea\_\allowbreak Reposition}), moving the solver from
 \textsc{Infeasible} to \textsc{Optimal}, but the regenerated code applies
-the transit-time lag $t{-}\tau$ to inland \emph{outflows}
+the transit-time lag $t{-}\tau$ to inland outflows
 ($\mathrm{Out}_{n,t}^{\omega}$) as well as inflows
 (violating~\eqref{eq:d2-inout}). The resulting objective is
 $1{,}412{,}635.65$ against the reference $1{,}389{,}581.08$, a $+1.66\%$
@@ -2355,15 +2286,15 @@ status), overturning the comply through an oracle-free execution failure
 rather than a gap. The regenerated code carries a transit-time indexing
 defect; the code layer complies to that defect, and its re-solve reaches
 the reference objective exactly (gap $0.0\%$). The episode ends
-\emph{Practical Optimal} with the credit assigned to the code layer: the
+Practical Optimal with the credit assigned to the code layer: the
 objective was recovered by two stacked repairs, and the adjudication
 rule, which credits the last verified comply, charges the code layer.
 All seven stolen-attribution cells share this signature, with the final
 attribution on the code layer in each.
 
 Table~\ref{tab:overturn_cases} summarizes the three trajectories, and
-Table~\ref{tab:overturn_ecr_costs} translates the two \emph{Spurious
-Optimal} outcomes ($s{=}1$ and $s{=}2$) into the five ECR cost blocks and
+Table~\ref{tab:overturn_ecr_costs} translates the two Spurious
+Optimal outcomes ($s{=}1$ and $s{=}2$) into the five ECR cost blocks and
 physical TEU quantities of Section~\ref{sec:ecr_model}. In both cases
 first-stage sea departures remain pinned at the $200$~TEU hub export
 floor ($120{,}000$) and emergency leasing and spill remain zero, yet
@@ -2405,7 +2336,7 @@ $s{=}4$ & deletes planted constraint
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\caption{Operational ECR cost and physical expected TEU comparison on I1 (reference DEP $z^{*}$ versus overturned \emph{Spurious Optimal} cells $s{=}1$ and $s{=}2$). All three solutions incur zero emergency leasing and zero spill.}
+\caption{Operational ECR cost and physical expected TEU comparison on I1 (reference DEP $z^{*}$ versus overturned Spurious Optimal cells $s{=}1$ and $s{=}2$). All three solutions incur zero emergency leasing and zero spill.}
 \label{tab:overturn_ecr_costs}
 \begin{tabular}{@{}l r r r r r@{}}
 \toprule
