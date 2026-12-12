@@ -45,6 +45,7 @@ ARM_ARGS = {
     "reverse": ["--diagnosis_mode", "stackelberg", "--probe_order", "reverse"],
     "random": ["--diagnosis_mode", "stackelberg", "--probe_order", "random"],
     "adversarial": ["--diagnosis_mode", "adversarial"],
+    "sequential": ["--diagnosis_mode", "sequential"],
     "debate": ["--diagnosis_mode", "debate"],
     "reflexion": ["--diagnosis_mode", "reflexion"],
 }
