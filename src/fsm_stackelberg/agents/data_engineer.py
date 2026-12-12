@@ -257,7 +257,15 @@ def data_engineer_backward_step(state: Dict) -> Dict:
         )
 
     output_history = state.get("output_history", [])
-    previous_output = get_last_forward_output(output_history, "data_engineer")
+    current_de = state.get("data_engineer_output")
+    if current_de is not None:
+        previous_output = (
+            current_de.model_dump_json(indent=2)
+            if hasattr(current_de, "model_dump_json")
+            else json.dumps(current_de, ensure_ascii=False, indent=2, default=str)
+        )
+    else:
+        previous_output = get_last_forward_output(output_history, "data_engineer")
 
     # Create chain for backward step
     llm = get_llm(provider=state.get("provider"), model=state.get("model"), temperature=0)

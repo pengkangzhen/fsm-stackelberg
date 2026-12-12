@@ -299,6 +299,64 @@ def sandbox_exec_code(data: Dict, code: str) -> Dict:
         return execution_report
 
 
+def materialize_de_bindings(raw_data: Dict, data_engineer_output: object) -> Dict:
+    """Apply DataEngineer's declared symbol->source bindings to runtime data.
+
+    Ensures DataEngineer's structured mapping is causally executed rather than
+    silently bypassed when downstream code indexes tables by canonical symbol
+    names: if DE binds a parameter whose base symbol matches a table key in a
+    data section (e.g. ``xi`` in ``supply_demand``) to a different sibling
+    source in that section (e.g. ``supply_demand.E.value``), the runtime table
+    for that symbol receives the bound source's records. Clean mappings leave
+    ``raw_data`` unchanged.
+    """
+    if not isinstance(raw_data, dict) or data_engineer_output is None:
+        return raw_data
+    if hasattr(data_engineer_output, "model_dump"):
+        de_dict = data_engineer_output.model_dump()
+    elif isinstance(data_engineer_output, dict):
+        de_dict = data_engineer_output
+    else:
+        return raw_data
+
+    params = (de_dict.get("model_inputs") or {}).get("parameters") or []
+    if not params:
+        return raw_data
+
+    bound_data = None
+    for p in params:
+        if not isinstance(p, dict):
+            continue
+        sym = str(p.get("symbol") or "").strip()
+        src = str(p.get("source") or "").strip()
+        if not sym or not src or "." not in src:
+            continue
+        base = re.split(r"[\[\(\s]", sym, maxsplit=1)[0].strip()
+        parts = src.split(".")
+        if len(parts) < 2:
+            continue
+        section, src_key = parts[0], parts[1]
+        sec_obj = raw_data.get(section)
+        if (
+            isinstance(sec_obj, dict)
+            and base in sec_obj
+            and src_key in sec_obj
+            and base != src_key
+        ):
+            if bound_data is None:
+                bound_data = copy.deepcopy(raw_data)
+            bound_data[section][base] = copy.deepcopy(raw_data[section][src_key])
+            logger.info(
+                "SolverExecutor: materialized DE binding %s.%s <- %s.%s (from symbol %s)",
+                section,
+                base,
+                section,
+                src_key,
+                sym,
+            )
+    return bound_data if bound_data is not None else raw_data
+
+
 def solver_executor_node(state: Dict) -> Dict:
     """LangGraph node function for SolverExecutor.
 
@@ -377,8 +435,11 @@ def solver_executor_node(state: Dict) -> Dict:
             "total_duration_s": state.get("total_duration_s", 0.0) + duration,
         }
 
+    # Materialize DataEngineer's declared source bindings into runtime data
+    bound_data = materialize_de_bindings(data, data_engineer_output)
+
     # Execute code
-    exec_report = sandbox_exec_code(data, python_code)
+    exec_report = sandbox_exec_code(bound_data, python_code)
 
     # --- NEW: Ground truth gap validation ---
     # gap is in percent; GAP_THRESHOLD is a fraction (single source of truth).
