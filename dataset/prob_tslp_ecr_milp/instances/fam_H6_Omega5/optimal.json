@@ -1,0 +1,87 @@
+{
+  "status": "Optimal",
+  "objective": 6363371.713875026,
+  "solver": "ortools_HIGHS_MILP_DEP",
+  "solve_time_sec": 25.798,
+  "cost_breakdown": {
+    "sea": 1171913.5442,
+    "rail_fixed": 407412.99,
+    "land": 3864541.2439,
+    "hold": 516303.3721,
+    "lease": 403200.5637,
+    "shortage": 0.0,
+    "overflow": 0.0
+  },
+  "expected_teu": {
+    "rail": 4777.53,
+    "road": 207.66,
+    "lease": 201.6,
+    "shortage": 0.0,
+    "overflow": 0.0
+  },
+  "first_stage": {
+    "y_in": {
+      "dalian_3": 201.6992,
+      "dalian_4": 400.0,
+      "dalian_5": 400.0,
+      "dalian_6": 238.1927
+    },
+    "y_out": {
+      "dalian_1": 50.0,
+      "dalian_2": 50.0,
+      "dalian_3": 50.0,
+      "dalian_4": 50.0,
+      "dalian_5": 50.0,
+      "dalian_6": 50.0
+    },
+    "y_in_total": 1239.89,
+    "y_out_total": 300.0,
+    "z_rail_booked_count": 18,
+    "z_rail_total_binary": 270,
+    "z_rail_booked": [
+      "anshan->shenyang@t2",
+      "dalian->changchun@t1",
+      "dalian->changchun@t4",
+      "dalian->harbin@t5",
+      "dalian->shenyang@t1",
+      "dalian->shenyang@t2",
+      "dalian->shenyang@t3",
+      "dalian->shenyang@t4",
+      "dalian->shenyang@t5",
+      "dandong->changchun@t1",
+      "dandong->changchun@t2",
+      "dandong->changchun@t3",
+      "dandong->changchun@t5",
+      "dandong->harbin@t1",
+      "jilin->harbin@t1",
+      "tonghua->harbin@t1",
+      "tonghua->harbin@t2",
+      "yingkou->shenyang@t1"
+    ]
+  },
+  "num_variables": 4332,
+  "num_binary": 270,
+  "num_constraints": 1683,
+  "meta": {
+    "problem": "tslp_ecr_milp",
+    "formulation": "two_stage_MILP_DEP_M1_M2",
+    "variable_domain": "mixed_integer_stage1_rail_binary_continuous_TEU",
+    "uncertainty": "export_demand_eta_omega",
+    "supply": "exogenous_deterministic_xi",
+    "instance": {
+      "profile": "stochastic_hl",
+      "T": 6,
+      "sdr": 1.0,
+      "lease_mult": 1.0,
+      "seed": 13,
+      "n_nodes": 9,
+      "n_arcs": 108,
+      "tot_xi": 9223.590697674419,
+      "tot_eta_bar": 9915.36
+    },
+    "n_scenarios": 5,
+    "admissible_departure_rule": "t + transit_time <= H",
+    "demand_scale": 1.15,
+    "solver": "ortools_HIGHS"
+  }
+}

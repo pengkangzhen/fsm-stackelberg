@@ -1,30 +1,36 @@
 """SolverExecutor - LangChain implementation.
 
-Executes generated Gurobi code in a sandbox environment and validates results.
+Executes generated OR-Tools (pywraplp) optimization code in a sandbox
+environment and validates results.
 """
 
-import json
-import traceback
-import logging
-import importlib
-import math
-import numpy as np
-import os
-import sys
-import itertools
-import functools
+import ast
 import collections
 import copy
+import datetime
+import functools
+import hashlib
+import importlib
+import itertools
+import json
+import logging
+import math
+import os
 import random
 import re
-import datetime
+import sys
 import time
+import traceback
 import typing
 from typing import Dict
 
-import ast
+import numpy as np
+from ortools.linear_solver import pywraplp
 
-import gurobipy
+try:
+    import gurobipy
+except ImportError:
+    gurobipy = None
 
 from ..utils.utils import record_agent_output
 from ..utils.run_log import record_step_event
@@ -35,21 +41,26 @@ logger = logging.getLogger(__name__)
 # Error type classification
 SYNTAX_ERRORS = {"SyntaxError", "IndentationError", "TabError"}
 
-# Sandbox whitelist: allowed safe modules
+# Sandbox whitelist: allowed safe modules (top-level or dotted prefix)
 SAFE_MODULES = {
     "math", "numpy", "np", "json", "os", "sys",
     "itertools", "functools", "collections", "copy",
     "random", "re", "datetime", "time", "typing",
+    "ortools", "ortools.linear_solver", "ortools.linear_solver.pywraplp", "pywraplp",
     "gurobipy", "gp", "GRB",
 }
+
+DEFAULT_SOLVER_TIME_LIMIT_MS = 60_000
 
 
 def safe_sandbox_import(name, globals=None, locals=None, fromlist=(), level=0):
     """Safe sandbox import function.
 
-    Only allows importing modules from the whitelist.
+    Only allows importing modules from the whitelist (or submodules under
+    whitelisted packages such as ``ortools.linear_solver``).
     """
-    if name not in SAFE_MODULES:
+    root = name.split(".", 1)[0]
+    if name not in SAFE_MODULES and root not in ("ortools", "numpy", "collections", "os"):
         raise ImportError(f"Sandbox blocked import of module: {name}")
 
     try:
@@ -87,59 +98,28 @@ def validate_code(code: str) -> tuple[bool, str]:
                 else:
                     logger.warning("Code contains 'except Exception' — real errors may be swallowed")
 
-        # Check import aliases: only 'gp' is pre-injected
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name == "gurobipy" and alias.asname and alias.asname != "gp":
-                    return False, (
-                        f"Use 'import gurobipy as gp' (not '... as {alias.asname}'). "
-                        "The sandbox only pre-injects 'gp' into the global namespace."
-                    )
-
     return True, ""
 
 
-def _gurobi_fingerprint(model) -> str:
-    """Deterministic structural hash of a Gurobi model via its LP serialization.
-
-    Gurobi normalizes variable/constraint ordering in LP output, so the hash is
-    stable across runs for the same structure (§5.5 formulation-stability analysis).
-    """
-    import hashlib
-    import tempfile
-    fd, path = tempfile.mkstemp(suffix=".lp")
-    os.close(fd)
-    try:
-        model.write(path)                 # Gurobi infers LP format from .lp extension
-        with open(path, "rb") as f:
-            return hashlib.sha256(f.read()).hexdigest()[:16]
-    except Exception:
-        return ""
-    finally:
-        try:
-            os.unlink(path)
-        except OSError:
-            pass
-
-
-def _gurobi_structure(model) -> Dict:
-    """Introspect a solved Gurobi model: (R, C, NZ) + structural fingerprint.
-
-    Returns {} if model is None or introspection fails. Resolves the §5.5
-    "28/30 No solver log" gap by recording the structure deterministically.
-    """
-    if model is None:
+def _ortools_structure(solver) -> Dict:
+    """Introspect a solved OR-Tools pywraplp.Solver: (rows, cols, fingerprint)."""
+    if solver is None:
         return {}
     try:
-        model.update()
+        lp_text = ""
+        try:
+            lp_text = solver.ExportModelAsLpFormat(False) or ""
+        except Exception:
+            lp_text = ""
+        fp = hashlib.sha256(lp_text.encode("utf-8")).hexdigest()[:16] if lp_text else ""
         return {
-            "rows": model.NumConstrs,
-            "cols": model.NumVars,
-            "nonzeros": model.NumNZs,
-            "fingerprint": _gurobi_fingerprint(model),
+            "rows": int(solver.NumConstraints()),
+            "cols": int(solver.NumVariables()),
+            "fingerprint": fp,
+            "solver": "ortools",
         }
     except Exception as e:
-        logger.warning("Gurobi structure introspection failed: %s", e)
+        logger.warning("OR-Tools structure introspection failed: %s", e)
         return {}
 
 
@@ -178,8 +158,7 @@ def sandbox_exec_code(data: Dict, code: str) -> Dict:
     try:
         # Prepare sandbox globals
         globals_dict = {
-            "gp": gurobipy,
-            "GRB": gurobipy.GRB,
+            "pywraplp": pywraplp,
             "__import__": safe_sandbox_import,
             "math": math,
             "np": np,
@@ -197,24 +176,27 @@ def sandbox_exec_code(data: Dict, code: str) -> Dict:
             "time": time,
             "typing": typing,
         }
+        if gurobipy is not None:
+            globals_dict["gp"] = gurobipy
+            globals_dict["GRB"] = gurobipy.GRB
 
         local_vars = {}
 
-        # ── Gurobi model capture hook (§5.5 formulation fingerprint) ──
-        # Contract-based generation keeps the model inside optimize()'s local
-        # scope, unreachable after return. Hook Model.optimize to capture it.
+        # ── OR-Tools solver capture hook (formulation fingerprint + safety timeout) ──
         _captured_model = {"structure": {}}
-        _orig_model_optimize = gurobipy.Model.optimize
+        _orig_ortools_solve = pywraplp.Solver.Solve
 
-        def _capture_model_optimize(self, *a, **kw):
-            r = _orig_model_optimize(self, *a, **kw)
-            # Introspect immediately while the model is guaranteed alive: generated
-            # code may dispose/free the model (or its Env) after optimize() returns,
-            # which would raise "Model has already been freed" on deferred access.
-            _captured_model["structure"] = _gurobi_structure(self)
+        def _capture_ortools_solve(self, *a, **kw):
+            try:
+                if hasattr(self, "time_limit") and self.time_limit() <= 0:
+                    self.SetTimeLimit(DEFAULT_SOLVER_TIME_LIMIT_MS)
+            except Exception:
+                pass
+            r = _orig_ortools_solve(self, *a, **kw)
+            _captured_model["structure"] = _ortools_structure(self)
             return r
 
-        gurobipy.Model.optimize = _capture_model_optimize
+        pywraplp.Solver.Solve = _capture_ortools_solve
         try:
             exec(code, globals_dict, local_vars)
 
@@ -235,7 +217,7 @@ def sandbox_exec_code(data: Dict, code: str) -> Dict:
             # Execute optimize function
             result: Dict = local_vars["optimize"](data)
         finally:
-            gurobipy.Model.optimize = _orig_model_optimize
+            pywraplp.Solver.Solve = _orig_ortools_solve
 
         # Validate result structure
         if not isinstance(result, dict):
@@ -257,19 +239,31 @@ def sandbox_exec_code(data: Dict, code: str) -> Dict:
             return execution_report
 
         # Analyze outcome
-        gurobi_status = result.get("status")
+        raw_status = result.get("status")
         execution_report["execution_successful"] = True
         execution_report["result"] = result
 
-        # Accept both string ("OPTIMAL") and int (GRB.OPTIMAL = 2) status codes
-        _GRB_STATUS_NAMES = {1: "LOADED", 2: "OPTIMAL", 3: "INFEASIBLE", 4: "INF_OR_UNBD", 5: "UNBOUNDED"}
-        if isinstance(gurobi_status, int):
-            from gurobipy import GRB
-            is_optimal = gurobi_status == GRB.OPTIMAL
-            gurobi_status_str = _GRB_STATUS_NAMES.get(gurobi_status, str(gurobi_status))
+        # Accept both string ("OPTIMAL") and OR-Tools pywraplp.Solver int codes
+        _ORTOOLS_STATUS_NAMES = {
+            pywraplp.Solver.OPTIMAL: "OPTIMAL",
+            pywraplp.Solver.FEASIBLE: "SUBOPTIMAL",
+            pywraplp.Solver.INFEASIBLE: "INFEASIBLE",
+            pywraplp.Solver.UNBOUNDED: "UNBOUNDED",
+            pywraplp.Solver.ABNORMAL: "ERROR",
+            pywraplp.Solver.MODEL_INVALID: "ERROR",
+            pywraplp.Solver.NOT_SOLVED: "ERROR",
+        }
+        if isinstance(raw_status, int):
+            gurobi_status_str = _ORTOOLS_STATUS_NAMES.get(raw_status, str(raw_status))
+            is_optimal = raw_status == pywraplp.Solver.OPTIMAL
         else:
-            is_optimal = str(gurobi_status).upper() == "OPTIMAL"
-            gurobi_status_str = str(gurobi_status).upper()
+            norm = str(raw_status).strip().upper()
+            if norm == "FEASIBLE":
+                norm = "SUBOPTIMAL"
+            elif norm in ("ABNORMAL", "MODEL_INVALID", "NOT_SOLVED"):
+                norm = "ERROR"
+            gurobi_status_str = norm
+            is_optimal = norm == "OPTIMAL"
 
         if is_optimal:
             execution_report["diagnosis_required"] = False
@@ -420,7 +414,7 @@ def solver_executor_node(state: Dict) -> Dict:
             # Optimization error (INFEASIBLE, UNBOUNDED, etc.): build rich context
             error_info_parts = {
                 "error_type": "OptimizationError",
-                "error_message": f"Gurobi returned status '{exec_report.get('gurobi_status')}'",
+                "error_message": f"Solver returned status '{exec_report.get('gurobi_status')}'",
                 "result_summary": exec_report.get("result"),
             }
         error_info = json.dumps(error_info_parts, ensure_ascii=False, default=str)

@@ -4,18 +4,25 @@ from __future__ import annotations
 
 import unittest
 
-from fsm_stackelberg.agents.diagnosis_agent import CAUSAL_LAYERS
+from fsm_stackelberg.agents.diagnosis_agent import (
+    CAUSAL_LAYERS,
+    format_data_engineer_mapping,
+)
 from fsm_stackelberg.game.ranking import align_omega, rank_layers, repair_rank
 from fsm_stackelberg.schemas import (
     Constraint,
+    DataEngineerOutput,
     DecisionVariable,
+    IndexInfo,
     ModelComponents,
     ModelExpertOutput,
+    ModelInputs,
     ObjectiveFunction,
+    ParameterDefinition,
 )
 
 
-def _me_with_force_zero() -> ModelExpertOutput:
+def _me_with_neutral_sea_limit() -> ModelExpertOutput:
     return ModelExpertOutput(
         knowledge_requests=[],
         model_components=ModelComponents(
@@ -35,13 +42,13 @@ def _me_with_force_zero() -> ModelExpertOutput:
             ),
             constraints=[
                 Constraint(
-                    name="Injected_Force_Zero_Sea_Reposition",
+                    name="Sea_Repositioning_Zero_Limit",
                     expression=(
                         "(forall h hubs (forall t periods "
                         "(and (= y_in[h,t] 0) (= y_out[h,t] 0))))"
                     ),
                     description=(
-                        "Force all stage-1 sea repositioning arrivals and "
+                        "Restrict stage-1 sea repositioning arrivals and "
                         "departures to zero for every hub and period."
                     ),
                 ),
@@ -133,34 +140,40 @@ class TestAlignOmegaStatusPrior(unittest.TestCase):
         self.assertEqual(omega[0], "model_expert")
 
 
-class TestHeuristicForceZero(unittest.TestCase):
-    def test_force_zero_in_me_tips_model_expert_despite_crash_traceback(self):
+class TestGenericHeuristicAndProvenance(unittest.TestCase):
+    def test_heuristic_has_no_plant_specific_smell_bypass(self):
         state = {
-            "gurobi_status": "",  # CRASH prior often tips PD
+            "gurobi_status": "",
             "stack_trace": (
                 "Traceback (most recent call last):\n"
                 "  File \"code.py\", line 10\nNameError: x"
             ),
             "error_info": "NameError in python_developer",
             "python_code": "raise NameError('x')",
-            "model_expert_output": _me_with_force_zero(),
+            "model_expert_output": _me_with_neutral_sea_limit(),
         }
         out = rank_layers(state, method="heuristic")
-        self.assertEqual(out.rank[0], "model_expert")
-        self.assertTrue(out.raw.get("force_zero_sea_smell"))
+        self.assertEqual(out.rank[0], "python_developer")
+        self.assertNotIn("force_zero_sea_smell", out.raw)
 
-    def test_force_zero_in_code_tips_model_expert(self):
-        state = {
-            "gurobi_status": "OPTIMAL",
-            "stack_trace": "",
-            "python_code": (
-                "m.addConstr(y_in[(h, t)] == 0, name=f'force_zero_yin_{h}_{t}')\n"
-                "m.addConstr(y_out[(h, t)] == 0, name=f'force_zero_yout_{h}_{t}')\n"
-            ),
-            "model_expert_output": None,
-        }
-        out = rank_layers(state, method="heuristic")
-        self.assertEqual(out.rank[0], "model_expert")
+    def test_format_data_engineer_mapping_exposes_parameter_sources(self):
+        de = DataEngineerOutput(
+            model_inputs=ModelInputs(
+                sets=[],
+                parameters=[
+                    ParameterDefinition(
+                        symbol="D[i,t]",
+                        indices=[IndexInfo(symbol="i", set="N")],
+                        description="Empty container demand",
+                        source="supply_demand.supply.value",
+                    )
+                ],
+            )
+        )
+        rendered = format_data_engineer_mapping({"data_engineer_output": de})
+        self.assertIn("D[i,t]", rendered)
+        self.assertIn("supply_demand.supply.value", rendered)
+        self.assertIn("Empty container demand", rendered)
 
 
 if __name__ == "__main__":

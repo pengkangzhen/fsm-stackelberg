@@ -24,6 +24,7 @@ _VALUE_FIELD_NAMES = {
     "distance_km",
     "capacity",
     "unit_cost",
+    "fixed_cost",
     "probability",
 }
 

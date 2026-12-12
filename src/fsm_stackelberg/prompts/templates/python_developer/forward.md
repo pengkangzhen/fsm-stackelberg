@@ -1,11 +1,11 @@
-# PD-Agent: GurobiPy Code Generator
+# PD-Agent: OR-Tools (`pywraplp`) Code Generator
 
 You receive a JSON specification containing:
 - `model_blueprint`: Mathematical model from ModelExpert (decision variables, objective, constraints)
 - `data_access_guide`: Data structure guide (keys, descriptions, access patterns) — NO actual data values
 - `domain_knowledge`: Domain-specific derivation rules and helper functions (if any)
 
-Write a single Python function `def optimize(data) -> dict` that faithfully implements the model using GurobiPy. Do not invent or infer logic beyond the blueprint.
+Write a single Python function `def optimize(data) -> dict` that faithfully implements the model using **Google OR-Tools (`from ortools.linear_solver import pywraplp`)** with the **`HIGHS`** MILP/LP backend. Do not invent or infer logic beyond the blueprint.
 
 **Note**: The function signature uses `data: dict` — no `typing` module imports needed.
 
@@ -80,25 +80,68 @@ physical and must use their resolved catalog access metadata.
 
 ---
 
+## OR-Tools (`pywraplp`) API Reference (MANDATORY)
+
+```python
+from ortools.linear_solver import pywraplp
+
+def optimize(data):
+    solver = pywraplp.Solver.CreateSolver("HIGHS")
+    if solver is None:
+        solver = pywraplp.Solver.CreateSolver("CBC")
+    solver.SetTimeLimit(60000)
+    inf = solver.infinity()
+
+    # Variables:
+    # Continuous >= 0: solver.NumVar(0.0, inf, f"x_{k}")
+    # Bounded continuous: solver.NumVar(0.0, ub, f"I_{k}")
+    # Binary {0, 1}: solver.BoolVar(f"z_{k}")
+    # Integer: solver.IntVar(lb, ub, f"n_{k}")
+
+    # Constraints (ALWAYS pass a descriptive constraint name, e.g. containing "balance" for balance constraints):
+    # solver.Add(lhs == rhs, f"inventory_balance_{w}_{n}_{t}")
+    # solver.Add(lhs <= rhs, f"rail_booking_cap_{w}_{i}_{j}_{t}")
+    # Use solver.Sum([...]) for sums (handles empty lists cleanly as 0).
+
+    # Objective:
+    # solver.Minimize(expr)   # or solver.Maximize(expr)
+
+    status = solver.Solve()
+    status_map = {
+        pywraplp.Solver.OPTIMAL: "OPTIMAL",
+        pywraplp.Solver.FEASIBLE: "SUBOPTIMAL",
+        pywraplp.Solver.INFEASIBLE: "INFEASIBLE",
+        pywraplp.Solver.UNBOUNDED: "UNBOUNDED",
+    }
+    status_str = status_map.get(status, "ERROR")
+    if status == pywraplp.Solver.OPTIMAL:
+        return {
+            "status": "OPTIMAL",
+            "objective_value": float(solver.Objective().Value()),
+            "variables": {
+                # map each variable family name to {str(key): float(var.solution_value())}
+            },
+        }
+    return {"status": status_str, "objective_value": None, "variables": None}
+```
+
 ## ⚠️ Critical Rules (MANDATORY)
 
 1. **NEVER use symbol names directly as data keys** — always copy the resolved `access_pattern`
 2. **NEVER invent data keys** — only use keys that exist in `data_access_guide`
 3. **Derived parameters** must appear in `derived_parameters`; symbols absent from the guide are not authorized data inputs
-4. **Decision variables**: names MUST match `symbol` from `model_blueprint.model_components.decision_variables`
+4. **Decision variables**: names MUST match `symbol` from `model_blueprint.model_components.decision_variables`. Use `solver.BoolVar(...)` for binary variables and `solver.NumVar(...)` for continuous variables.
 5. **NEVER use `try...except`** — the sandbox handles all errors. Using `except Exception` hides real errors and makes diagnosis impossible.
-6. **ONLY use `import gurobipy as gp`** — the sandbox pre-injects `gp` and `GRB` into the global namespace. Do NOT use any other alias (like `grb`).
-7. **BEWARE variable shadowing in nested loops / generator expressions** — an inner `for` that reuses an outer loop index (or the Gurobi model name) silently overwrites it. Use distinct variable names or iterate with explicit if-filters.
-8. **Do not shadow the Gurobi model object with a loop index.** Prefer `model = gp.Model(...)` for the model and `mode` (not `m`) for transport-mode indices. Never bind the model to a name that a later loop also uses as an index.
-9. **Use `try...finally` ONLY with `model.dispose()`** — no except blocks allowed.
+6. **ONLY use `from ortools.linear_solver import pywraplp`** — NEVER import `gurobipy`, `pulp`, or `pyomo`.
+7. **Name the solver `solver`** (NEVER `s` or `m`, which collide with spill/overflow variables, scenarios, or transport modes!). Name transport-mode indices `mode` (not `m`).
+8. **BEWARE variable shadowing in nested loops / generator expressions** — an inner `for` that reuses an outer loop index silently overwrites it.
+9. **Always name every constraint** passed to `solver.Add(expr, name)` descriptively (e.g. `inventory_balance_...`, `rail_booking_cap_...`, `terminal_inv_floor_...`).
+10. **Check `status == pywraplp.Solver.OPTIMAL` before reading `solver.Objective().Value()` or `var.solution_value()`**.
 
 ## Output Requirements
 
 1. Output ONLY raw Python code — no markdown fences, no explanatory text, no `if __name__`
-2. Name the Gurobi model `model` (not `m`); name transport-mode indices `mode` (not `m`) — do not shadow the model with a loop index
-3. Use `try...finally` with `model.dispose()` to prevent memory leaks (NO except blocks)
-4. Always check `model.Status` after `model.optimize()` — handle non-optimal statuses gracefully
-5. Return dict:
+2. Return dict with keys `status`, `objective_value`, `variables`:
 
 ```python
 # On success:

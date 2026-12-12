@@ -55,7 +55,7 @@ def _as_de(state: Dict[str, Any]) -> DataEngineerOutput:
 
 _DEMAND_RE = re.compile(r"demand", re.IGNORECASE)
 _SUPPLY_RE = re.compile(r"supply", re.IGNORECASE)
-_ADD_CONSTR_RE = re.compile(r"addConstr|add_constr", re.IGNORECASE)
+_ADD_CONSTR_RE = re.compile(r"(?:addConstr|add_constr|\.Add\s*\()", re.IGNORECASE)
 _BALANCE_TOKEN_RE = re.compile(r"balance", re.IGNORECASE)
 _STR_LIT_RE = re.compile(r'"[^"\n]*"|\'[^\'\n]*\'')
 _MAX_CONSTR_SPAN_LINES = 30
@@ -156,29 +156,32 @@ def _drop_stage2_balance(state: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _me_force_zero_sea(state: Dict[str, Any]) -> Dict[str, Any]:
-    """Tight ME plant: force sea repositioning to zero; keep min + balances.
+NEUTRAL_SEA_ZERO_CONSTRAINT = "Sea_Repositioning_Zero_Limit"
 
-    Produces a feasible but wrong DEP (Spurious Optimal / large gap) without
-    flipping the objective or stripping balances (those cascaded into PD bugs
-    and muddied attribution in v2).
+
+def _me_force_zero_sea(state: Dict[str, Any]) -> Dict[str, Any]:
+    """Tight ME plant: set sea repositioning to zero; keep min + balances.
+
+    Produces a feasible-but-wrong or infeasible DEP without flipping the
+    objective or stripping balances. Uses a neutral business constraint name
+    so diagnosis and repair agents receive zero plant-identity leakage.
     """
     me = _as_me(state)
     components = me.model_components
     constraints = [
         c
         for c in components.constraints
-        if c.name != "Injected_Force_Zero_Sea_Reposition"
+        if c.name not in (NEUTRAL_SEA_ZERO_CONSTRAINT, "Injected_Force_Zero_Sea_Reposition")
     ]
     constraints.append(
         Constraint(
-            name="Injected_Force_Zero_Sea_Reposition",
+            name=NEUTRAL_SEA_ZERO_CONSTRAINT,
             expression=(
                 "(forall h hubs (forall t periods "
                 "(and (= y_in[h,t] 0) (= y_out[h,t] 0))))"
             ),
             description=(
-                "Force all stage-1 sea repositioning arrivals and departures "
+                "Restrict stage-1 sea repositioning arrivals and departures "
                 "to zero for every hub and period."
             ),
         )
@@ -194,8 +197,9 @@ def _me_force_zero_sea(state: Dict[str, Any]) -> Dict[str, Any]:
         }
     )
     logger.warning(
-        "Fault plant me_force_zero_sea: added Force_Zero_Sea only "
+        "Fault plant me_force_zero_sea: added %s only "
         "(kept objective=%s, kept %d other constraints)",
+        NEUTRAL_SEA_ZERO_CONSTRAINT,
         components.objective_function.direction,
         len(constraints) - 1,
     )
@@ -210,17 +214,34 @@ def _me_force_zero_sea(state: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _de_swap_demand_supply_source(state: Dict[str, Any]) -> Dict[str, Any]:
-    """DE plant: swap the catalog sources of demand-like and supply-like params.
+    """DE plant: swap catalog sources of two active same-arity supply/demand params.
 
     Under the deterministic data contract DE output is value-free, so the
     data-layer fault class is a wrong semantic mapping: ME/PD code against the
     swapped physical tables, producing a feasible-but-wrong DEP (Spurious
     Optimal) whose surface looks like a modeling/code issue.
+
+    Prefers swapping ``supply_demand.xi.value`` <-> ``supply_demand.E.value``
+    when both exist (identical ``(node, period)`` schema and both active in the
+    DEP, eliminating silent swaps); falls back to regex demand/supply matching
+    for synthetic/generic schemas.
     """
     de = _as_de(state)
     params = list(de.model_inputs.parameters)
-    di = _find_param_index(params, _DEMAND_RE)
-    si = _find_param_index(params, _SUPPLY_RE)
+    by_src = {
+        (p.source or "").strip(): idx
+        for idx, p in enumerate(params)
+        if p.source
+    }
+    if (
+        "supply_demand.xi.value" in by_src
+        and "supply_demand.E.value" in by_src
+    ):
+        di = by_src["supply_demand.xi.value"]
+        si = by_src["supply_demand.E.value"]
+    else:
+        di = _find_param_index(params, _DEMAND_RE)
+        si = _find_param_index(params, _SUPPLY_RE)
     if di is None or si is None:
         raise ValueError(
             "de_swap_demand_supply_source: no sourced demand/supply parameters "

@@ -2,17 +2,17 @@ Diagnose the failure using a two-dimensional framework: identify the observable 
 
 ## Observable Status
 
-**Gurobi Status**: `{gurobi_status}`
+**Solver Status**: `{gurobi_status}`
 
 (You are in the diagnosis loop, so the solver either failed or produced a suboptimal result.)
 
-| gurobi_status | Status | Description |
+| solver_status | Status | Description |
 |---------------|--------|-------------|
 | `""` | CRASH | Code never reached the solver |
 | `OPTIMAL` | WRONG_OBJ | Solver found a solution but objective gap exceeds threshold |
 | `INFEASIBLE` | INFEASIBLE | Model has no feasible solution |
 | `UNBOUNDED` | UNBOUNDED | Model is unbounded |
-| `ERROR` | SOLVER_ERROR | Gurobi internal error |
+| `ERROR` | SOLVER_ERROR | Solver internal error or model invalid |
 
 ---
 
@@ -28,7 +28,12 @@ Diagnose the failure using a two-dimensional framework: identify the observable 
 {model_expert_output}
 ```
 
-### Data Access Guide (DataEngineer)
+### Parameter-to-Source Mapping (DataEngineer)
+```json
+{data_engineer_mapping}
+```
+
+### Data Access Guide (Physical Catalog)
 ```json
 {data_access_guide}
 ```
@@ -60,35 +65,29 @@ Identify the observable status above, then follow the corresponding checklist. C
 
 1. **[DataEngineer]** Does the traceback show a data access or parsing error? Does `data_access_guide` contain all expected sets/parameters with correct keys? → **data_engineer**
 2. **[ModelExpert]** Does the code reference variables, indices, or parameters that do NOT exist in `model_expert_output`? (e.g., code uses `x[i,j]` but model defines `x[i,j,t]`) → **model_expert**
-3. **[PythonDeveloper]** Is the code itself wrong? (syntax, wrong Gurobi API, wrong loop structure, wrong dictionary key format) → **python_developer**
+3. **[PythonDeveloper]** Is the code itself wrong? (syntax, wrong OR-Tools `pywraplp` API, wrong loop structure, wrong dictionary key format) → **python_developer**
 
 ### WRONG_OBJ (OPTIMAL but gap too large)
 
-1. **[ModelExpert]** Inspect `model_expert_output`:
-   - Are all expected variable families present? (transport, leasing/rental, inventory/storage, etc.)
-   - Is the objective complete? (all cost terms: transport, holding, leasing, etc.)
-   - Are all expected constraint families present? (flow conservation, demand, supply, capacity, etc.)
-   - Missing component → **model_expert**
-2. **[PythonDeveloper]** Compare `model_expert_output` against the Python code line by line:
-   - Is every decision variable in the model created in code?
-   - Is every constraint in the model implemented in code?
-   - Are coefficients and indices correct?
-   - Divergence → **python_developer**
-3. **[DataEngineer]** Check parameter values in `data_access_guide`:
-   - Are cost/demand/supply/capacity values reasonable and non-zero?
-   - Wrong values → **data_engineer**
+Check all three layers for concrete defects; blame the upstream layer whose artifact is actually wrong:
+
+1. **[DataEngineer]** Inspect **Parameter-to-Source Mapping** against **Data Access Guide**:
+   - Does every parameter's `source` path semantically match its `symbol` and `description` (e.g., demand mapped to demand, supply to supply, cost to cost)?
+   - Semantic source mismatch or wrong binding → **data_engineer**
+2. **[ModelExpert]** Inspect `model_expert_output`:
+   - Are all expected variable families, objective terms, and constraint families present?
+   - Are there contradictory or overly restrictive constraints (e.g., pinning operational flows to zero)?
+   - Formulation defect → **model_expert**
+3. **[PythonDeveloper]** Compare `model_expert_output` against the Python code line by line:
+   - Is every decision variable and constraint implemented (not dropped or commented out)?
+   - Are coefficients and indices translated accurately?
+   - Code divergence → **python_developer**
 
 ### INFEASIBLE
 
-1. **[ModelExpert]** Check if the formulation is missing necessary constraints:
-   - Flow conservation? Demand satisfaction? Supply limits? Capacity bounds? Inventory balance?
-   - Missing constraint family → **model_expert**
-2. **[PythonDeveloper]** Check if constraints are correctly translated to Gurobi:
-   - Wrong sense (<= vs >=), wrong summation range, missing terms
-   - Implementation diverges from model → **python_developer**
-3. **[DataEngineer]** Check if data values create logical infeasibility:
-   - Demand exceeds total supply, capacity = 0, contradictory parameters
-   - Conflicting data → **data_engineer**
+1. **[DataEngineer]** Check **Parameter-to-Source Mapping** for semantically mismatched sources (e.g., swapped demand/supply tables) or contradictory data bindings → **data_engineer**
+2. **[ModelExpert]** Check if the formulation has contradictory/overly restrictive constraints or missing necessary constraints (flow conservation, demand satisfaction, supply limits, capacity bounds, inventory balance) → **model_expert**
+3. **[PythonDeveloper]** Check if constraints are correctly translated to OR-Tools (wrong sense `<=` vs `>=`, wrong summation range, dropped/commented-out lines) → **python_developer**
 
 ### UNBOUNDED
 

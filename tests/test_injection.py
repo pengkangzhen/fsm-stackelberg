@@ -100,7 +100,8 @@ def test_me_force_zero_sea_flips_obj_and_adds_constraint():
     out = apply_plant(state, "me_force_zero_sea")
     me = out["model_expert_output"]
     names = [c.name for c in me.model_components.constraints]
-    assert "Injected_Force_Zero_Sea_Reposition" in names
+    assert "Sea_Repositioning_Zero_Limit" in names
+    assert "Injected_Force_Zero_Sea_Reposition" not in names
     # Tight plant keeps balances and min objective.
     assert "Inventory_Balance_Hub" in names
     assert me.model_components.objective_function.direction == "min"

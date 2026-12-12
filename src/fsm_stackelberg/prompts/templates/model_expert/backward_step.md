@@ -24,13 +24,11 @@ You are ModelExpert. You need to judge whether the error is caused by your model
        - **Do use**: Existing `c_{{ijk}}^{{transport}}` where i=p, j=q, k=truck
        - Rationale: `transport_cost` matrix already contains costs for ALL node pairs
    - Check if constraints are missing (e.g., i≠j for transport flows)
-   - **OPTIMAL / large objective gap (WRONG_OBJ):** First scan **Your Previous Output** for
-     spurious constraints that force stage-1 sea repositioning to zero, e.g.
-     `y_in[h,t]=0` and `y_out[h,t]=0`, names containing `Force_Zero` /
-     `Injected_Force_Zero`, or descriptions like "force … sea … to zero".
-     If present, that is **your fault** — **delete those constraints** and keep
-     the rest of a sound min-cost DEP (do **not** invent unrelated fixes such as
-     rewriting `sea_outbound_floor` / `D_ext_eff` unless they are independently wrong).
+   - **INFEASIBLE / OPTIMAL with large objective gap (WRONG_OBJ):** Carefully audit **Your Previous Output** against the **Original Problem** for:
+     - contradictory or overly restrictive constraints (e.g., constraints that pin active operational decision variables to zero or contradict required floors/demands/capacities),
+     - missing balance, capacity, or nonnegativity constraints,
+     - wrong objective direction or omitted cost terms.
+     If such a formulation defect is present in your model, that is **your fault** — remove or correct the defective constraint(s) with **minimal targeted edits** while keeping all sound balances, floors, capacities, and objective terms intact.
 
 2. **If this is NOT your fault**:
    - Set `is_caused_by_you: false`

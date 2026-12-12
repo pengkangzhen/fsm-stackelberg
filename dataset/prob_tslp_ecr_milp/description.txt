@@ -1,0 +1,38 @@
+A liner operator must reposition empty containers under **export-demand
+uncertainty** on a Northeast China sea–land network of hub seaports, spoke
+seaports, and dry ports. There are **no** shipper or consignee street nodes.
+Empty supply is an **exogenous deterministic** parameter; randomness appears
+only in scenario-dependent export demand.
+
+**Task.** For one rolling-horizon planning window, formulate and solve a
+**two-stage stochastic mixed-integer linear program (MILP)** as a single
+extensive-form deterministic equivalent (DEP).
+
+- **Stage 1 (here-and-now, mixed-integer):** before demand scenarios are
+  revealed, choose (i) continuous hub sea repositioning arrivals and departures
+  (`y_in`, `y_out`) utilizing residual vessel slot capacities on the fixed
+  weekly liner schedule (`vessel_calls`, `B_in`, `B_out`, `D_ext_eff`), and
+  (ii) binary rail block-train service bookings (`z[i,j,t] in {0, 1}`) on rail
+  arcs with valid in-window arrival (`t + transit_time <= H`), incurring fixed
+  rail booking costs (`fixed_cost`).
+- **Stage 2 (wait-and-see, continuous):** for each demand scenario, optimize
+  inland repositioning flows on allowed road/rail arcs (only for departures
+  arriving within the planning window, `t + transit_time <= H`, with rail flows
+  bounded by booked rail capacity `capacity * z`), inventories (respecting yard
+  capacities `U_cap` and terminal safety inventory floors `I_min` at period `H`),
+  bounded emergency leasing (`r <= R_max`), unmet-demand shortage (`u`), and
+  external yard overflow (`s`). Shortage and overflow carry high penalties and
+  jointly ensure relatively complete recourse.
+
+**Objective (categories).** Minimize Stage-1 cost (sea repositioning + fixed
+rail block-train booking) plus expected Stage-2 cost (inland repositioning +
+inventory holding + emergency leasing + unmet-demand shortage + yard overflow).
+Exact symbols, constraints, and inventory balances are provided as optional
+domain knowledge modules—request them by name from the catalog when needed.
+
+**Data and output.** Use the numeric sets and parameters in the provided data
+file (`H` simply denotes the final period `max(periods)` of the `periods` set,
+not a separate derived parameter; all numeric inputs are physical catalog
+parameters, so `derived_parameters` is empty). Implement the DEP in
+**OR-Tools (`ortools.linear_solver.pywraplp`, `HIGHS` solver)** and report the
+optimal objective value.

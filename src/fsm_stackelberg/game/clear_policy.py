@@ -1,24 +1,24 @@
-"""Principled inspection clear / reopen policy (Stackelberg ν).
+"""Principled, plant-agnostic symptom-scoped clear / reopen policy (Stackelberg ν).
 
 Deflection is **symptom-scoped**, not a permanent exoneration:
 
-- On deflect, the layer may be cleared so ω can advance (avoid re-probe loops
-  on the same surface failure).
-- When the surface symptom fingerprint later **changes**, and the layer still
-  carries unresolved structural formulation evidence on the blackboard
-  (currently: force-zero / injected empty-sea plant smell on ME or code),
-  reopen that layer for further probing under executed refutation.
+- On deflect, the layer is cleared for the current surface failure so ω
+  advances without re-probe loops on the same symptom.
+- When a subsequent repair changes the surface ``symptom_fingerprint``
+  (e.g., from a downstream CRASH to INFEASIBLE or OPTIMAL-with-gap), any
+  previously *deflected* layer is reopened so it can be judged under the
+  new failure evidence.
+- Layers cleared via an overturned ``comply`` remain cleared.
 
-This is a mechanism rule — not an experiment-chasing prompt patch.
+This rule is completely plant-agnostic: it inspects no plant names or
+fault-specific smells.
 """
 
 from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Dict, List, Optional, Sequence
-
-from .ranking import has_force_zero_sea_smell
+from typing import Any, Dict, List, Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -45,23 +45,6 @@ def symptom_fingerprint(state: Dict[str, Any]) -> str:
     return f"{category}|{status}|{err_type}"
 
 
-def layer_has_unresolved_formulation_evidence(
-    state: Dict[str, Any],
-    layer: str,
-) -> bool:
-    """True if ``layer`` still harbors structural plant/formulation evidence.
-
-    Today this is the force-zero / injected empty-sea smell already used by
-    ranking (traceback ≠ root). Extend here if new structural plants appear —
-    do not encode draw-specific KeyError strings.
-    """
-    if layer != "model_expert":
-        return False
-    return has_force_zero_sea_smell(
-        state.get("model_expert_output")
-    ) or has_force_zero_sea_smell(state.get("python_code") or "")
-
-
 def reopen_symptom_scoped_deflects(
     cleared_layers: Sequence[str],
     refutation_log: Sequence[Dict[str, Any]],
@@ -69,10 +52,9 @@ def reopen_symptom_scoped_deflects(
 ) -> List[str]:
     """Drop cleared layers whose deflect no longer matches the current symptom.
 
-    Comply/overturn clears stay. Deflect clears reopen only when:
+    Comply/overturn clears stay. Deflect clears reopen whenever:
       1. last settlement for the layer is ``deflect``, and
-      2. recorded ``symptom_fingerprint`` ≠ current fingerprint, and
-      3. unresolved formulation evidence remains on that layer.
+      2. recorded ``symptom_fingerprint`` ≠ current fingerprint.
     """
     cleared = list(cleared_layers or [])
     if not cleared:
@@ -94,11 +76,10 @@ def reopen_symptom_scoped_deflects(
             and last.get("action") == "deflect"
             and fp_then
             and fp_then != fp_now
-            and layer_has_unresolved_formulation_evidence(state, layer)
         ):
             logger.info(
                 "Inspection clear policy: reopen layer=%s "
-                "(deflect under symptom %r; now %r; formulation evidence remains)",
+                "(deflect under symptom %r; now %r)",
                 layer,
                 fp_then,
                 fp_now,

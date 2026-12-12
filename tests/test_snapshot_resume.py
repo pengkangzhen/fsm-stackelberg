@@ -178,6 +178,41 @@ class TestSnapshotRoundTrip(unittest.TestCase):
             self.assertEqual(state["provider"], "DashScope")
             self.assertEqual(man["schema_version"], 1)
 
+    def test_resume_scrubs_legacy_injected_force_zero_labels(self):
+        from fsm_stackelberg.schemas import Constraint
+
+        with tempfile.TemporaryDirectory() as tmp:
+            snap_dir = str(Path(tmp) / "snap")
+            st = _failure_state()
+            st["model_expert_output"] = ModelExpertOutput(
+                model_components=ModelComponents(
+                    decision_variables=[],
+                    objective_function=ObjectiveFunction(
+                        direction="min", expression="x", description="demo"
+                    ),
+                    constraints=[
+                        Constraint(
+                            name="Injected_Force_Zero_Sea_Reposition",
+                            expression="(= y_in[h,t] 0)",
+                            description="Force all stage-1 sea repositioning arrivals to zero.",
+                        )
+                    ],
+                )
+            )
+            st["python_code"] = (
+                "# Injected_Force_Zero_Sea_Reposition\n"
+                "m.addConstr(y_in[h,t] == 0, name=f'ForceZero_y_in[{h},{t}]')\n"
+            )
+            write_failure_snapshot(st, snap_dir)
+            resume_state, _ = build_resume_state(snap_dir)
+            names = [
+                c.name for c in resume_state["model_expert_output"].model_components.constraints
+            ]
+            self.assertEqual(names, ["Sea_Repositioning_Zero_Limit"])
+            self.assertNotIn("Injected_Force_Zero", resume_state["python_code"])
+            self.assertNotIn("ForceZero", resume_state["python_code"])
+            self.assertIn("SeaReposZero_y_in", resume_state["python_code"])
+
 
 class TestSnapshotGate(unittest.TestCase):
     def test_gate_freezes_and_ends(self):

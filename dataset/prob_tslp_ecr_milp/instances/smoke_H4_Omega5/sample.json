@@ -1,0 +1,3025 @@
+{
+  "sets": {
+    "hubs": [
+      "dalian"
+    ],
+    "spokes": [
+      "yingkou",
+      "dandong"
+    ],
+    "dry_ports": [
+      "shenyang",
+      "anshan",
+      "changchun",
+      "jilin",
+      "tonghua",
+      "harbin"
+    ],
+    "seas": [
+      "dalian",
+      "yingkou",
+      "dandong"
+    ],
+    "nodes": [
+      "dalian",
+      "yingkou",
+      "dandong",
+      "shenyang",
+      "anshan",
+      "changchun",
+      "jilin",
+      "tonghua",
+      "harbin"
+    ],
+    "periods": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "modes": [
+      "road",
+      "rail"
+    ],
+    "scenarios": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "topology": {
+    "lambda_hl": [
+      {
+        "sea": "dalian",
+        "dry": "shenyang",
+        "linked": 1
+      },
+      {
+        "sea": "yingkou",
+        "dry": "shenyang",
+        "linked": 1
+      },
+      {
+        "sea": "dalian",
+        "dry": "anshan",
+        "linked": 1
+      },
+      {
+        "sea": "yingkou",
+        "dry": "anshan",
+        "linked": 1
+      },
+      {
+        "sea": "dalian",
+        "dry": "changchun",
+        "linked": 1
+      },
+      {
+        "sea": "dandong",
+        "dry": "changchun",
+        "linked": 1
+      },
+      {
+        "sea": "dalian",
+        "dry": "jilin",
+        "linked": 1
+      },
+      {
+        "sea": "dandong",
+        "dry": "jilin",
+        "linked": 1
+      },
+      {
+        "sea": "dalian",
+        "dry": "tonghua",
+        "linked": 1
+      },
+      {
+        "sea": "dandong",
+        "dry": "tonghua",
+        "linked": 1
+      },
+      {
+        "sea": "dalian",
+        "dry": "harbin",
+        "linked": 1
+      },
+      {
+        "sea": "dandong",
+        "dry": "harbin",
+        "linked": 1
+      }
+    ],
+    "arcs": [
+      {
+        "from": "dalian",
+        "to": "shenyang",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 344.17706401860187,
+        "capacity": 400.0,
+        "unit_cost": 1548.7967880837084,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "shenyang",
+        "to": "dalian",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 344.17706401860187,
+        "capacity": 400.0,
+        "unit_cost": 1548.7967880837084,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dalian",
+        "to": "shenyang",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 344.17706401860187,
+        "capacity": 400.0,
+        "unit_cost": 619.5187152334834,
+        "fixed_cost": 20604.43
+      },
+      {
+        "from": "shenyang",
+        "to": "dalian",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 344.17706401860187,
+        "capacity": 400.0,
+        "unit_cost": 619.5187152334834,
+        "fixed_cost": 20604.43
+      },
+      {
+        "from": "yingkou",
+        "to": "shenyang",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 152.79058173192587,
+        "capacity": 400.0,
+        "unit_cost": 687.5576177936664,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "shenyang",
+        "to": "yingkou",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 152.79058173192587,
+        "capacity": 400.0,
+        "unit_cost": 687.5576177936664,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "yingkou",
+        "to": "shenyang",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 152.79058173192587,
+        "capacity": 400.0,
+        "unit_cost": 275.02304711746655,
+        "fixed_cost": 15819.76
+      },
+      {
+        "from": "shenyang",
+        "to": "yingkou",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 152.79058173192587,
+        "capacity": 400.0,
+        "unit_cost": 275.02304711746655,
+        "fixed_cost": 15819.76
+      },
+      {
+        "from": "dalian",
+        "to": "anshan",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 269.9516039353306,
+        "capacity": 400.0,
+        "unit_cost": 1214.7822177089877,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "anshan",
+        "to": "dalian",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 269.9516039353306,
+        "capacity": 400.0,
+        "unit_cost": 1214.7822177089877,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dalian",
+        "to": "anshan",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 269.9516039353306,
+        "capacity": 400.0,
+        "unit_cost": 485.9128870835951,
+        "fixed_cost": 18748.79
+      },
+      {
+        "from": "anshan",
+        "to": "dalian",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 269.9516039353306,
+        "capacity": 400.0,
+        "unit_cost": 485.9128870835951,
+        "fixed_cost": 18748.79
+      },
+      {
+        "from": "yingkou",
+        "to": "anshan",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 80.7803284362209,
+        "capacity": 400.0,
+        "unit_cost": 363.51147796299404,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "anshan",
+        "to": "yingkou",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 80.7803284362209,
+        "capacity": 400.0,
+        "unit_cost": 363.51147796299404,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "yingkou",
+        "to": "anshan",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 80.7803284362209,
+        "capacity": 400.0,
+        "unit_cost": 145.40459118519763,
+        "fixed_cost": 14019.51
+      },
+      {
+        "from": "anshan",
+        "to": "yingkou",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 80.7803284362209,
+        "capacity": 400.0,
+        "unit_cost": 145.40459118519763,
+        "fixed_cost": 14019.51
+      },
+      {
+        "from": "dalian",
+        "to": "changchun",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 624.998751900124,
+        "capacity": 400.0,
+        "unit_cost": 2812.4943835505583,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "changchun",
+        "to": "dalian",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 624.998751900124,
+        "capacity": 400.0,
+        "unit_cost": 2812.4943835505583,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dalian",
+        "to": "changchun",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 624.998751900124,
+        "capacity": 400.0,
+        "unit_cost": 1124.9977534202233,
+        "fixed_cost": 27624.97
+      },
+      {
+        "from": "changchun",
+        "to": "dalian",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 624.998751900124,
+        "capacity": 400.0,
+        "unit_cost": 1124.9977534202233,
+        "fixed_cost": 27624.97
+      },
+      {
+        "from": "dandong",
+        "to": "changchun",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 446.64603343160684,
+        "capacity": 400.0,
+        "unit_cost": 2009.9071504422309,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "changchun",
+        "to": "dandong",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 446.64603343160684,
+        "capacity": 400.0,
+        "unit_cost": 2009.9071504422309,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dandong",
+        "to": "changchun",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 446.64603343160684,
+        "capacity": 400.0,
+        "unit_cost": 803.9628601768924,
+        "fixed_cost": 23166.15
+      },
+      {
+        "from": "changchun",
+        "to": "dandong",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 446.64603343160684,
+        "capacity": 400.0,
+        "unit_cost": 803.9628601768924,
+        "fixed_cost": 23166.15
+      },
+      {
+        "from": "dalian",
+        "to": "jilin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 690.4894050627242,
+        "capacity": 400.0,
+        "unit_cost": 3107.202322782259,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "jilin",
+        "to": "dalian",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 690.4894050627242,
+        "capacity": 400.0,
+        "unit_cost": 3107.202322782259,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dalian",
+        "to": "jilin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 690.4894050627242,
+        "capacity": 400.0,
+        "unit_cost": 1242.8809291129037,
+        "fixed_cost": 29262.24
+      },
+      {
+        "from": "jilin",
+        "to": "dalian",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 690.4894050627242,
+        "capacity": 400.0,
+        "unit_cost": 1242.8809291129037,
+        "fixed_cost": 29262.24
+      },
+      {
+        "from": "dandong",
+        "to": "jilin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 496.4345473975436,
+        "capacity": 400.0,
+        "unit_cost": 2233.9554632889462,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "jilin",
+        "to": "dandong",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 496.4345473975436,
+        "capacity": 400.0,
+        "unit_cost": 2233.9554632889462,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dandong",
+        "to": "jilin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 496.4345473975436,
+        "capacity": 400.0,
+        "unit_cost": 893.5821853155785,
+        "fixed_cost": 24410.86
+      },
+      {
+        "from": "jilin",
+        "to": "dandong",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 496.4345473975436,
+        "capacity": 400.0,
+        "unit_cost": 893.5821853155785,
+        "fixed_cost": 24410.86
+      },
+      {
+        "from": "dalian",
+        "to": "tonghua",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 480.0817390001202,
+        "capacity": 400.0,
+        "unit_cost": 2160.3678255005407,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "tonghua",
+        "to": "dalian",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 480.0817390001202,
+        "capacity": 400.0,
+        "unit_cost": 2160.3678255005407,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dalian",
+        "to": "tonghua",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 480.0817390001202,
+        "capacity": 400.0,
+        "unit_cost": 864.1471302002163,
+        "fixed_cost": 24002.04
+      },
+      {
+        "from": "tonghua",
+        "to": "dalian",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 480.0817390001202,
+        "capacity": 400.0,
+        "unit_cost": 864.1471302002163,
+        "fixed_cost": 24002.04
+      },
+      {
+        "from": "dandong",
+        "to": "tonghua",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 269.0298814831852,
+        "capacity": 400.0,
+        "unit_cost": 1210.6344666743335,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "tonghua",
+        "to": "dandong",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 269.0298814831852,
+        "capacity": 400.0,
+        "unit_cost": 1210.6344666743335,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dandong",
+        "to": "tonghua",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 269.0298814831852,
+        "capacity": 400.0,
+        "unit_cost": 484.25378666973336,
+        "fixed_cost": 18725.75
+      },
+      {
+        "from": "tonghua",
+        "to": "dandong",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 269.0298814831852,
+        "capacity": 400.0,
+        "unit_cost": 484.25378666973336,
+        "fixed_cost": 18725.75
+      },
+      {
+        "from": "dalian",
+        "to": "harbin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 864.3687102577165,
+        "capacity": 400.0,
+        "unit_cost": 3889.6591961597246,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "harbin",
+        "to": "dalian",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 864.3687102577165,
+        "capacity": 400.0,
+        "unit_cost": 3889.6591961597246,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dalian",
+        "to": "harbin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 864.3687102577165,
+        "capacity": 400.0,
+        "unit_cost": 1555.8636784638898,
+        "fixed_cost": 33609.22
+      },
+      {
+        "from": "harbin",
+        "to": "dalian",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 864.3687102577165,
+        "capacity": 400.0,
+        "unit_cost": 1555.8636784638898,
+        "fixed_cost": 33609.22
+      },
+      {
+        "from": "dandong",
+        "to": "harbin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 686.9617091828853,
+        "capacity": 400.0,
+        "unit_cost": 3091.327691322984,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "harbin",
+        "to": "dandong",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 686.9617091828853,
+        "capacity": 400.0,
+        "unit_cost": 3091.327691322984,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "dandong",
+        "to": "harbin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 686.9617091828853,
+        "capacity": 400.0,
+        "unit_cost": 1236.5310765291936,
+        "fixed_cost": 29174.04
+      },
+      {
+        "from": "harbin",
+        "to": "dandong",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 686.9617091828853,
+        "capacity": 400.0,
+        "unit_cost": 1236.5310765291936,
+        "fixed_cost": 29174.04
+      },
+      {
+        "from": "shenyang",
+        "to": "tonghua",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 205.11764070247514,
+        "capacity": 250.0,
+        "unit_cost": 923.0293831611382,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "tonghua",
+        "to": "shenyang",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 205.11764070247514,
+        "capacity": 250.0,
+        "unit_cost": 923.0293831611382,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "shenyang",
+        "to": "tonghua",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 205.11764070247514,
+        "capacity": 200.0,
+        "unit_cost": 369.21175326445524,
+        "fixed_cost": 17127.94
+      },
+      {
+        "from": "tonghua",
+        "to": "shenyang",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 205.11764070247514,
+        "capacity": 200.0,
+        "unit_cost": 369.21175326445524,
+        "fixed_cost": 17127.94
+      },
+      {
+        "from": "anshan",
+        "to": "shenyang",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 74.52619292072225,
+        "capacity": 250.0,
+        "unit_cost": 335.3678681432501,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "shenyang",
+        "to": "anshan",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 74.52619292072225,
+        "capacity": 250.0,
+        "unit_cost": 335.3678681432501,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "anshan",
+        "to": "shenyang",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 74.52619292072225,
+        "capacity": 200.0,
+        "unit_cost": 134.14714725730005,
+        "fixed_cost": 13863.15
+      },
+      {
+        "from": "shenyang",
+        "to": "anshan",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 74.52619292072225,
+        "capacity": 200.0,
+        "unit_cost": 134.14714725730005,
+        "fixed_cost": 13863.15
+      },
+      {
+        "from": "anshan",
+        "to": "changchun",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 355.87065783333946,
+        "capacity": 250.0,
+        "unit_cost": 1601.4179602500276,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "changchun",
+        "to": "anshan",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 355.87065783333946,
+        "capacity": 250.0,
+        "unit_cost": 1601.4179602500276,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "anshan",
+        "to": "changchun",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 355.87065783333946,
+        "capacity": 200.0,
+        "unit_cost": 640.5671841000111,
+        "fixed_cost": 20896.77
+      },
+      {
+        "from": "changchun",
+        "to": "anshan",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 355.87065783333946,
+        "capacity": 200.0,
+        "unit_cost": 640.5671841000111,
+        "fixed_cost": 20896.77
+      },
+      {
+        "from": "anshan",
+        "to": "jilin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 427.193383790339,
+        "capacity": 250.0,
+        "unit_cost": 1922.3702270565254,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "jilin",
+        "to": "anshan",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 427.193383790339,
+        "capacity": 250.0,
+        "unit_cost": 1922.3702270565254,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "anshan",
+        "to": "jilin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 427.193383790339,
+        "capacity": 200.0,
+        "unit_cost": 768.9480908226102,
+        "fixed_cost": 22679.83
+      },
+      {
+        "from": "jilin",
+        "to": "anshan",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 427.193383790339,
+        "capacity": 200.0,
+        "unit_cost": 768.9480908226102,
+        "fixed_cost": 22679.83
+      },
+      {
+        "from": "anshan",
+        "to": "tonghua",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 254.63994232883192,
+        "capacity": 250.0,
+        "unit_cost": 1145.8797404797438,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "tonghua",
+        "to": "anshan",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 254.63994232883192,
+        "capacity": 250.0,
+        "unit_cost": 1145.8797404797438,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "anshan",
+        "to": "tonghua",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 254.63994232883192,
+        "capacity": 200.0,
+        "unit_cost": 458.3518961918975,
+        "fixed_cost": 18366.0
+      },
+      {
+        "from": "tonghua",
+        "to": "anshan",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 254.63994232883192,
+        "capacity": 200.0,
+        "unit_cost": 458.3518961918975,
+        "fixed_cost": 18366.0
+      },
+      {
+        "from": "anshan",
+        "to": "harbin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 594.5034253857837,
+        "capacity": 250.0,
+        "unit_cost": 2675.2654142360266,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "harbin",
+        "to": "anshan",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 594.5034253857837,
+        "capacity": 250.0,
+        "unit_cost": 2675.2654142360266,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "anshan",
+        "to": "harbin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 594.5034253857837,
+        "capacity": 200.0,
+        "unit_cost": 1070.1061656944107,
+        "fixed_cost": 26862.59
+      },
+      {
+        "from": "harbin",
+        "to": "anshan",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 594.5034253857837,
+        "capacity": 200.0,
+        "unit_cost": 1070.1061656944107,
+        "fixed_cost": 26862.59
+      },
+      {
+        "from": "changchun",
+        "to": "shenyang",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 281.34466466301814,
+        "capacity": 250.0,
+        "unit_cost": 1266.0509909835816,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "shenyang",
+        "to": "changchun",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 281.34466466301814,
+        "capacity": 250.0,
+        "unit_cost": 1266.0509909835816,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "changchun",
+        "to": "shenyang",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 281.34466466301814,
+        "capacity": 200.0,
+        "unit_cost": 506.42039639343267,
+        "fixed_cost": 19033.62
+      },
+      {
+        "from": "shenyang",
+        "to": "changchun",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 281.34466466301814,
+        "capacity": 200.0,
+        "unit_cost": 506.42039639343267,
+        "fixed_cost": 19033.62
+      },
+      {
+        "from": "changchun",
+        "to": "jilin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 100.03647291169548,
+        "capacity": 250.0,
+        "unit_cost": 450.16412810262966,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "jilin",
+        "to": "changchun",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 100.03647291169548,
+        "capacity": 250.0,
+        "unit_cost": 450.16412810262966,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "changchun",
+        "to": "jilin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 100.03647291169548,
+        "capacity": 200.0,
+        "unit_cost": 180.06565124105188,
+        "fixed_cost": 14500.91
+      },
+      {
+        "from": "jilin",
+        "to": "changchun",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 100.03647291169548,
+        "capacity": 200.0,
+        "unit_cost": 180.06565124105188,
+        "fixed_cost": 14500.91
+      },
+      {
+        "from": "changchun",
+        "to": "tonghua",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 236.5824188885338,
+        "capacity": 250.0,
+        "unit_cost": 1064.620884998402,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "tonghua",
+        "to": "changchun",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 236.5824188885338,
+        "capacity": 250.0,
+        "unit_cost": 1064.620884998402,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "changchun",
+        "to": "tonghua",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 236.5824188885338,
+        "capacity": 200.0,
+        "unit_cost": 425.8483539993608,
+        "fixed_cost": 17914.56
+      },
+      {
+        "from": "tonghua",
+        "to": "changchun",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 236.5824188885338,
+        "capacity": 200.0,
+        "unit_cost": 425.8483539993608,
+        "fixed_cost": 17914.56
+      },
+      {
+        "from": "changchun",
+        "to": "harbin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 240.98344190026702,
+        "capacity": 250.0,
+        "unit_cost": 1084.4254885512016,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "harbin",
+        "to": "changchun",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 240.98344190026702,
+        "capacity": 250.0,
+        "unit_cost": 1084.4254885512016,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "changchun",
+        "to": "harbin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 240.98344190026702,
+        "capacity": 200.0,
+        "unit_cost": 433.77019542048066,
+        "fixed_cost": 18024.59
+      },
+      {
+        "from": "harbin",
+        "to": "changchun",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 240.98344190026702,
+        "capacity": 200.0,
+        "unit_cost": 433.77019542048066,
+        "fixed_cost": 18024.59
+      },
+      {
+        "from": "jilin",
+        "to": "shenyang",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 354.1598600741277,
+        "capacity": 250.0,
+        "unit_cost": 1593.7193703335747,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "shenyang",
+        "to": "jilin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 354.1598600741277,
+        "capacity": 250.0,
+        "unit_cost": 1593.7193703335747,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "jilin",
+        "to": "shenyang",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 354.1598600741277,
+        "capacity": 200.0,
+        "unit_cost": 637.4877481334299,
+        "fixed_cost": 20854.0
+      },
+      {
+        "from": "shenyang",
+        "to": "jilin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 354.1598600741277,
+        "capacity": 200.0,
+        "unit_cost": 637.4877481334299,
+        "fixed_cost": 20854.0
+      },
+      {
+        "from": "jilin",
+        "to": "tonghua",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 247.78869728839277,
+        "capacity": 250.0,
+        "unit_cost": 1115.0491377977673,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "tonghua",
+        "to": "jilin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 247.78869728839277,
+        "capacity": 250.0,
+        "unit_cost": 1115.0491377977673,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "jilin",
+        "to": "tonghua",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 247.78869728839277,
+        "capacity": 200.0,
+        "unit_cost": 446.019655119107,
+        "fixed_cost": 18194.72
+      },
+      {
+        "from": "tonghua",
+        "to": "jilin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 247.78869728839277,
+        "capacity": 200.0,
+        "unit_cost": 446.019655119107,
+        "fixed_cost": 18194.72
+      },
+      {
+        "from": "harbin",
+        "to": "shenyang",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 520.1919085782448,
+        "capacity": 250.0,
+        "unit_cost": 2340.8635886021016,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "shenyang",
+        "to": "harbin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 520.1919085782448,
+        "capacity": 250.0,
+        "unit_cost": 2340.8635886021016,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "harbin",
+        "to": "shenyang",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 520.1919085782448,
+        "capacity": 200.0,
+        "unit_cost": 936.3454354408407,
+        "fixed_cost": 25004.8
+      },
+      {
+        "from": "shenyang",
+        "to": "harbin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 520.1919085782448,
+        "capacity": 200.0,
+        "unit_cost": 936.3454354408407,
+        "fixed_cost": 25004.8
+      },
+      {
+        "from": "harbin",
+        "to": "jilin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 210.17171063966697,
+        "capacity": 250.0,
+        "unit_cost": 945.7726978785014,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "jilin",
+        "to": "harbin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 210.17171063966697,
+        "capacity": 250.0,
+        "unit_cost": 945.7726978785014,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "harbin",
+        "to": "jilin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 210.17171063966697,
+        "capacity": 200.0,
+        "unit_cost": 378.30907915140057,
+        "fixed_cost": 17254.29
+      },
+      {
+        "from": "jilin",
+        "to": "harbin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 210.17171063966697,
+        "capacity": 200.0,
+        "unit_cost": 378.30907915140057,
+        "fixed_cost": 17254.29
+      },
+      {
+        "from": "harbin",
+        "to": "tonghua",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 455.11691151440135,
+        "capacity": 250.0,
+        "unit_cost": 2048.026101814806,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "tonghua",
+        "to": "harbin",
+        "mode": "road",
+        "transit_time": 0,
+        "distance_km": 455.11691151440135,
+        "capacity": 250.0,
+        "unit_cost": 2048.026101814806,
+        "fixed_cost": 0.0
+      },
+      {
+        "from": "harbin",
+        "to": "tonghua",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 455.11691151440135,
+        "capacity": 200.0,
+        "unit_cost": 819.2104407259225,
+        "fixed_cost": 23377.92
+      },
+      {
+        "from": "tonghua",
+        "to": "harbin",
+        "mode": "rail",
+        "transit_time": 1,
+        "distance_km": 455.11691151440135,
+        "capacity": 200.0,
+        "unit_cost": 819.2104407259225,
+        "fixed_cost": 23377.92
+      }
+    ]
+  },
+  "first_stage": {
+    "vessel_calls": [
+      {
+        "hub": "dalian",
+        "period": 1,
+        "calls": 1.0
+      },
+      {
+        "hub": "dalian",
+        "period": 2,
+        "calls": 1.0
+      },
+      {
+        "hub": "dalian",
+        "period": 3,
+        "calls": 1.0
+      },
+      {
+        "hub": "dalian",
+        "period": 4,
+        "calls": 1.0
+      }
+    ],
+    "B_in": [
+      {
+        "hub": "dalian",
+        "value": 400.0
+      }
+    ],
+    "B_out": [
+      {
+        "hub": "dalian",
+        "value": 400.0
+      }
+    ],
+    "D_ext_eff": [
+      {
+        "hub": "dalian",
+        "period": 1,
+        "value": 50.0
+      },
+      {
+        "hub": "dalian",
+        "period": 2,
+        "value": 50.0
+      },
+      {
+        "hub": "dalian",
+        "period": 3,
+        "value": 50.0
+      },
+      {
+        "hub": "dalian",
+        "period": 4,
+        "value": 50.0
+      }
+    ],
+    "c_sea_in": 800.0,
+    "c_sea_out": 600.0
+  },
+  "supply_demand": {
+    "xi": [
+      {
+        "node": "dalian",
+        "period": 1,
+        "value": 672.553488372093
+      },
+      {
+        "node": "dalian",
+        "period": 2,
+        "value": 672.553488372093
+      },
+      {
+        "node": "dalian",
+        "period": 3,
+        "value": 672.553488372093
+      },
+      {
+        "node": "dalian",
+        "period": 4,
+        "value": 672.553488372093
+      },
+      {
+        "node": "yingkou",
+        "period": 1,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "yingkou",
+        "period": 2,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "yingkou",
+        "period": 3,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "yingkou",
+        "period": 4,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "dandong",
+        "period": 1,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "dandong",
+        "period": 2,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "dandong",
+        "period": 3,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "dandong",
+        "period": 4,
+        "value": 201.7660465116279
+      },
+      {
+        "node": "shenyang",
+        "period": 1,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "shenyang",
+        "period": 2,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "shenyang",
+        "period": 3,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "shenyang",
+        "period": 4,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "anshan",
+        "period": 1,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "anshan",
+        "period": 2,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "anshan",
+        "period": 3,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "anshan",
+        "period": 4,
+        "value": 91.27511627906978
+      },
+      {
+        "node": "changchun",
+        "period": 1,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "changchun",
+        "period": 2,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "changchun",
+        "period": 3,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "changchun",
+        "period": 4,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "jilin",
+        "period": 1,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "jilin",
+        "period": 2,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "jilin",
+        "period": 3,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "jilin",
+        "period": 4,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "tonghua",
+        "period": 1,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "tonghua",
+        "period": 2,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "tonghua",
+        "period": 3,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "tonghua",
+        "period": 4,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "harbin",
+        "period": 1,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "harbin",
+        "period": 2,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "harbin",
+        "period": 3,
+        "value": 69.65732558139537
+      },
+      {
+        "node": "harbin",
+        "period": 4,
+        "value": 69.65732558139537
+      }
+    ],
+    "E": [
+      {
+        "node": "yingkou",
+        "period": 1,
+        "value": 57.647441860465115
+      },
+      {
+        "node": "dandong",
+        "period": 1,
+        "value": 57.647441860465115
+      },
+      {
+        "node": "yingkou",
+        "period": 2,
+        "value": 57.647441860465115
+      },
+      {
+        "node": "dandong",
+        "period": 2,
+        "value": 57.647441860465115
+      },
+      {
+        "node": "yingkou",
+        "period": 3,
+        "value": 57.647441860465115
+      },
+      {
+        "node": "dandong",
+        "period": 3,
+        "value": 57.647441860465115
+      },
+      {
+        "node": "yingkou",
+        "period": 4,
+        "value": 57.647441860465115
+      },
+      {
+        "node": "dandong",
+        "period": 4,
+        "value": 57.647441860465115
+      }
+    ],
+    "eta_bar": [
+      {
+        "node": "dalian",
+        "period": 1,
+        "value": 436.149
+      },
+      {
+        "node": "yingkou",
+        "period": 1,
+        "value": 264.4425
+      },
+      {
+        "node": "dandong",
+        "period": 1,
+        "value": 23.9085
+      },
+      {
+        "node": "shenyang",
+        "period": 1,
+        "value": 445.648
+      },
+      {
+        "node": "anshan",
+        "period": 1,
+        "value": 43.792
+      },
+      {
+        "node": "changchun",
+        "period": 1,
+        "value": 347.76
+      },
+      {
+        "node": "jilin",
+        "period": 1,
+        "value": 61.824
+      },
+      {
+        "node": "tonghua",
+        "period": 1,
+        "value": 18.032
+      },
+      {
+        "node": "harbin",
+        "period": 1,
+        "value": 258.888
+      },
+      {
+        "node": "dalian",
+        "period": 2,
+        "value": 436.149
+      },
+      {
+        "node": "yingkou",
+        "period": 2,
+        "value": 264.4425
+      },
+      {
+        "node": "dandong",
+        "period": 2,
+        "value": 23.9085
+      },
+      {
+        "node": "shenyang",
+        "period": 2,
+        "value": 445.648
+      },
+      {
+        "node": "anshan",
+        "period": 2,
+        "value": 43.792
+      },
+      {
+        "node": "changchun",
+        "period": 2,
+        "value": 347.76
+      },
+      {
+        "node": "jilin",
+        "period": 2,
+        "value": 61.824
+      },
+      {
+        "node": "tonghua",
+        "period": 2,
+        "value": 18.032
+      },
+      {
+        "node": "harbin",
+        "period": 2,
+        "value": 258.888
+      },
+      {
+        "node": "dalian",
+        "period": 3,
+        "value": 436.149
+      },
+      {
+        "node": "yingkou",
+        "period": 3,
+        "value": 264.4425
+      },
+      {
+        "node": "dandong",
+        "period": 3,
+        "value": 23.9085
+      },
+      {
+        "node": "shenyang",
+        "period": 3,
+        "value": 445.648
+      },
+      {
+        "node": "anshan",
+        "period": 3,
+        "value": 43.792
+      },
+      {
+        "node": "changchun",
+        "period": 3,
+        "value": 347.76
+      },
+      {
+        "node": "jilin",
+        "period": 3,
+        "value": 61.824
+      },
+      {
+        "node": "tonghua",
+        "period": 3,
+        "value": 18.032
+      },
+      {
+        "node": "harbin",
+        "period": 3,
+        "value": 258.888
+      },
+      {
+        "node": "dalian",
+        "period": 4,
+        "value": 436.149
+      },
+      {
+        "node": "yingkou",
+        "period": 4,
+        "value": 264.4425
+      },
+      {
+        "node": "dandong",
+        "period": 4,
+        "value": 23.9085
+      },
+      {
+        "node": "shenyang",
+        "period": 4,
+        "value": 445.648
+      },
+      {
+        "node": "anshan",
+        "period": 4,
+        "value": 43.792
+      },
+      {
+        "node": "changchun",
+        "period": 4,
+        "value": 347.76
+      },
+      {
+        "node": "jilin",
+        "period": 4,
+        "value": 61.824
+      },
+      {
+        "node": "tonghua",
+        "period": 4,
+        "value": 18.032
+      },
+      {
+        "node": "harbin",
+        "period": 4,
+        "value": 258.888
+      }
+    ],
+    "eta": [
+      {
+        "scenario": 0,
+        "node": "dalian",
+        "period": 1,
+        "value": 462.7294
+      },
+      {
+        "scenario": 0,
+        "node": "yingkou",
+        "period": 1,
+        "value": 209.4393
+      },
+      {
+        "scenario": 0,
+        "node": "dandong",
+        "period": 1,
+        "value": 27.4969
+      },
+      {
+        "scenario": 0,
+        "node": "shenyang",
+        "period": 1,
+        "value": 529.4802
+      },
+      {
+        "scenario": 0,
+        "node": "anshan",
+        "period": 1,
+        "value": 26.7041
+      },
+      {
+        "scenario": 0,
+        "node": "changchun",
+        "period": 1,
+        "value": 257.1908
+      },
+      {
+        "scenario": 0,
+        "node": "jilin",
+        "period": 1,
+        "value": 63.4047
+      },
+      {
+        "scenario": 0,
+        "node": "tonghua",
+        "period": 1,
+        "value": 16.8915
+      },
+      {
+        "scenario": 0,
+        "node": "harbin",
+        "period": 1,
+        "value": 258.0181
+      },
+      {
+        "scenario": 0,
+        "node": "dalian",
+        "period": 2,
+        "value": 361.7381
+      },
+      {
+        "scenario": 0,
+        "node": "yingkou",
+        "period": 2,
+        "value": 310.9525
+      },
+      {
+        "scenario": 0,
+        "node": "dandong",
+        "period": 2,
+        "value": 27.6277
+      },
+      {
+        "scenario": 0,
+        "node": "shenyang",
+        "period": 2,
+        "value": 451.5333
+      },
+      {
+        "scenario": 0,
+        "node": "anshan",
+        "period": 2,
+        "value": 53.6648
+      },
+      {
+        "scenario": 0,
+        "node": "changchun",
+        "period": 2,
+        "value": 380.2762
+      },
+      {
+        "scenario": 0,
+        "node": "jilin",
+        "period": 2,
+        "value": 51.199
+      },
+      {
+        "scenario": 0,
+        "node": "tonghua",
+        "period": 2,
+        "value": 19.3619
+      },
+      {
+        "scenario": 0,
+        "node": "harbin",
+        "period": 2,
+        "value": 209.2394
+      },
+      {
+        "scenario": 0,
+        "node": "dalian",
+        "period": 3,
+        "value": 512.776
+      },
+      {
+        "scenario": 0,
+        "node": "yingkou",
+        "period": 3,
+        "value": 261.802
+      },
+      {
+        "scenario": 0,
+        "node": "dandong",
+        "period": 3,
+        "value": 23.0245
+      },
+      {
+        "scenario": 0,
+        "node": "shenyang",
+        "period": 3,
+        "value": 384.957
+      },
+      {
+        "scenario": 0,
+        "node": "anshan",
+        "period": 3,
+        "value": 54.4995
+      },
+      {
+        "scenario": 0,
+        "node": "changchun",
+        "period": 3,
+        "value": 337.0122
+      },
+      {
+        "scenario": 0,
+        "node": "jilin",
+        "period": 3,
+        "value": 56.5278
+      },
+      {
+        "scenario": 0,
+        "node": "tonghua",
+        "period": 3,
+        "value": 16.7621
+      },
+      {
+        "scenario": 0,
+        "node": "harbin",
+        "period": 3,
+        "value": 286.4497
+      },
+      {
+        "scenario": 0,
+        "node": "dalian",
+        "period": 4,
+        "value": 468.0266
+      },
+      {
+        "scenario": 0,
+        "node": "yingkou",
+        "period": 4,
+        "value": 286.2713
+      },
+      {
+        "scenario": 0,
+        "node": "dandong",
+        "period": 4,
+        "value": 25.9686
+      },
+      {
+        "scenario": 0,
+        "node": "shenyang",
+        "period": 4,
+        "value": 636.5322
+      },
+      {
+        "scenario": 0,
+        "node": "anshan",
+        "period": 4,
+        "value": 40.2325
+      },
+      {
+        "scenario": 0,
+        "node": "changchun",
+        "period": 4,
+        "value": 312.1325
+      },
+      {
+        "scenario": 0,
+        "node": "jilin",
+        "period": 4,
+        "value": 51.7619
+      },
+      {
+        "scenario": 0,
+        "node": "tonghua",
+        "period": 4,
+        "value": 20.2535
+      },
+      {
+        "scenario": 0,
+        "node": "harbin",
+        "period": 4,
+        "value": 317.3435
+      },
+      {
+        "scenario": 1,
+        "node": "dalian",
+        "period": 1,
+        "value": 426.2094
+      },
+      {
+        "scenario": 1,
+        "node": "yingkou",
+        "period": 1,
+        "value": 220.0079
+      },
+      {
+        "scenario": 1,
+        "node": "dandong",
+        "period": 1,
+        "value": 19.9661
+      },
+      {
+        "scenario": 1,
+        "node": "shenyang",
+        "period": 1,
+        "value": 503.6351
+      },
+      {
+        "scenario": 1,
+        "node": "anshan",
+        "period": 1,
+        "value": 50.3017
+      },
+      {
+        "scenario": 1,
+        "node": "changchun",
+        "period": 1,
+        "value": 385.5375
+      },
+      {
+        "scenario": 1,
+        "node": "jilin",
+        "period": 1,
+        "value": 53.5951
+      },
+      {
+        "scenario": 1,
+        "node": "tonghua",
+        "period": 1,
+        "value": 18.8693
+      },
+      {
+        "scenario": 1,
+        "node": "harbin",
+        "period": 1,
+        "value": 264.9297
+      },
+      {
+        "scenario": 1,
+        "node": "dalian",
+        "period": 2,
+        "value": 455.2252
+      },
+      {
+        "scenario": 1,
+        "node": "yingkou",
+        "period": 2,
+        "value": 310.5311
+      },
+      {
+        "scenario": 1,
+        "node": "dandong",
+        "period": 2,
+        "value": 24.9777
+      },
+      {
+        "scenario": 1,
+        "node": "shenyang",
+        "period": 2,
+        "value": 506.1593
+      },
+      {
+        "scenario": 1,
+        "node": "anshan",
+        "period": 2,
+        "value": 44.3839
+      },
+      {
+        "scenario": 1,
+        "node": "changchun",
+        "period": 2,
+        "value": 367.8688
+      },
+      {
+        "scenario": 1,
+        "node": "jilin",
+        "period": 2,
+        "value": 69.6298
+      },
+      {
+        "scenario": 1,
+        "node": "tonghua",
+        "period": 2,
+        "value": 12.7769
+      },
+      {
+        "scenario": 1,
+        "node": "harbin",
+        "period": 2,
+        "value": 242.3362
+      },
+      {
+        "scenario": 1,
+        "node": "dalian",
+        "period": 3,
+        "value": 395.1185
+      },
+      {
+        "scenario": 1,
+        "node": "yingkou",
+        "period": 3,
+        "value": 230.6532
+      },
+      {
+        "scenario": 1,
+        "node": "dandong",
+        "period": 3,
+        "value": 22.5929
+      },
+      {
+        "scenario": 1,
+        "node": "shenyang",
+        "period": 3,
+        "value": 578.8915
+      },
+      {
+        "scenario": 1,
+        "node": "anshan",
+        "period": 3,
+        "value": 36.2087
+      },
+      {
+        "scenario": 1,
+        "node": "changchun",
+        "period": 3,
+        "value": 415.1057
+      },
+      {
+        "scenario": 1,
+        "node": "jilin",
+        "period": 3,
+        "value": 41.0157
+      },
+      {
+        "scenario": 1,
+        "node": "tonghua",
+        "period": 3,
+        "value": 16.8243
+      },
+      {
+        "scenario": 1,
+        "node": "harbin",
+        "period": 3,
+        "value": 267.315
+      },
+      {
+        "scenario": 1,
+        "node": "dalian",
+        "period": 4,
+        "value": 487.2851
+      },
+      {
+        "scenario": 1,
+        "node": "yingkou",
+        "period": 4,
+        "value": 302.0582
+      },
+      {
+        "scenario": 1,
+        "node": "dandong",
+        "period": 4,
+        "value": 27.702
+      },
+      {
+        "scenario": 1,
+        "node": "shenyang",
+        "period": 4,
+        "value": 414.5663
+      },
+      {
+        "scenario": 1,
+        "node": "anshan",
+        "period": 4,
+        "value": 39.7425
+      },
+      {
+        "scenario": 1,
+        "node": "changchun",
+        "period": 4,
+        "value": 407.4339
+      },
+      {
+        "scenario": 1,
+        "node": "jilin",
+        "period": 4,
+        "value": 59.4586
+      },
+      {
+        "scenario": 1,
+        "node": "tonghua",
+        "period": 4,
+        "value": 13.4314
+      },
+      {
+        "scenario": 1,
+        "node": "harbin",
+        "period": 4,
+        "value": 200.2091
+      },
+      {
+        "scenario": 2,
+        "node": "dalian",
+        "period": 1,
+        "value": 355.9454
+      },
+      {
+        "scenario": 2,
+        "node": "yingkou",
+        "period": 1,
+        "value": 290.7366
+      },
+      {
+        "scenario": 2,
+        "node": "dandong",
+        "period": 1,
+        "value": 24.5895
+      },
+      {
+        "scenario": 2,
+        "node": "shenyang",
+        "period": 1,
+        "value": 507.1907
+      },
+      {
+        "scenario": 2,
+        "node": "anshan",
+        "period": 1,
+        "value": 40.05
+      },
+      {
+        "scenario": 2,
+        "node": "changchun",
+        "period": 1,
+        "value": 358.7868
+      },
+      {
+        "scenario": 2,
+        "node": "jilin",
+        "period": 1,
+        "value": 69.5593
+      },
+      {
+        "scenario": 2,
+        "node": "tonghua",
+        "period": 1,
+        "value": 16.9164
+      },
+      {
+        "scenario": 2,
+        "node": "harbin",
+        "period": 1,
+        "value": 282.5387
+      },
+      {
+        "scenario": 2,
+        "node": "dalian",
+        "period": 2,
+        "value": 378.4093
+      },
+      {
+        "scenario": 2,
+        "node": "yingkou",
+        "period": 2,
+        "value": 245.2411
+      },
+      {
+        "scenario": 2,
+        "node": "dandong",
+        "period": 2,
+        "value": 22.0831
+      },
+      {
+        "scenario": 2,
+        "node": "shenyang",
+        "period": 2,
+        "value": 339.0633
+      },
+      {
+        "scenario": 2,
+        "node": "anshan",
+        "period": 2,
+        "value": 48.0571
+      },
+      {
+        "scenario": 2,
+        "node": "changchun",
+        "period": 2,
+        "value": 315.1121
+      },
+      {
+        "scenario": 2,
+        "node": "jilin",
+        "period": 2,
+        "value": 61.9785
+      },
+      {
+        "scenario": 2,
+        "node": "tonghua",
+        "period": 2,
+        "value": 19.7658
+      },
+      {
+        "scenario": 2,
+        "node": "harbin",
+        "period": 2,
+        "value": 282.0083
+      },
+      {
+        "scenario": 2,
+        "node": "dalian",
+        "period": 3,
+        "value": 494.1904
+      },
+      {
+        "scenario": 2,
+        "node": "yingkou",
+        "period": 3,
+        "value": 259.2338
+      },
+      {
+        "scenario": 2,
+        "node": "dandong",
+        "period": 3,
+        "value": 21.8844
+      },
+      {
+        "scenario": 2,
+        "node": "shenyang",
+        "period": 3,
+        "value": 438.5427
+      },
+      {
+        "scenario": 2,
+        "node": "anshan",
+        "period": 3,
+        "value": 29.0137
+      },
+      {
+        "scenario": 2,
+        "node": "changchun",
+        "period": 3,
+        "value": 247.1104
+      },
+      {
+        "scenario": 2,
+        "node": "jilin",
+        "period": 3,
+        "value": 45.4691
+      },
+      {
+        "scenario": 2,
+        "node": "tonghua",
+        "period": 3,
+        "value": 14.4355
+      },
+      {
+        "scenario": 2,
+        "node": "harbin",
+        "period": 3,
+        "value": 279.5874
+      },
+      {
+        "scenario": 2,
+        "node": "dalian",
+        "period": 4,
+        "value": 357.1642
+      },
+      {
+        "scenario": 2,
+        "node": "yingkou",
+        "period": 4,
+        "value": 244.442
+      },
+      {
+        "scenario": 2,
+        "node": "dandong",
+        "period": 4,
+        "value": 30.121
+      },
+      {
+        "scenario": 2,
+        "node": "shenyang",
+        "period": 4,
+        "value": 413.8943
+      },
+      {
+        "scenario": 2,
+        "node": "anshan",
+        "period": 4,
+        "value": 50.2515
+      },
+      {
+        "scenario": 2,
+        "node": "changchun",
+        "period": 4,
+        "value": 282.825
+      },
+      {
+        "scenario": 2,
+        "node": "jilin",
+        "period": 4,
+        "value": 59.2838
+      },
+      {
+        "scenario": 2,
+        "node": "tonghua",
+        "period": 4,
+        "value": 14.6058
+      },
+      {
+        "scenario": 2,
+        "node": "harbin",
+        "period": 4,
+        "value": 241.3337
+      },
+      {
+        "scenario": 3,
+        "node": "dalian",
+        "period": 1,
+        "value": 509.4489
+      },
+      {
+        "scenario": 3,
+        "node": "yingkou",
+        "period": 1,
+        "value": 173.0871
+      },
+      {
+        "scenario": 3,
+        "node": "dandong",
+        "period": 1,
+        "value": 25.9858
+      },
+      {
+        "scenario": 3,
+        "node": "shenyang",
+        "period": 1,
+        "value": 466.8373
+      },
+      {
+        "scenario": 3,
+        "node": "anshan",
+        "period": 1,
+        "value": 38.5882
+      },
+      {
+        "scenario": 3,
+        "node": "changchun",
+        "period": 1,
+        "value": 247.1838
+      },
+      {
+        "scenario": 3,
+        "node": "jilin",
+        "period": 1,
+        "value": 62.7159
+      },
+      {
+        "scenario": 3,
+        "node": "tonghua",
+        "period": 1,
+        "value": 16.1224
+      },
+      {
+        "scenario": 3,
+        "node": "harbin",
+        "period": 1,
+        "value": 270.9354
+      },
+      {
+        "scenario": 3,
+        "node": "dalian",
+        "period": 2,
+        "value": 438.0552
+      },
+      {
+        "scenario": 3,
+        "node": "yingkou",
+        "period": 2,
+        "value": 349.1582
+      },
+      {
+        "scenario": 3,
+        "node": "dandong",
+        "period": 2,
+        "value": 22.764
+      },
+      {
+        "scenario": 3,
+        "node": "shenyang",
+        "period": 2,
+        "value": 354.4241
+      },
+      {
+        "scenario": 3,
+        "node": "anshan",
+        "period": 2,
+        "value": 45.3622
+      },
+      {
+        "scenario": 3,
+        "node": "changchun",
+        "period": 2,
+        "value": 363.0612
+      },
+      {
+        "scenario": 3,
+        "node": "jilin",
+        "period": 2,
+        "value": 78.6301
+      },
+      {
+        "scenario": 3,
+        "node": "tonghua",
+        "period": 2,
+        "value": 21.0437
+      },
+      {
+        "scenario": 3,
+        "node": "harbin",
+        "period": 2,
+        "value": 277.3659
+      },
+      {
+        "scenario": 3,
+        "node": "dalian",
+        "period": 3,
+        "value": 563.7926
+      },
+      {
+        "scenario": 3,
+        "node": "yingkou",
+        "period": 3,
+        "value": 201.5706
+      },
+      {
+        "scenario": 3,
+        "node": "dandong",
+        "period": 3,
+        "value": 20.8494
+      },
+      {
+        "scenario": 3,
+        "node": "shenyang",
+        "period": 3,
+        "value": 363.0627
+      },
+      {
+        "scenario": 3,
+        "node": "anshan",
+        "period": 3,
+        "value": 40.3779
+      },
+      {
+        "scenario": 3,
+        "node": "changchun",
+        "period": 3,
+        "value": 252.0087
+      },
+      {
+        "scenario": 3,
+        "node": "jilin",
+        "period": 3,
+        "value": 69.6775
+      },
+      {
+        "scenario": 3,
+        "node": "tonghua",
+        "period": 3,
+        "value": 17.2306
+      },
+      {
+        "scenario": 3,
+        "node": "harbin",
+        "period": 3,
+        "value": 182.7332
+      },
+      {
+        "scenario": 3,
+        "node": "dalian",
+        "period": 4,
+        "value": 347.5602
+      },
+      {
+        "scenario": 3,
+        "node": "yingkou",
+        "period": 4,
+        "value": 281.0238
+      },
+      {
+        "scenario": 3,
+        "node": "dandong",
+        "period": 4,
+        "value": 27.9162
+      },
+      {
+        "scenario": 3,
+        "node": "shenyang",
+        "period": 4,
+        "value": 623.6158
+      },
+      {
+        "scenario": 3,
+        "node": "anshan",
+        "period": 4,
+        "value": 69.3128
+      },
+      {
+        "scenario": 3,
+        "node": "changchun",
+        "period": 4,
+        "value": 376.583
+      },
+      {
+        "scenario": 3,
+        "node": "jilin",
+        "period": 4,
+        "value": 49.5886
+      },
+      {
+        "scenario": 3,
+        "node": "tonghua",
+        "period": 4,
+        "value": 10.343
+      },
+      {
+        "scenario": 3,
+        "node": "harbin",
+        "period": 4,
+        "value": 272.7495
+      },
+      {
+        "scenario": 4,
+        "node": "dalian",
+        "period": 1,
+        "value": 365.2363
+      },
+      {
+        "scenario": 4,
+        "node": "yingkou",
+        "period": 1,
+        "value": 242.4749
+      },
+      {
+        "scenario": 4,
+        "node": "dandong",
+        "period": 1,
+        "value": 20.9816
+      },
+      {
+        "scenario": 4,
+        "node": "shenyang",
+        "period": 1,
+        "value": 433.0994
+      },
+      {
+        "scenario": 4,
+        "node": "anshan",
+        "period": 1,
+        "value": 53.1283
+      },
+      {
+        "scenario": 4,
+        "node": "changchun",
+        "period": 1,
+        "value": 358.683
+      },
+      {
+        "scenario": 4,
+        "node": "jilin",
+        "period": 1,
+        "value": 59.8625
+      },
+      {
+        "scenario": 4,
+        "node": "tonghua",
+        "period": 1,
+        "value": 14.297
+      },
+      {
+        "scenario": 4,
+        "node": "harbin",
+        "period": 1,
+        "value": 172.1769
+      },
+      {
+        "scenario": 4,
+        "node": "dalian",
+        "period": 2,
+        "value": 393.7285
+      },
+      {
+        "scenario": 4,
+        "node": "yingkou",
+        "period": 2,
+        "value": 261.598
+      },
+      {
+        "scenario": 4,
+        "node": "dandong",
+        "period": 2,
+        "value": 32.3622
+      },
+      {
+        "scenario": 4,
+        "node": "shenyang",
+        "period": 2,
+        "value": 457.2593
+      },
+      {
+        "scenario": 4,
+        "node": "anshan",
+        "period": 2,
+        "value": 52.3992
+      },
+      {
+        "scenario": 4,
+        "node": "changchun",
+        "period": 2,
+        "value": 313.033
+      },
+      {
+        "scenario": 4,
+        "node": "jilin",
+        "period": 2,
+        "value": 47.1724
+      },
+      {
+        "scenario": 4,
+        "node": "tonghua",
+        "period": 2,
+        "value": 14.5514
+      },
+      {
+        "scenario": 4,
+        "node": "harbin",
+        "period": 2,
+        "value": 221.3375
+      },
+      {
+        "scenario": 4,
+        "node": "dalian",
+        "period": 3,
+        "value": 621.815
+      },
+      {
+        "scenario": 4,
+        "node": "yingkou",
+        "period": 3,
+        "value": 221.0006
+      },
+      {
+        "scenario": 4,
+        "node": "dandong",
+        "period": 3,
+        "value": 27.9179
+      },
+      {
+        "scenario": 4,
+        "node": "shenyang",
+        "period": 3,
+        "value": 365.1705
+      },
+      {
+        "scenario": 4,
+        "node": "anshan",
+        "period": 3,
+        "value": 51.9511
+      },
+      {
+        "scenario": 4,
+        "node": "changchun",
+        "period": 3,
+        "value": 374.5341
+      },
+      {
+        "scenario": 4,
+        "node": "jilin",
+        "period": 3,
+        "value": 59.8872
+      },
+      {
+        "scenario": 4,
+        "node": "tonghua",
+        "period": 3,
+        "value": 17.885
+      },
+      {
+        "scenario": 4,
+        "node": "harbin",
+        "period": 3,
+        "value": 224.9847
+      },
+      {
+        "scenario": 4,
+        "node": "dalian",
+        "period": 4,
+        "value": 475.0598
+      },
+      {
+        "scenario": 4,
+        "node": "yingkou",
+        "period": 4,
+        "value": 240.3791
+      },
+      {
+        "scenario": 4,
+        "node": "dandong",
+        "period": 4,
+        "value": 18.048
+      },
+      {
+        "scenario": 4,
+        "node": "shenyang",
+        "period": 4,
+        "value": 331.7459
+      },
+      {
+        "scenario": 4,
+        "node": "anshan",
+        "period": 4,
+        "value": 45.3036
+      },
+      {
+        "scenario": 4,
+        "node": "changchun",
+        "period": 4,
+        "value": 457.589
+      },
+      {
+        "scenario": 4,
+        "node": "jilin",
+        "period": 4,
+        "value": 63.8023
+      },
+      {
+        "scenario": 4,
+        "node": "tonghua",
+        "period": 4,
+        "value": 17.6041
+      },
+      {
+        "scenario": 4,
+        "node": "harbin",
+        "period": 4,
+        "value": 273.6874
+      }
+    ],
+    "scenario_probability": [
+      {
+        "scenario": 0,
+        "probability": 0.2
+      },
+      {
+        "scenario": 1,
+        "probability": 0.2
+      },
+      {
+        "scenario": 2,
+        "probability": 0.2
+      },
+      {
+        "scenario": 3,
+        "probability": 0.2
+      },
+      {
+        "scenario": 4,
+        "probability": 0.2
+      }
+    ]
+  },
+  "inventory": {
+    "I0": [
+      {
+        "node": "dalian",
+        "value": 500.0
+      },
+      {
+        "node": "yingkou",
+        "value": 500.0
+      },
+      {
+        "node": "dandong",
+        "value": 500.0
+      },
+      {
+        "node": "shenyang",
+        "value": 300.0
+      },
+      {
+        "node": "anshan",
+        "value": 300.0
+      },
+      {
+        "node": "changchun",
+        "value": 300.0
+      },
+      {
+        "node": "jilin",
+        "value": 300.0
+      },
+      {
+        "node": "tonghua",
+        "value": 300.0
+      },
+      {
+        "node": "harbin",
+        "value": 300.0
+      }
+    ],
+    "U_cap": [
+      {
+        "node": "dalian",
+        "value": 2000.0
+      },
+      {
+        "node": "yingkou",
+        "value": 2000.0
+      },
+      {
+        "node": "dandong",
+        "value": 2000.0
+      },
+      {
+        "node": "shenyang",
+        "value": 1000.0
+      },
+      {
+        "node": "anshan",
+        "value": 1000.0
+      },
+      {
+        "node": "changchun",
+        "value": 1000.0
+      },
+      {
+        "node": "jilin",
+        "value": 1000.0
+      },
+      {
+        "node": "tonghua",
+        "value": 1000.0
+      },
+      {
+        "node": "harbin",
+        "value": 1000.0
+      }
+    ],
+    "c_hold": [
+      {
+        "node": "dalian",
+        "value": 70.0
+      },
+      {
+        "node": "yingkou",
+        "value": 70.0
+      },
+      {
+        "node": "dandong",
+        "value": 70.0
+      },
+      {
+        "node": "shenyang",
+        "value": 35.0
+      },
+      {
+        "node": "anshan",
+        "value": 35.0
+      },
+      {
+        "node": "changchun",
+        "value": 35.0
+      },
+      {
+        "node": "jilin",
+        "value": 35.0
+      },
+      {
+        "node": "tonghua",
+        "value": 35.0
+      },
+      {
+        "node": "harbin",
+        "value": 35.0
+      }
+    ],
+    "c_lease": [
+      {
+        "node": "dalian",
+        "value": 2000.0
+      },
+      {
+        "node": "yingkou",
+        "value": 2000.0
+      },
+      {
+        "node": "dandong",
+        "value": 2000.0
+      },
+      {
+        "node": "shenyang",
+        "value": 4000.0
+      },
+      {
+        "node": "anshan",
+        "value": 4000.0
+      },
+      {
+        "node": "changchun",
+        "value": 4000.0
+      },
+      {
+        "node": "jilin",
+        "value": 4000.0
+      },
+      {
+        "node": "tonghua",
+        "value": 4000.0
+      },
+      {
+        "node": "harbin",
+        "value": 4000.0
+      }
+    ],
+    "I_min": [
+      {
+        "node": "dalian",
+        "value": 400.0
+      },
+      {
+        "node": "yingkou",
+        "value": 400.0
+      },
+      {
+        "node": "dandong",
+        "value": 400.0
+      },
+      {
+        "node": "shenyang",
+        "value": 240.0
+      },
+      {
+        "node": "anshan",
+        "value": 240.0
+      },
+      {
+        "node": "changchun",
+        "value": 240.0
+      },
+      {
+        "node": "jilin",
+        "value": 240.0
+      },
+      {
+        "node": "tonghua",
+        "value": 240.0
+      },
+      {
+        "node": "harbin",
+        "value": 240.0
+      }
+    ],
+    "R_max": [
+      {
+        "node": "dalian",
+        "value": 200.0
+      },
+      {
+        "node": "yingkou",
+        "value": 200.0
+      },
+      {
+        "node": "dandong",
+        "value": 200.0
+      },
+      {
+        "node": "shenyang",
+        "value": 100.0
+      },
+      {
+        "node": "anshan",
+        "value": 100.0
+      },
+      {
+        "node": "changchun",
+        "value": 100.0
+      },
+      {
+        "node": "jilin",
+        "value": 100.0
+      },
+      {
+        "node": "tonghua",
+        "value": 100.0
+      },
+      {
+        "node": "harbin",
+        "value": 100.0
+      }
+    ],
+    "c_short": 10000.0,
+    "c_overflow": 20000.0
+  },
+  "Q_bar": [],
+  "_meta": {
+    "problem": "tslp_ecr_milp",
+    "formulation": "two_stage_MILP_DEP_M1_M2",
+    "variable_domain": "mixed_integer_stage1_rail_binary_continuous_TEU",
+    "uncertainty": "export_demand_eta_omega",
+    "supply": "exogenous_deterministic_xi",
+    "instance": {
+      "profile": "stochastic_hl",
+      "T": 4,
+      "sdr": 1.0,
+      "lease_mult": 1.0,
+      "seed": 42,
+      "n_nodes": 9,
+      "n_arcs": 108,
+      "tot_xi": 6149.060465116279,
+      "tot_eta_bar": 6610.24
+    },
+    "n_scenarios": 5,
+    "admissible_departure_rule": "t + transit_time <= H",
+    "demand_scale": 1.15,
+    "solver": "ortools_HIGHS"
+  }
+}

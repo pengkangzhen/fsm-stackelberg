@@ -750,6 +750,66 @@ def _adversarial_diagnosis(
     return error_agent, confidence, reason, metrics
 
 
+def format_data_engineer_mapping(state: Dict) -> str:
+    """Extract a concise parameter-to-source provenance map from DE output.
+
+    Shared identically by Stackelberg ranking and every Exp-B baseline
+    (adversarial, debate, reflexion) so all methods audit parameter-to-table
+    bindings under the exact same evidence budget.
+    """
+    de = state.get("data_engineer_output")
+    if de is None:
+        return "Not available"
+    if hasattr(de, "model_dump"):
+        de_dict = de.model_dump()
+    elif isinstance(de, dict):
+        de_dict = de
+    else:
+        return str(de)
+
+    mi = de_dict.get("model_inputs") if isinstance(de_dict, dict) else None
+    if not isinstance(mi, dict):
+        return json.dumps(de_dict, ensure_ascii=False, indent=2, default=str)
+
+    sets_out = [
+        {
+            "symbol": s.get("symbol"),
+            "source": s.get("source"),
+            "description": s.get("description"),
+        }
+        for s in (mi.get("sets") or [])
+        if isinstance(s, dict)
+    ]
+    params_out = [
+        {
+            "symbol": p.get("symbol"),
+            "indices": [
+                (ix.get("symbol") if isinstance(ix, dict) else ix)
+                for ix in (p.get("indices") or [])
+            ],
+            "source": p.get("source"),
+            "description": p.get("description"),
+        }
+        for p in (mi.get("parameters") or [])
+        if isinstance(p, dict)
+    ]
+    derived_out = [
+        {
+            "symbol": dp.get("symbol"),
+            "source_parameters": dp.get("source_parameters") or [],
+            "description": dp.get("description"),
+        }
+        for dp in (mi.get("derived_parameters") or [])
+        if isinstance(dp, dict)
+    ]
+    payload = {
+        "sets": sets_out,
+        "parameters": params_out,
+        "derived_parameters": derived_out,
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2)
+
+
 def _evidence_format_kwargs(
     state: Dict,
     context: Dict,
@@ -771,6 +831,8 @@ def _evidence_format_kwargs(
             "python_developer", "Not available"),
         model_expert_output=context.get("agent_outputs", {}).get(
             "model_expert", "Not available"),
+        data_engineer_mapping=_escape_braces(
+            format_data_engineer_mapping(state)),
         data_access_guide=_escape_braces(
             json.dumps(context.get("data_access_guide", {}),
                        ensure_ascii=False, indent=2)),

@@ -26,8 +26,8 @@ only). This is **not** RAG and modules are **not** dumped in full up front.
 - **Optimization:** LP, MIP, NLP, Dynamic Programming, Graph Theory, Network Flows
 - **Paradigms:** Deterministic, Stochastic, Robust Optimization
 - **Techniques:** Linearization, auxiliary variables, big-M formulations
-- **Solvers:** Gurobi (preferred), CPLEX, SCIP, OR-Tools
-- **Libraries:** GurobiPy, Pyomo, PuLP
+- **Solvers:** OR-Tools (`pywraplp` with `HIGHS` / `CBC` / `SCIP` / `GLOP`)
+- **Libraries:** Google OR-Tools (`ortools.linear_solver.pywraplp`)
 
 ---
 

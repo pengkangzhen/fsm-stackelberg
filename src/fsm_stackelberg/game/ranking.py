@@ -114,77 +114,32 @@ def rank_layers(state: dict, *, method: str = "llm_rank") -> RankResult:
     if method == "heuristic":
         return _heuristic_rank(state)
     if method == "hybrid":
-        # Heuristic tip as prior; LLM may reorder. Fall back to heuristic tip
-        # if LLM fails. Prefer heuristic tip when force-zero smell is strong.
-        heur = _heuristic_rank(state)
-        if heur.raw.get("force_zero_sea_smell"):
-            return RankResult(
-                rank=list(heur.rank),
-                method="hybrid",
-                rationale=f"hybrid:force_zero→heuristic; {heur.rationale}",
-                raw={**heur.raw, "hybrid_mode": "force_zero_heuristic"},
-                tokens=0,
-                duration_s=heur.duration_s,
-            )
-        llm = _llm_rank(state, method_label="hybrid")
-        return llm
+        # Evidence-informed LLM ranking over the shared blackboard (no plant-
+        # specific heuristic bypass); falls back to generic _heuristic_rank
+        # only if the LLM or structured parser fails.
+        return _llm_rank(state, method_label="hybrid")
     return _llm_rank(state, method_label="llm_rank")
 
 
-def _text_blob(value: Any) -> str:
-    if value is None:
-        return ""
-    if hasattr(value, "model_dump_json"):
-        return value.model_dump_json()
-    if isinstance(value, str):
-        return value
-    return json.dumps(value, ensure_ascii=False, default=str)
-
-
-def has_force_zero_sea_smell(value: Any) -> bool:
-    """True if text encodes forced y_in/y_out = 0 (plant or coded symptom).
-
-    Public: shared by ranking heuristic and the symptom-scoped clear policy.
-    Accepts str / dict / pydantic ME output (normalized via ``_text_blob``).
-    """
-    t = _text_blob(value).lower()
-    if not t:
-        return False
-    if "injected_force_zero" in t or "force_zero_sea" in t:
-        return True
-    if "force_zero_yin" in t or "force_zero_yout" in t:
-        return True
-    if "force" in t and "zero" in t and ("y_in" in t or "y_out" in t or "sea" in t):
-        return True
-    # Coded constraints: y_in[...] == 0 together with y_out[...] == 0
-    if "y_in" in t and "y_out" in t and "== 0" in t.replace("==0", "== 0"):
-        return True
-    return False
-
-
 def _heuristic_rank(state: dict) -> RankResult:
-    """Cheap feature scores; ties broken by causal order. No LLM tokens."""
+    """Cheap generic feature scores; ties broken by causal order. No LLM tokens."""
     from ..agents.diagnosis_agent import get_candidate_agents
 
     scores = {layer: 0.0 for layer in LAYERS}
     gurobi_status = (state.get("gurobi_status") or "").strip().upper()
     stack = (state.get("stack_trace") or "") + "\n" + (state.get("error_info") or "")
     stack_l = stack.lower()
-    me_text = _text_blob(state.get("model_expert_output"))
-    code_text = state.get("python_code") or ""
-    force_zero = has_force_zero_sea_smell(me_text) or has_force_zero_sea_smell(code_text)
 
-    # Status prior: tip gets +3, second +1 — but do not let CRASH prior
-    # overpower force-zero / WRONG_OBJ modeling evidence (below).
+    # Status prior: tip gets +3, second +2, third +1.
     prior = get_candidate_agents(gurobi_status)
     for i, layer in enumerate(prior):
         scores[layer] = scores.get(layer, 0.0) + max(0.0, 3.0 - i)
 
-    # Traceback / error mentions (weak signal; overridden by force-zero)
+    # Generic traceback / error surface mentions
     mention_map = {
         "python_developer": (
             "traceback", "syntaxerror", "nameerror", "typeerror", "keyerror",
-            "attributeerror", "python_developer", "gurobipy", "line ",
+            "attributeerror", "python_developer", "pywraplp", "ortools", "gurobipy", "line ",
         ),
         "model_expert": (
             "model_expert", "constraint", "infeasible", "unbounded",
@@ -208,24 +163,6 @@ def _heuristic_rank(state: dict) -> RankResult:
     if not state.get("data_engineer_output") and not state.get("data_access_guide"):
         scores["data_engineer"] += 2.0
 
-    # Modeling keywords in ME output
-    me_l = me_text.lower()
-    for kw in ("y_in", "y_out", "sea", "force", "zero"):
-        if kw in me_l:
-            scores["model_expert"] += 0.5
-
-    # Force-zero / empty-sea plant smell → tip ME (traceback ≠ root)
-    if force_zero:
-        scores["model_expert"] += 6.0
-        # Downweight PD traceback-as-oracle when the plant is in ME/code.
-        scores["python_developer"] -= 2.0
-
-    # OPTIMAL / WRONG_OBJ: prefer formulation over crash locus
-    if gurobi_status in ("OPTIMAL", "SUBOPTIMAL") or (
-        not gurobi_status and "gap" in stack_l
-    ):
-        scores["model_expert"] += 1.5
-
     # Stable sort: higher score first; ties → causal order
     causal_index = {layer: i for i, layer in enumerate(LAYERS)}
     ranked = sorted(
@@ -235,45 +172,31 @@ def _heuristic_rank(state: dict) -> RankResult:
     rationale = (
         "heuristic scores="
         + json.dumps({k: round(v, 2) for k, v in scores.items()}, ensure_ascii=False)
-        + ("; force_zero_sea_smell=1" if force_zero else "")
     )
     return RankResult(
         rank=list(ranked),
         method="heuristic",
         rationale=rationale,
-        raw={"scores": scores, "prior": prior, "force_zero_sea_smell": force_zero},
+        raw={"scores": scores, "prior": prior},
     )
 
 
 def _llm_rank(state: dict, *, method_label: str = "llm_rank") -> RankResult:
-    """One LLM call → ordered list only (same evidence budget as adversarial)."""
+    """One LLM call → ordered list only (exact same evidence budget as baselines)."""
     start = time.time()
     tokens = 0
     # Lazy import to avoid circular imports at module load.
-    from ..agents.diagnosis_agent import _build_diagnosis_context
+    from ..agents.diagnosis_agent import (
+        _build_diagnosis_context,
+        _evidence_format_kwargs,
+    )
 
     context = _build_diagnosis_context(state)
     gurobi_status = state.get("gurobi_status", "")
     candidate_agents = list(LAYERS)
 
-    def _escape_braces(s: str) -> str:
-        return s.replace("{", "{{").replace("}", "}}")
-
     task = LAYER_RANK_PROMPT.format(
-        gurobi_status=gurobi_status,
-        stack_trace=state.get("stack_trace", "Not available"),
-        error_location=_escape_braces(
-            json.dumps(context.get("error_location", {}), ensure_ascii=False, indent=2)
-        ),
-        python_code=context.get("agent_outputs", {}).get("python_developer", "Not available"),
-        model_expert_output=context.get("agent_outputs", {}).get("model_expert", "Not available"),
-        data_access_guide=_escape_braces(
-            json.dumps(context.get("data_access_guide", {}), ensure_ascii=False, indent=2)
-        ),
-        error_key_analysis=_escape_braces(
-            json.dumps(context.get("error_key_analysis", {}), ensure_ascii=False, indent=2)
-        ),
-        candidate_agents=candidate_agents,
+        **_evidence_format_kwargs(state, context, gurobi_status, candidate_agents)
     )
 
     provider = state.get("provider") or DEFAULT_PROVIDER

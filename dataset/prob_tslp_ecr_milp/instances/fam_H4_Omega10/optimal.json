@@ -1,0 +1,78 @@
+{
+  "status": "Optimal",
+  "objective": 3649201.077747452,
+  "solver": "ortools_HIGHS_MILP_DEP",
+  "solve_time_sec": 10.834,
+  "cost_breakdown": {
+    "sea": 413978.96,
+    "rail_fixed": 253454.44,
+    "land": 2289584.674,
+    "hold": 395470.3038,
+    "lease": 296712.7,
+    "shortage": 0.0,
+    "overflow": 0.0
+  },
+  "expected_teu": {
+    "rail": 3105.25,
+    "road": 122.03,
+    "lease": 148.36,
+    "shortage": 0.0,
+    "overflow": 0.0
+  },
+  "first_stage": {
+    "y_in": {
+      "dalian_2": 127.3286,
+      "dalian_3": 178.9396,
+      "dalian_4": 61.2055
+    },
+    "y_out": {
+      "dalian_1": 50.0,
+      "dalian_2": 50.0,
+      "dalian_3": 50.0,
+      "dalian_4": 50.0
+    },
+    "y_in_total": 367.47,
+    "y_out_total": 200.0,
+    "z_rail_booked_count": 12,
+    "z_rail_total_binary": 162,
+    "z_rail_booked": [
+      "anshan->shenyang@t1",
+      "dalian->changchun@t1",
+      "dalian->shenyang@t1",
+      "dalian->shenyang@t2",
+      "dalian->shenyang@t3",
+      "dandong->changchun@t1",
+      "dandong->changchun@t3",
+      "dandong->harbin@t1",
+      "jilin->harbin@t1",
+      "tonghua->harbin@t2",
+      "tonghua->jilin@t3",
+      "yingkou->shenyang@t1"
+    ]
+  },
+  "num_variables": 5390,
+  "num_binary": 162,
+  "num_constraints": 2082,
+  "meta": {
+    "problem": "tslp_ecr_milp",
+    "formulation": "two_stage_MILP_DEP_M1_M2",
+    "variable_domain": "mixed_integer_stage1_rail_binary_continuous_TEU",
+    "uncertainty": "export_demand_eta_omega",
+    "supply": "exogenous_deterministic_xi",
+    "instance": {
+      "profile": "stochastic_hl",
+      "T": 4,
+      "sdr": 1.0,
+      "lease_mult": 1.0,
+      "seed": 7,
+      "n_nodes": 9,
+      "n_arcs": 108,
+      "tot_xi": 6149.060465116279,
+      "tot_eta_bar": 6610.24
+    },
+    "n_scenarios": 10,
+    "admissible_departure_rule": "t + transit_time <= H",
+    "demand_scale": 1.15,
+    "solver": "ortools_HIGHS"
+  }
+}

@@ -2,15 +2,15 @@ Rank the three pipeline layers by how likely each is the **root-cause** of the c
 
 ## Observable Status
 
-**Gurobi Status**: `{gurobi_status}`
+**Solver Status**: `{gurobi_status}`
 
-| gurobi_status | Status | Description |
+| solver_status | Status | Description |
 |---------------|--------|-------------|
 | `""` | CRASH | Code never reached the solver |
 | `OPTIMAL` | WRONG_OBJ | Solver found a solution but objective gap exceeds threshold |
 | `INFEASIBLE` | INFEASIBLE | Model has no feasible solution |
 | `UNBOUNDED` | UNBOUNDED | Model is unbounded |
-| `ERROR` | SOLVER_ERROR | Gurobi internal error |
+| `ERROR` | SOLVER_ERROR | Solver internal error or model invalid |
 
 ---
 
@@ -26,7 +26,12 @@ Rank the three pipeline layers by how likely each is the **root-cause** of the c
 {model_expert_output}
 ```
 
-### Data Access Guide (DataEngineer)
+### Parameter-to-Source Mapping (DataEngineer)
+```json
+{data_engineer_mapping}
+```
+
+### Data Access Guide (Physical Catalog)
 ```json
 {data_access_guide}
 ```
@@ -52,14 +57,14 @@ Rank the three pipeline layers by how likely each is the **root-cause** of the c
 
 ## Origin Tracing Checklist
 
-Use the same layered checklist as diagnosis: CRASH → data/model/code; WRONG_OBJ / INFEASIBLE / UNBOUNDED → prefer formulation gaps before code translation before data values.
+Inspect concrete evidence across all three layers symmetrically (`data_engineer`, `model_expert`, `python_developer`) and rank them by **causal origin**, not merely by which layer threw the last exception.
 
-**Hard rules (do not violate):**
+**Diagnostic rules:**
 
-1. **Symptom locus ≠ root cause.** A Python `Traceback`, `NameError`, `KeyError`, or crash line in `python_code` is often a *downstream symptom* of a bad model/data contract. Do **not** tip `python_developer` solely because the stack names a Python file.
-2. **Force-zero / empty-sea smell → prefer `model_expert`.** If ModelExpert constraints or Python code force sea repositioning to zero (`y_in[·]=0` and/or `y_out[·]=0`, names like `Force_Zero`, `Injected_Force_Zero`, `force_zero_yin` / `force_zero_yout`), tip **`model_expert` first** — even under CRASH or OPTIMAL-with-gap. That is a formulation fault, not a coding typo.
-3. **OPTIMAL / WRONG_OBJ** (solver ran, large objective gap): prefer formulation (`model_expert`) before translation (`python_developer`) before data values, unless clear evidence the wrong objective/constraints exist only in code and not in the model JSON.
-4. Rank by **causal origin**, not by who last touched the failing line.
+1. **Symptom locus ≠ root cause.** A Python `Traceback`, `NameError`, `KeyError`, or crash line in `python_code` can be either a genuine coding bug (`python_developer`) or a downstream symptom of a broken upstream contract (`data_engineer` or `model_expert`). Check whether the offending variable/key/constraint matches the upstream artifacts before blaming `python_developer`.
+2. **Audit data provenance (`data_engineer`).** Check the **Parameter-to-Source Mapping (DataEngineer)** against the **Data Access Guide**: does each parameter's `source` path semantically match its `symbol` and `description` (e.g., demand parameters mapped to demand tables, supply to supply, cost to cost, capacity to capacity)? If a parameter is bound to a semantically mismatched physical source or nonexistent key, rank **`data_engineer` first**.
+3. **Audit mathematical formulation (`model_expert`).** Check **Model Definition (ModelExpert)** for missing constraint families, contradictory or overly restrictive constraints (e.g., constraints that unnecessarily fix operational decision variables to zero or conflict with required bounds/floors), or wrong objective terms/direction. If such a mathematical defect appears in the model JSON, rank **`model_expert` first**.
+4. **Audit code translation (`python_developer`).** Compare **Python Code** against **Model Definition** line by line: if the mathematical model and data mapping are sound, but the code drops/comments out constraints, mis-translates expressions/indices/binary variable types, or contains Python/OR-Tools API bugs, rank **`python_developer` first**.
 
 ---
 

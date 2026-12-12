@@ -1,7 +1,6 @@
-"""Tests for symptom-scoped ME-clear / reopen policy (principled D)."""
+"""Tests for plant-agnostic symptom-scoped clear / reopen policy."""
 
 from fsm_stackelberg.game.clear_policy import (
-    layer_has_unresolved_formulation_evidence,
     reopen_symptom_scoped_deflects,
     symptom_fingerprint,
 )
@@ -16,7 +15,7 @@ def _state(**kwargs):
         "model_expert_output": {
             "constraints": [
                 {
-                    "name": "Injected_Force_Zero_Sea_Reposition",
+                    "name": "Sea_Repositioning_Zero_Limit",
                     "expression": "(= y_in 0)",
                 }
             ]
@@ -41,18 +40,8 @@ def test_symptom_fingerprint_changes_with_status():
     assert symptom_fingerprint(s1) != symptom_fingerprint(s2)
 
 
-def test_formulation_evidence_from_force_zero_name():
-    assert layer_has_unresolved_formulation_evidence(_state(), "model_expert")
-    assert not layer_has_unresolved_formulation_evidence(_state(), "python_developer")
-    clean = _state(
-        model_expert_output={"constraints": [{"name": "balance", "expression": "x"}]},
-        python_code="model.addVar()",
-    )
-    assert not layer_has_unresolved_formulation_evidence(clean, "model_expert")
-
-
-def test_same_symptom_does_not_reopen_me():
-    """v3 step mid-flight: ME deflect under KeyError; immediate re-entry same fp."""
+def test_same_symptom_does_not_reopen_deflected_layer():
+    """Deflect under KeyError stays cleared while symptom fingerprint is unchanged."""
     state = _state()
     fp = symptom_fingerprint(state)
     log = [
@@ -69,8 +58,8 @@ def test_same_symptom_does_not_reopen_me():
     assert cleared == ["model_expert"]
 
 
-def test_v3_pattern_reopens_me_when_symptom_changes():
-    """KeyError deflect → PD fix → INFEASIBLE: reopen ME while plant smell remains."""
+def test_symptom_change_reopens_deflect_but_keeps_overturned_comply():
+    """KeyError deflect → PD fix → INFEASIBLE: reopen deflected layer, keep comply clear."""
     keyerror_state = _state()
     fp_key = symptom_fingerprint(keyerror_state)
     log = [
@@ -110,12 +99,12 @@ def test_v3_pattern_reopens_me_when_symptom_changes():
     assert "python_developer" in cleared  # comply overturn stays cleared
 
 
-def test_no_reopen_without_formulation_evidence():
-    """If ME already stripped, symptom change alone does not reopen."""
+def test_reopen_is_plant_agnostic_across_all_layers():
+    """Deflected data_engineer also reopens when failure surface changes."""
     key_fp = symptom_fingerprint(_state())
     log = [
         make_refutation_entry(
-            layer="model_expert",
+            layer="data_engineer",
             action="deflect",
             error_resolved=False,
             re_solve_strict_success=False,
@@ -123,12 +112,12 @@ def test_no_reopen_without_formulation_evidence():
             symptom_fingerprint=key_fp,
         )
     ]
-    stripped = _state(
+    opt_gap_state = _state(
         error_category="optimization",
-        gurobi_status="INFEASIBLE",
-        error_info='{"error_type": "OptimizationError"}',
+        gurobi_status="OPTIMAL",
+        error_info='{"error_type": "GapError"}',
         model_expert_output={"constraints": [{"name": "balance"}]},
         python_code="model.optimize()",
     )
-    cleared = reopen_symptom_scoped_deflects(["model_expert"], log, stripped)
-    assert cleared == ["model_expert"]
+    cleared = reopen_symptom_scoped_deflects(["data_engineer"], log, opt_gap_state)
+    assert cleared == []

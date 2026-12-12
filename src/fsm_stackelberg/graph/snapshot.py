@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any, Dict, Literal, Optional, Tuple
 
@@ -29,6 +30,58 @@ from ..schemas import DataEngineerOutput, ModelExpertOutput
 from ..utils.run_log import _jsonable, get_git_commit, utc_now_iso
 
 logger = logging.getLogger(__name__)
+
+# Legacy frozen snapshots written before constraint-name de-leaking carry
+# explicit ``Injected_Force_Zero*`` / ``ForceZero*`` labels in ME JSON,
+# Python code comments/Gurobi constraint names, and output_history.
+# Scrubbing them on load keeps old snapshots reusable with zero label leakage.
+_LEGACY_PLANT_REPLACEMENTS: Tuple[Tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"Injected_Force_Zero_Sea_Reposition", re.IGNORECASE), "Sea_Repositioning_Zero_Limit"),
+    (re.compile(r"Injected_Force_Zero", re.IGNORECASE), "Sea_Repositioning_Zero_Limit"),
+    (re.compile(r"Force_Zero_Sea_Reposition", re.IGNORECASE), "Sea_Repositioning_Zero_Limit"),
+    (re.compile(r"Force_Zero_Sea", re.IGNORECASE), "Sea_Repositioning_Zero_Limit"),
+    (re.compile(r"Force_Zero_", re.IGNORECASE), "SeaReposZero_"),
+    (re.compile(r"ForceZero_", re.IGNORECASE), "SeaReposZero_"),
+    (re.compile(r"ForceZero", re.IGNORECASE), "SeaReposZero"),
+    (
+        re.compile(r"Force all stage-1 sea repositioning", re.IGNORECASE),
+        "Restrict stage-1 sea repositioning",
+    ),
+)
+
+_SANITIZED_STATE_KEYS = (
+    "model_expert_output",
+    "python_code",
+    "output_history",
+    "error_info",
+    "stack_trace",
+)
+
+
+def _scrub_legacy_text(text: str) -> str:
+    out = text
+    for pattern, repl in _LEGACY_PLANT_REPLACEMENTS:
+        out = pattern.sub(repl, out)
+    return out
+
+
+def _scrub_legacy_obj(value: Any) -> Any:
+    if isinstance(value, str):
+        return _scrub_legacy_text(value)
+    if isinstance(value, list):
+        return [_scrub_legacy_obj(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _scrub_legacy_obj(v) for k, v in value.items()}
+    return value
+
+
+def sanitize_legacy_plant_labels(state: Dict[str, Any]) -> Dict[str, Any]:
+    """Return a copy of raw snapshot state with legacy plant-giveaway tokens scrubbed."""
+    cleaned = dict(state)
+    for key in _SANITIZED_STATE_KEYS:
+        if key in cleaned and cleaned[key] is not None:
+            cleaned[key] = _scrub_legacy_obj(cleaned[key])
+    return cleaned
 
 SNAPSHOT_STATE_FILE = "snapshot_state.json"
 SNAPSHOT_MANIFEST_FILE = "snapshot_manifest.json"
@@ -141,7 +194,7 @@ def read_snapshot_manifest(snapshot_dir: str) -> Dict[str, Any]:
 
 def _restore_state(snapshot_state: Dict[str, Any]) -> Dict[str, Any]:
     """Rebuild runtime objects the JSON dump cannot carry."""
-    state = dict(snapshot_state)
+    state = sanitize_legacy_plant_labels(snapshot_state)
 
     de = state.get("data_engineer_output")
     if isinstance(de, dict):

@@ -23,15 +23,15 @@ you would not be diagnosing again.
 
 ## Observable Status
 
-**Gurobi Status**: `{gurobi_status}`
+**Solver Status**: `{gurobi_status}`
 
-| gurobi_status | Status | Description |
+| solver_status | Status | Description |
 |---------------|--------|-------------|
 | `""` | CRASH | Code never reached the solver |
 | `OPTIMAL` | WRONG_OBJ | Solver found a solution but objective gap exceeds threshold |
 | `INFEASIBLE` | INFEASIBLE | Model has no feasible solution |
 | `UNBOUNDED` | UNBOUNDED | Model is unbounded |
-| `ERROR` | SOLVER_ERROR | Gurobi internal error |
+| `ERROR` | SOLVER_ERROR | Solver internal error or model invalid |
 
 ## Candidate Layers
 
@@ -49,7 +49,12 @@ you would not be diagnosing again.
 {model_expert_output}
 ```
 
-### Data Access Guide (DataEngineer)
+### Parameter-to-Source Mapping (DataEngineer)
+```json
+{data_engineer_mapping}
+```
+
+### Data Access Guide (Physical Catalog)
 ```json
 {data_access_guide}
 ```
