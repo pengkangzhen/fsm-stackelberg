@@ -16,12 +16,14 @@ Flow variables \(x_{ij\kappa,t}^\omega\ge 0\) exist **only** for periods \(t\in\
 
 ## Inventory balance (for every \(\omega\in\Omega, t\in\mathcal{T}\))
 
-- **Hub (\(i\in\mathcal{H}^{\mathrm{hub}}\)):**
-  \(I_{i,t}^\omega = I_{i,t-1}^\omega + \xi_{i,t} + r_{i,t}^\omega + u_{i,t}^\omega + y_{i,t}^{\mathrm{in}} - y_{i,t}^{\mathrm{out}} + \mathrm{In}_{i,t}^\omega - \mathrm{Out}_{i,t}^\omega - \eta_{i,t}^\omega - s_{i,t}^\omega\)
-- **Spoke (\(i\in\mathcal{H}^{\mathrm{spoke}}\)):**
-  \(I_{i,t}^\omega = I_{i,t-1}^\omega + \xi_{i,t} + E_{i,t} + r_{i,t}^\omega + u_{i,t}^\omega + \mathrm{In}_{i,t}^\omega - \mathrm{Out}_{i,t}^\omega - \eta_{i,t}^\omega - s_{i,t}^\omega\)
-- **Dry port (\(j\in\mathcal{L}\)):**
-  \(I_{j,t}^\omega = I_{j,t-1}^\omega + \xi_{j,t} + r_{j,t}^\omega + u_{j,t}^\omega + \mathrm{In}_{j,t}^\omega - \mathrm{Out}_{j,t}^\omega - \eta_{j,t}^\omega - s_{j,t}^\omega\)
+**CRITICAL (transit-time lag):** Always write the lagged arrival time \(t-\tau_{in\kappa}\) explicitly inside every inventory balance expression (never simplify to \(x_{in\kappa,t}^\omega\)):
+
+- **Hub (\(h\in\mathcal{H}^{\mathrm{hub}}\)):**
+  \(I_{h,t}^\omega = I_{h,t-1}^\omega + \xi_{h,t} + r_{h,t}^\omega + u_{h,t}^\omega + y_{h,t}^{\mathrm{in}} - y_{h,t}^{\mathrm{out}} + \sum_{(i,h,\kappa):\,t-\tau_{ih\kappa}\in\mathcal{T}} x_{ih\kappa,\,t-\tau_{ih\kappa}}^\omega - \sum_{(h,j,\kappa):\,t+\tau_{hj\kappa}\le H} x_{hj\kappa,t}^\omega - \eta_{h,t}^\omega - s_{h,t}^\omega\)
+- **Spoke (\(p\in\mathcal{H}^{\mathrm{spoke}}\)):**
+  \(I_{p,t}^\omega = I_{p,t-1}^\omega + \xi_{p,t} + E_{p,t} + r_{p,t}^\omega + u_{p,t}^\omega + \sum_{(i,p,\kappa):\,t-\tau_{ip\kappa}\in\mathcal{T}} x_{ip\kappa,\,t-\tau_{ip\kappa}}^\omega - \sum_{(p,j,\kappa):\,t+\tau_{pj\kappa}\le H} x_{pj\kappa,t}^\omega - \eta_{p,t}^\omega - s_{p,t}^\omega\)
+- **Dry port (\(d\in\mathcal{L}\)):**
+  \(I_{d,t}^\omega = I_{d,t-1}^\omega + \xi_{d,t} + r_{d,t}^\omega + u_{d,t}^\omega + \sum_{(i,d,\kappa):\,t-\tau_{id\kappa}\in\mathcal{T}} x_{id\kappa,\,t-\tau_{id\kappa}}^\omega - \sum_{(d,j,\kappa):\,t+\tau_{dj\kappa}\le H} x_{dj\kappa,t}^\omega - \eta_{d,t}^\omega - s_{d,t}^\omega\)
 
 with \(I_{n,0}^\omega = I_{n,0}\) fixed at the start of the window.
 

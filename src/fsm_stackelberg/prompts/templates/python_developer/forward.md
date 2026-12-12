@@ -29,8 +29,10 @@ Write a single Python function `def optimize(data) -> dict` that faithfully impl
 ## Data Access Contract
 
 The authoritative resolved JSON guide is keyed by the exact DE symbol in
-`sets`, `parameters`, or `derived_parameters`. The physical schema text that
-follows it is supplementary context, not a symbol-to-key mapping.
+`sets`, `parameters`, or `derived_parameters`. The physical schema text and
+`domain_knowledge` are supplementary context only — NEVER override a symbol's
+`access_pattern` from the resolved `data_access_guide` with a different table
+or field name mentioned in `domain_knowledge`.
 
 ### Access Rules
 
