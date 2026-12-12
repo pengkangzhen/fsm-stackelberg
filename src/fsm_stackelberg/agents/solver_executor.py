@@ -539,9 +539,11 @@ def solver_executor_node(state: Dict) -> Dict:
     if not stack_trace and exec_report.get("diagnosis_required"):
         result_summary = exec_report.get("result") or {}
         stack_trace = json.dumps({
-            "gurobi_status": exec_report.get("gurobi_status"),
+            "solver_status": exec_report.get("gurobi_status"),
             "objective_value": result_summary.get("objective_value"),
-            "variable_count": len(result_summary.get("variables") or {}),
+            "num_variables": structure.get("cols"),
+            "num_constraints": structure.get("rows"),
+            "variable_family_count": len(result_summary.get("variables") or {}),
         }, ensure_ascii=False, default=str)
 
     return {
