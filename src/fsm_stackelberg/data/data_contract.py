@@ -523,9 +523,12 @@ def validate_data_engineer_output(
                     )
                 )
 
-    all_symbols = seen_parameter_symbols | {
-        item.symbol for item in model_inputs.derived_parameters
-    }
+    all_symbols = (
+        seen_parameter_symbols
+        | {item.symbol for item in model_inputs.derived_parameters}
+        | {item.symbol for item in model_inputs.sets}
+        | {item.source for item in model_inputs.sets if item.source}
+    )
     for position, derived in enumerate(model_inputs.derived_parameters):
         location = f"model_inputs.derived_parameters[{position}]"
         if not derived.derivation_logic.strip():

@@ -265,13 +265,14 @@ def _de_swap_demand_supply_source(state: Dict[str, Any]) -> Dict[str, Any]:
         src_s,
         src_d,
     )
-    return {
+    updated = {
         **state,
         "data_engineer_output": new_de,
         "fault_plant_id": "de_swap_demand_supply_source",
         "fault_injected": True,
         "true_root_cause": state.get("true_root_cause") or "data_engineer",
     }
+    return _strip_recovery_context(updated)
 
 
 def _pd_comment_out_balance(state: Dict[str, Any]) -> Dict[str, Any]:
