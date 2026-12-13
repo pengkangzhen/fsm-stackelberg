@@ -134,6 +134,12 @@ def load_cell_summary(run_dir: Path, snap_path: Path) -> dict | None:
     total = int(cost.get("total_tokens") or 0)
     pt = int(cost.get("prompt_tokens") or 0)
     ct = int(cost.get("completion_tokens") or 0)
+    loop_tokens = max(0, total - forward)
+
+    # Guard against transient API/infra crashes that wrote a 0-token manifest
+    # without running any diagnosis-repair loop.
+    if loop_tokens == 0 and not practical:
+        return None
 
     rank_top = None
     diag_r1 = run_dir / "artifacts" / "diagnosis_r1.json"
@@ -150,7 +156,7 @@ def load_cell_summary(run_dir: Path, snap_path: Path) -> dict | None:
         "verified": bool(ep.get("verified_attribution_hit")) and practical,
         "ssr": practical,
         "gap_percent": gap,
-        "loop_tokens": max(0, total - forward),
+        "loop_tokens": loop_tokens,
         "est_cny": round(est_cny(pt, ct), 4),
     }
 
@@ -301,7 +307,14 @@ def main() -> None:
             with lock:
                 for sk in state["usable_seeds"]:
                     done_arms = state["cells"].get(sk, {})
-                    if any(a not in done_arms for a in arms):
+                    if any(
+                        a not in done_arms
+                        or (
+                            done_arms[a].get("loop_tokens", 0) == 0
+                            and not done_arms[a].get("ssr")
+                        )
+                        for a in arms
+                    ):
                         need_arms_seeds.append(int(sk[1:]))
 
             while len(inflight) < args.workers and spend < args.max_spend_cny:
