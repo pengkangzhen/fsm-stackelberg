@@ -4,6 +4,8 @@ Rank the three pipeline layers by how likely each is the **root-cause** of the c
 
 **Solver Status**: `{gurobi_status}`
 
+(You are in the diagnosis loop, so the solver either failed or produced a suboptimal result.)
+
 | solver_status | Status | Description |
 |---------------|--------|-------------|
 | `""` | CRASH | Code never reached the solver |
@@ -57,14 +59,54 @@ Rank the three pipeline layers by how likely each is the **root-cause** of the c
 
 ## Origin Tracing Checklist
 
-Inspect concrete evidence across all three layers symmetrically (`data_engineer`, `model_expert`, `python_developer`) and rank them by **causal origin**, not merely by which layer threw the last exception.
+Identify the observable status above, then follow the corresponding checklist symmetrically across all three layers (`data_engineer`, `model_expert`, `python_developer`). Rank the layer with a concrete causal defect first, followed by the remaining two layers in order of plausibility.
 
-**Diagnostic rules:**
+### CRASH (solver not reached)
 
-1. **Symptom locus ≠ root cause.** A Python `Traceback`, `NameError`, `KeyError`, or crash line in `python_code` can be either a genuine coding bug (`python_developer`) or a downstream symptom of a broken upstream contract (`data_engineer` or `model_expert`). Check whether the offending variable/key/constraint matches the upstream artifacts before blaming `python_developer`.
-2. **Audit data provenance (`data_engineer`).** Check the **Parameter-to-Source Mapping (DataEngineer)** against the **Data Access Guide**: does each parameter's `source` path semantically match its `symbol` and `description` (e.g., demand parameters mapped to demand tables, supply to supply, cost to cost, capacity to capacity)? If a parameter is bound to a semantically mismatched physical source or nonexistent key, rank **`data_engineer` first**.
-3. **Audit mathematical formulation (`model_expert`).** Check **Model Definition (ModelExpert)** for missing constraint families, contradictory or overly restrictive constraints (e.g., constraints that unnecessarily fix operational decision variables to zero or conflict with required bounds/floors), or wrong objective terms/direction. If such a mathematical defect appears in the model JSON, rank **`model_expert` first**.
-4. **Audit code translation (`python_developer`).** Compare **Python Code** against **Model Definition** line by line: if the mathematical model and data mapping are sound, but the code drops/comments out constraints, mis-translates expressions/indices/binary variable types, or contains Python/OR-Tools API bugs, rank **`python_developer` first**.
+1. **[DataEngineer]** Does the traceback show a data access or parsing error? Does `data_access_guide` or `data_engineer_mapping` have missing/wrong keys or bindings? → rank **data_engineer** first
+2. **[ModelExpert]** Does the code reference variables, indices, or parameters that do NOT exist in `model_expert_output`? (e.g., code uses `x[i,j]` but model defines `x[i,j,t]`) → rank **model_expert** first
+3. **[PythonDeveloper]** Is the code itself wrong? (syntax, wrong OR-Tools `pywraplp` API, wrong loop structure, wrong dictionary key format) → rank **python_developer** first
+
+### WRONG_OBJ (OPTIMAL but gap too large)
+
+Check all three layers for concrete defects; rank the upstream layer whose artifact is actually wrong first:
+
+1. **[DataEngineer]** Inspect **Parameter-to-Source Mapping** against **Data Access Guide**:
+   - Does every parameter's `source` path semantically match its `symbol` and `description` (e.g., demand mapped to demand, supply to supply, cost to cost)?
+   - Semantic source mismatch or wrong binding → rank **data_engineer** first
+2. **[ModelExpert]** Inspect `model_expert_output`:
+   - Are all expected variable families, objective terms, and constraint families present?
+   - Are there contradictory or overly restrictive constraints (e.g., pinning operational flows to zero)?
+   - Formulation defect → rank **model_expert** first
+3. **[PythonDeveloper]** Compare `model_expert_output` against the Python code line by line:
+   - Is every decision variable and constraint implemented (not dropped or commented out)?
+   - Are coefficients and indices translated accurately?
+   - Code divergence → rank **python_developer** first
+
+### INFEASIBLE
+
+1. **[DataEngineer]** Check **Parameter-to-Source Mapping** for semantically mismatched sources (e.g., a parameter bound to an unintended physical table or field) or contradictory data bindings → rank **data_engineer** first
+2. **[ModelExpert]** Check if the formulation has contradictory/overly restrictive constraints or missing necessary constraints (flow conservation, demand satisfaction, supply limits, capacity bounds, inventory balance) → rank **model_expert** first
+3. **[PythonDeveloper]** Check if constraints are correctly translated to OR-Tools (wrong sense `<=` vs `>=`, wrong summation range, dropped/commented-out lines) → rank **python_developer** first
+
+### UNBOUNDED
+
+1. **[ModelExpert]** Are variable bounds and capacity constraints specified in the model? → rank **model_expert** first
+2. **[PythonDeveloper]** Are bounds correctly applied in the OR-Tools code? → rank **python_developer** first
+
+---
+
+## Decision Rules
+
+| Evidence | Top-Ranked Agent |
+|----------|------------------|
+| Code references variable/index NOT in model_expert_output | model_expert |
+| model_expert_output missing expected variable family or constraint family | model_expert |
+| model_expert_output missing objective cost term | model_expert |
+| Model is complete but code implementation diverges | python_developer |
+| Syntax error or wrong OR-Tools API usage | python_developer |
+| Data access guide or parameter-to-source mapping has wrong/missing keys or bindings | data_engineer |
+| LaTeX symbol used as dictionary key in code | model_expert (model used symbol instead of source key) |
 
 ---
 

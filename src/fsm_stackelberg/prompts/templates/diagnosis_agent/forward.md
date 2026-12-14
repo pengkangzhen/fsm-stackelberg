@@ -85,14 +85,14 @@ Check all three layers for concrete defects; blame the upstream layer whose arti
 
 ### INFEASIBLE
 
-1. **[DataEngineer]** Check **Parameter-to-Source Mapping** for semantically mismatched sources (e.g., swapped demand/supply tables) or contradictory data bindings → **data_engineer**
+1. **[DataEngineer]** Check **Parameter-to-Source Mapping** for semantically mismatched sources (e.g., a parameter bound to an unintended physical table or field) or contradictory data bindings → **data_engineer**
 2. **[ModelExpert]** Check if the formulation has contradictory/overly restrictive constraints or missing necessary constraints (flow conservation, demand satisfaction, supply limits, capacity bounds, inventory balance) → **model_expert**
 3. **[PythonDeveloper]** Check if constraints are correctly translated to OR-Tools (wrong sense `<=` vs `>=`, wrong summation range, dropped/commented-out lines) → **python_developer**
 
 ### UNBOUNDED
 
 1. **[ModelExpert]** Are variable bounds and capacity constraints specified in the model? → **model_expert**
-2. **[PythonDeveloper]** Are bounds correctly applied in the Gurobi code? → **python_developer**
+2. **[PythonDeveloper]** Are bounds correctly applied in the OR-Tools code? → **python_developer**
 
 ---
 
@@ -104,8 +104,8 @@ Check all three layers for concrete defects; blame the upstream layer whose arti
 | model_expert_output missing expected variable family or constraint family | model_expert |
 | model_expert_output missing objective cost term | model_expert |
 | Model is complete but code implementation diverges | python_developer |
-| Syntax error or wrong Gurobi API usage | python_developer |
-| Data access guide has wrong/missing keys or values | data_engineer |
+| Syntax error or wrong OR-Tools API usage | python_developer |
+| Data access guide or parameter-to-source mapping has wrong/missing keys or bindings | data_engineer |
 | LaTeX symbol used as dictionary key in code | model_expert (model used symbol instead of source key) |
 
 ---
