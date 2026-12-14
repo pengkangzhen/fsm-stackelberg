@@ -115,12 +115,17 @@ ARM_ARGS = {
 }
 
 
-def results_root(prob_name: str) -> Path:
+def results_root(
+    prob_name: str,
+    provider: str = "DeepSeek",
+    model: str = "deepseek-flash",
+) -> Path:
+    model_tag = model.replace("/", "-").replace(":", "-")
     return (
         REPO
         / "results"
         / "mako"
-        / "DeepSeek_deepseek-flash"
+        / f"{provider}_{model_tag}"
         / f"{DATASET}_k3"
         / prob_name
     )
@@ -132,7 +137,11 @@ def snapshot_dir(plant: str, prob_name: str, seed: int) -> Path:
     return SNAPSHOTS / f"{prob_name}_{plant}_s{seed}"
 
 
-def base_cmd(prob_name: str) -> list[str]:
+def base_cmd(
+    prob_name: str,
+    provider: str = "DeepSeek",
+    model: str = "deepseek-flash",
+) -> list[str]:
     return [
         sys.executable,
         "-u",
@@ -143,9 +152,9 @@ def base_cmd(prob_name: str) -> list[str]:
         "--prob_name",
         prob_name,
         "--provider",
-        "DeepSeek",
+        provider,
         "--model",
-        "deepseek-flash",
+        model,
         "--knowledge",
         "progressive",
         "--max_retries",
@@ -231,11 +240,14 @@ def run_subprocess(
     extra_args: list[str],
     log_path: Path,
     *,
+    provider: str = "DeepSeek",
+    model: str = "deepseek-flash",
     peak_policy: str = "wait",
 ) -> tuple[int, float]:
-    wait_for_deepseek_offpeak(policy=peak_policy)
+    if provider.strip().lower() == "deepseek":
+        wait_for_deepseek_offpeak(policy=peak_policy)
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [*base_cmd(prob_name), *extra_args]
+    cmd = [*base_cmd(prob_name, provider=provider, model=model), *extra_args]
     env = {**os.environ, "MAKO_RESULT_SUFFIX": suffix}
     t0 = time.time()
     with log_path.open("w", encoding="utf-8") as fh:
@@ -254,6 +266,8 @@ def main() -> None:
     ap.add_argument("--plant", required=True)
     ap.add_argument("--short", required=True)
     ap.add_argument("--prob_name", default="smoke_H4_Omega5")
+    ap.add_argument("--provider", default="DeepSeek")
+    ap.add_argument("--model", default="deepseek-flash")
     ap.add_argument("--seed_start", type=int, default=1)
     ap.add_argument("--seed_max", type=int, default=40)
     ap.add_argument("--target_usable", type=int, default=5)
@@ -303,8 +317,12 @@ def main() -> None:
                 freeze_suffix,
                 ["--inject", args.plant, "--snapshot_dir", str(snap), "--diagnosis_mode", "stackelberg"],
                 log_dir / f"{freeze_suffix}.log",
+                provider=args.provider,
+                model=args.model,
             )
-            _, _, cny = read_manifest_cost(results_root(args.prob_name) / freeze_suffix)
+            _, _, cny = read_manifest_cost(
+                results_root(args.prob_name, args.provider, args.model) / freeze_suffix
+            )
             with lock:
                 state["est_spend_cny"] = round(state["est_spend_cny"] + cny, 4)
                 if not (snap / "snapshot_state.json").exists():
@@ -323,7 +341,7 @@ def main() -> None:
                 if state["est_spend_cny"] >= args.max_spend_cny:
                     return "budget_cap"
             suffix = f"{args.prefix}_{args.short}_{arm}_s{seed}"
-            run_dir = results_root(args.prob_name) / suffix
+            run_dir = results_root(args.prob_name, args.provider, args.model) / suffix
             summary = load_cell_summary(run_dir, snap)
             skipped = summary is not None
             dur = 0.0
@@ -331,7 +349,14 @@ def main() -> None:
                 extra = ["--resume_from", str(snap), *ARM_ARGS[arm]]
                 if arm == "random":
                     extra.extend(["--probe_seed", str(seed)])
-                rc, dur = run_subprocess(args.prob_name, suffix, extra, log_dir / f"{suffix}.log")
+                rc, dur = run_subprocess(
+                    args.prob_name,
+                    suffix,
+                    extra,
+                    log_dir / f"{suffix}.log",
+                    provider=args.provider,
+                    model=args.model,
+                )
                 summary = load_cell_summary(run_dir, snap)
                 if summary is None:
                     summary = {"ok": False, "rc": rc, "duration_s": dur}
@@ -361,8 +386,9 @@ def main() -> None:
         return "usable"
 
     print(
-        f"[ortools_batch] dataset={DATASET} plant={args.plant} short={args.short} "
-        f"target={args.target_usable} arms={arms} workers={args.workers} cap=¥{args.max_spend_cny:.2f}",
+        f"[ortools_batch] engine={args.provider}/{args.model} dataset={DATASET} "
+        f"plant={args.plant} short={args.short} target={args.target_usable} "
+        f"arms={arms} workers={args.workers} cap=¥{args.max_spend_cny:.2f}",
         flush=True,
     )
 
