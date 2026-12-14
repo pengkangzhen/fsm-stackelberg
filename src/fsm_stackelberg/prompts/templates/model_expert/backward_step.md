@@ -3,6 +3,9 @@ You are ModelExpert. You need to judge whether the error is caused by your model
 ## Original Problem
 {problem_description}
 
+## Loaded Domain Knowledge Modules (Authoritative Formulation Specification)
+{domain_knowledge}
+
 ## Data Engineer Output
 {data_engineer_output}
 

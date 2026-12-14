@@ -267,12 +267,21 @@ def model_expert_backward_step(state: Dict) -> Dict:
     ])
     chain = prompt | llm.with_structured_output(BackwardStepOutput, method="json_mode")
 
-    # Format the prompt
-    task = MODEL_EXPERT_BACKWARD_STEP.format(
-        problem_description=problem_description,
-        data_engineer_output=de_output_str,
-        error_info=full_error,
-        previous_output=previous_output,
+    # Format the prompt — use replace() instead of .format() because loaded
+    # domain knowledge modules may contain Python dict/set braces.
+    loaded_knowledge = (
+        state.get("loaded_knowledge")
+        or "(No domain knowledge modules loaded — rely on Original Problem and Data Engineer Output.)"
+    )
+    task = (
+        MODEL_EXPERT_BACKWARD_STEP
+        .replace("{{", "{")
+        .replace("}}", "}")
+        .replace("{problem_description}", problem_description)
+        .replace("{domain_knowledge}", loaded_knowledge)
+        .replace("{data_engineer_output}", de_output_str)
+        .replace("{error_info}", full_error)
+        .replace("{previous_output}", previous_output)
     )
 
     # Execute

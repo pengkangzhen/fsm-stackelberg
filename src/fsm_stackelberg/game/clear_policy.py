@@ -1,26 +1,73 @@
-"""Principled, plant-agnostic symptom-scoped clear / reopen policy (Stackelberg ν).
+"""Principled, plant-agnostic regime-stratified clear / reopen policy (Stackelberg ν).
 
-Deflection is **symptom-scoped**, not a permanent exoneration:
+Two orthogonal, domain-general rules govern layer clearing without ever
+inspecting plant names or fault-specific smells:
 
-- On deflect, the layer is cleared for the current surface failure so ω
-  advances without re-probe loops on the same symptom.
-- When a subsequent repair changes the surface ``symptom_fingerprint``
-  (e.g., from a downstream CRASH to INFEASIBLE or OPTIMAL-with-gap), any
-  previously *deflected* layer is reopened so it can be judged under the
-  new failure evidence.
-- Layers cleared via an overturned ``comply`` remain cleared.
+1. **Regime-stratified progression (monotone high-water mark):**
+   Failure surfaces are partially ordered by solver progress:
+     ``0: CRASH`` (syntax/execution failure before solver completion)
+     ``< 1: INFEASIBLE`` (model built, solver returned non-optimal status)
+     ``< 2: SUBOPTIMAL`` (solver returned OPTIMAL, objective gap > tolerance)
+     ``< 3: SOLVED`` (Practical Optimal).
+   When a ``comply`` repair strictly raises the episode's regime high-water
+   mark (e.g., ``CRASH → INFEASIBLE`` or ``INFEASIBLE → SUBOPTIMAL``), the
+   prior failure regime is resolved rather than overturned: ``cleared_layers``
+   resets for the new regime and causal evidence ranking may re-commit ω on
+   the new evidence. Because the high-water mark can increase at most twice
+   (``0→1→2``) and ``|cleared_layers|`` strictly increases within any fixed
+   high-water mark, termination without blame loops is guaranteed.
 
-This rule is completely plant-agnostic: it inspects no plant names or
-fault-specific smells.
+2. **Symptom-scoped deflect reopening (within a fixed high-water mark):**
+   - On ``deflect``, the layer is cleared for the current surface failure so ω
+     advances without re-probe loops on the same symptom.
+   - When a subsequent repair changes ``symptom_fingerprint`` without raising
+     the regime high-water mark, previously *deflected* layers reopen while
+     overturned ``comply`` clears stay cleared.
 """
 
 from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, List, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
+
+REGIME_CRASH = 0
+REGIME_INFEASIBLE = 1
+REGIME_SUBOPTIMAL = 2
+REGIME_SOLVED = 3
+
+
+def failure_regime(state: Dict[str, Any]) -> Tuple[int, str]:
+    """Classify the current failure state into an ordered solver-progress regime.
+
+    Returns ``(level, label)`` where strictly higher ``level`` indicates
+    strictly further progress down the execution-to-optimality pipeline.
+    """
+    exec_res = state.get("execution_result") or {}
+    if exec_res and exec_res.get("diagnosis_required") is False:
+        return REGIME_SOLVED, "SOLVED"
+
+    category = str(state.get("error_category") or "").strip().lower()
+    status = str(state.get("gurobi_status") or "").strip().upper()
+
+    if not status or category in ("syntax", "execution"):
+        return REGIME_CRASH, "CRASH"
+    if status == "OPTIMAL":
+        return REGIME_SUBOPTIMAL, "SUBOPTIMAL"
+    return REGIME_INFEASIBLE, "INFEASIBLE"
+
+
+def is_regime_progression(
+    highest_regime_level: int | None,
+    state: Dict[str, Any],
+) -> Tuple[bool, int, str]:
+    """Return ``(advanced, curr_level, curr_label)`` against the high-water mark."""
+    curr_level, curr_label = failure_regime(state)
+    if highest_regime_level is None:
+        return False, curr_level, curr_label
+    return curr_level > int(highest_regime_level), curr_level, curr_label
 
 
 def symptom_fingerprint(state: Dict[str, Any]) -> str:

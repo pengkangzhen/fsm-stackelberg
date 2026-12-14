@@ -488,13 +488,23 @@ def _stackelberg_diagnosis(
     start_time = time.time()
     metrics = {"total_tokens": 0, "duration_s": 0.0}
 
+    from ..game.clear_policy import (
+        failure_regime,
+        is_regime_progression,
+        reopen_symptom_scoped_deflects,
+        symptom_fingerprint,
+    )
+
     probe_order_mode = state.get("probe_order", "causal")
     omega_source = state.get("omega_source") or "evidence_rank"
     rank_method = state.get("rank_method") or "llm_rank"
     probe_queue = list(state.get("probe_queue") or [])
     cleared_layers = list(state.get("cleared_layers") or [])
-    inspection_policy = state.get("inspection_policy")
+    inspection_policy = (
+        dict(state["inspection_policy"]) if state.get("inspection_policy") else None
+    )
     refutation_log = list(state.get("refutation_log") or [])
+    curr_regime_level, curr_regime_label = failure_regime(state)
 
     # Syntax errors are localized to code generation — probe PD directly.
     if error_category == "syntax" or (gurobi_status == "" and error_category == "syntax"):
@@ -510,6 +520,10 @@ def _stackelberg_diagnosis(
                 "rank_rationale": "syntax errors localize to python_developer",
                 "seed": "python_developer",
                 "committed_at_round": state.get("current_round"),
+                "regime_level": curr_regime_level,
+                "regime_label": curr_regime_label,
+                "highest_regime_level": curr_regime_level,
+                "regime_transitions": [],
             }
             probe_queue = ["python_developer"]
         metrics["duration_s"] = time.time() - start_time
@@ -577,13 +591,17 @@ def _stackelberg_diagnosis(
             "prior_rotated": (
                 probe_order_mode == "causal" and omega_source == "status_prior"
             ),
+            "regime_level": curr_regime_level,
+            "regime_label": curr_regime_label,
+            "highest_regime_level": curr_regime_level,
+            "regime_transitions": [],
         }
         if rank_result is not None:
             inspection_policy["rank_raw"] = rank_result.raw
         cleared_layers = []
         logger.info(
             "DiagnosisAgent (stackelberg): committed σ omega=%s nu=%s seed=%s "
-            "probe_order=%s omega_source=%s rank=%s rank_method=%s probe_seed=%s",
+            "probe_order=%s omega_source=%s rank=%s rank_method=%s probe_seed=%s regime=%s",
             probe_queue,
             VERIFICATION_RULE,
             seed,
@@ -592,48 +610,132 @@ def _stackelberg_diagnosis(
             rank_list,
             rank_method_used,
             probe_seed,
+            curr_regime_label,
         )
     else:
         # Re-entry: previous probe was settled.
-        # - comply whose re-solve still failed → false confession (cleared)
-        # - deflect → symptom-scoped clear (advance ω); may reopen later if the
-        #   surface symptom changes while formulation evidence remains
-        #   (see game.clear_policy).
-        from ..game.clear_policy import (
-            reopen_symptom_scoped_deflects,
-            symptom_fingerprint,
-        )
-
+        # Two cases governed by the monotone regime high-water mark (clear_policy):
+        #   1. comply strictly raised the regime high-water mark (e.g.
+        #      CRASH → INFEASIBLE or INFEASIBLE → SUBOPTIMAL): log regime
+        #      progress (overturn=False), reset cleared_layers for the new
+        #      regime, and re-rank ω on the new failure evidence (causal only).
+        #   2. otherwise (same/regressed regime or deflect): clear last_agent
+        #      in the current regime (overturn=complied) and apply
+        #      symptom-scoped deflect reopening.
         last_agent = state.get("error_agent")
-        if last_agent and last_agent not in cleared_layers:
-            cleared_layers.append(last_agent)
-            complied = bool(state.get("error_resolved"))
-            action = "comply" if complied else "deflect"
-            # Re-entering diagnosis ⇒ re-solve did not reach Practical Optimal
-            # (or no re-solve on deflect).
+        complied = bool(state.get("error_resolved"))
+        prev_high = inspection_policy.get("highest_regime_level")
+        prev_label = inspection_policy.get("regime_label")
+        advanced, curr_level, curr_label = is_regime_progression(prev_high, state)
+
+        if last_agent and complied and advanced and probe_order_mode == "causal":
             entry = make_refutation_entry(
                 layer=last_agent,
-                action=action,
-                error_resolved=complied,
+                action="comply",
+                error_resolved=True,
                 re_solve_strict_success=False,
                 retry_index=int(state.get("retry_count") or 0),
-                overturn=complied,  # claimed repair but still failing
+                symptom_cleared=True,
+                overturn=False,
                 symptom_fingerprint=symptom_fingerprint(state),
             )
+            entry["regime_advanced"] = True
+            entry["from_regime"] = prev_label
+            entry["to_regime"] = curr_label
             refutation_log.append(entry)
             state["refutation_log"] = refutation_log
-            logger.info(
-                "DiagnosisAgent (stackelberg): cleared layer=%s action=%s "
-                "overturn=%s symptom=%s",
-                last_agent,
-                action,
-                entry["overturn"],
-                entry.get("symptom_fingerprint"),
-            )
 
-        cleared_layers = reopen_symptom_scoped_deflects(
-            cleared_layers, refutation_log, state
-        )
+            cleared_layers = []
+            inspection_policy["regime_level"] = curr_level
+            inspection_policy["regime_label"] = curr_label
+            inspection_policy["highest_regime_level"] = curr_level
+            transitions = list(inspection_policy.get("regime_transitions") or [])
+
+            if omega_source == "evidence_rank" and probe_order_mode == "causal":
+                rank_result = rank_layers(state, method=rank_method)
+                rank_list = list(rank_result.rank)
+                metrics["total_tokens"] += int(rank_result.tokens or 0)
+                probe_queue = align_omega(
+                    probe_order=probe_order_mode,
+                    rank=rank_list,
+                    gurobi_status=gurobi_status,
+                    omega_source=omega_source,
+                    probe_seed=state.get("probe_seed"),
+                )
+                inspection_policy["omega"] = list(probe_queue)
+                inspection_policy["rank"] = rank_list
+                inspection_policy["rank_method"] = rank_result.method
+                inspection_policy["rank_rationale"] = rank_result.rationale
+                inspection_policy["rank_raw"] = rank_result.raw
+            elif omega_source == "status_prior" and probe_order_mode == "causal":
+                probe_queue = align_omega(
+                    probe_order=probe_order_mode,
+                    rank=get_candidate_agents(gurobi_status),
+                    gurobi_status=gurobi_status,
+                    omega_source=omega_source,
+                    probe_seed=state.get("probe_seed"),
+                )
+                inspection_policy["omega"] = list(probe_queue)
+            # reverse / random ablations keep their fixed probe_queue untouched
+            # (zero extra LLM tokens; pure order ablation preserved), except if
+            # the episode began in a syntax-shortcut single-element queue.
+            elif len(probe_queue) < len(CAUSAL_LAYERS):
+                probe_queue = align_omega(
+                    probe_order=probe_order_mode,
+                    rank=list(CAUSAL_LAYERS),
+                    gurobi_status=gurobi_status,
+                    omega_source=omega_source,
+                    probe_seed=state.get("probe_seed"),
+                )
+                inspection_policy["omega"] = list(probe_queue)
+
+            transitions.append(
+                {
+                    "at_round": state.get("current_round"),
+                    "trigger_layer": last_agent,
+                    "from_regime": prev_label,
+                    "to_regime": curr_label,
+                    "new_omega": list(probe_queue),
+                }
+            )
+            inspection_policy["regime_transitions"] = transitions
+            logger.info(
+                "DiagnosisAgent (stackelberg): regime progressed %s → %s after %s comply; "
+                "reset cleared_layers and updated omega=%s",
+                prev_label,
+                curr_label,
+                last_agent,
+                probe_queue,
+            )
+        else:
+            if last_agent and last_agent not in cleared_layers:
+                cleared_layers.append(last_agent)
+                action = "comply" if complied else "deflect"
+                entry = make_refutation_entry(
+                    layer=last_agent,
+                    action=action,
+                    error_resolved=complied,
+                    re_solve_strict_success=False,
+                    retry_index=int(state.get("retry_count") or 0),
+                    overturn=complied,  # claimed repair without regime advance or solve
+                    symptom_fingerprint=symptom_fingerprint(state),
+                )
+                refutation_log.append(entry)
+                state["refutation_log"] = refutation_log
+                logger.info(
+                    "DiagnosisAgent (stackelberg): cleared layer=%s action=%s "
+                    "overturn=%s symptom=%s",
+                    last_agent,
+                    action,
+                    entry["overturn"],
+                    entry.get("symptom_fingerprint"),
+                )
+
+            inspection_policy["regime_level"] = curr_level
+            inspection_policy["regime_label"] = curr_label
+            cleared_layers = reopen_symptom_scoped_deflects(
+                cleared_layers, refutation_log, state
+            )
 
     error_agent = next_unclear_layer(probe_queue, cleared_layers)
     if error_agent is None:
