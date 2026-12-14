@@ -22,6 +22,12 @@ _STAGE2_BALANCE_RE = re.compile(
     r"stage\s*2.*balance|flow\s*conservation)",
     re.IGNORECASE,
 )
+_TERMINAL_FLOOR_EXPR_RE = re.compile(r"\bI_?min\b", re.IGNORECASE)
+_TERMINAL_FLOOR_NAME_RE = re.compile(
+    r"((terminal|safety|end[_\s-]*of[_\s-]*horizon|final[_\s-]*period).*(floor|min|inventory|safety)|"
+    r"(inventory|safety)[_\s-]*(floor|min))",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -103,6 +109,61 @@ def _find_param_index(params, pattern) -> Optional[int]:
 def _is_stage2_balance(constraint: Constraint) -> bool:
     blob = f"{constraint.name} {constraint.description}"
     return bool(_STAGE2_BALANCE_RE.search(blob))
+
+
+def _is_terminal_floor(constraint: Constraint) -> bool:
+    """Match terminal safety inventory floor constraint (I[w,i,H] >= I_min[i])."""
+    if _TERMINAL_FLOOR_EXPR_RE.search(constraint.expression or ""):
+        return True
+    blob = f"{constraint.name} {constraint.description}"
+    return bool(_TERMINAL_FLOOR_NAME_RE.search(blob))
+
+
+def _me_omit_terminal_floor(state: Dict[str, Any]) -> Dict[str, Any]:
+    """Subtle ME omission plant: drop terminal safety inventory floor I[w,i,H] >= I_min[i].
+
+    Produces a completely valid-looking, feasible DEP that returns OPTIMAL
+    with a large suboptimal gap (~48% on I1/I2/I3) because the solver drains
+    terminal inventories to zero. Contains no synthetic constraint names or
+    surface giveaways, creating genuine cross-layer diagnostic ambiguity.
+    """
+    me = _as_me(state)
+    original = list(me.model_components.constraints)
+    kept = [c for c in original if not _is_terminal_floor(c)]
+    dropped = [c.name for c in original if _is_terminal_floor(c)]
+
+    if not dropped:
+        raise ValueError(
+            "me_omit_terminal_floor: no terminal safety inventory floor "
+            "constraint found to drop — plant cannot guarantee a labeled ME fault"
+        )
+    if not kept:
+        raise ValueError(
+            "me_omit_terminal_floor: refusing to drop all constraints"
+        )
+
+    new_components = me.model_components.model_copy(update={"constraints": kept})
+    new_me = me.model_copy(
+        update={
+            "model_components": new_components,
+            "knowledge_requests": [],
+        }
+    )
+    logger.warning(
+        "Fault plant me_omit_terminal_floor: dropped %d constraint(s): %s "
+        "(kept %d constraints)",
+        len(dropped),
+        dropped,
+        len(kept),
+    )
+    updated = {
+        **state,
+        "model_expert_output": new_me,
+        "fault_plant_id": "me_omit_terminal_floor",
+        "fault_injected": True,
+        "true_root_cause": state.get("true_root_cause") or "model_expert",
+    }
+    return _strip_recovery_context(updated)
 
 
 def _strip_recovery_context(state: Dict[str, Any]) -> Dict[str, Any]:
@@ -349,6 +410,16 @@ PLANTS: Dict[str, PlantSpec] = {
             "undo the forced-zero from docs."
         ),
         apply=_me_force_zero_sea,
+    ),
+    "me_omit_terminal_floor": PlantSpec(
+        plant_id="me_omit_terminal_floor",
+        true_root_cause="model_expert",
+        description=(
+            "Subtle ME omission plant: drop terminal safety inventory floor "
+            "constraints (I[w,i,H] >= I_min[i]) so solver returns OPTIMAL with "
+            "a large suboptimal gap and no glaring synthetic constraint."
+        ),
+        apply=_me_omit_terminal_floor,
     ),
     "de_swap_demand_supply_source": PlantSpec(
         plant_id="de_swap_demand_supply_source",

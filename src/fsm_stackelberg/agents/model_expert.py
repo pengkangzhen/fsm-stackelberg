@@ -269,10 +269,23 @@ def model_expert_backward_step(state: Dict) -> Dict:
 
     # Format the prompt — use replace() instead of .format() because loaded
     # domain knowledge modules may contain Python dict/set braces.
-    loaded_knowledge = (
-        state.get("loaded_knowledge")
-        or "(No domain knowledge modules loaded — rely on Original Problem and Data Engineer Output.)"
-    )
+    # If a fault plant stripped loaded_knowledge to prevent PD forward masking,
+    # restore ME's own previously loaded module bodies from knowledge_loader
+    # so backward audit sees the same authoritative spec as forward pass.
+    loaded_knowledge = state.get("loaded_knowledge") or ""
+    if not loaded_knowledge:
+        kl = state.get("knowledge_loader")
+        loaded_mods = list(state.get("loaded_knowledge_modules") or [])
+        excluded_mods = set(state.get("knowledge_excluded_modules") or [])
+        if kl is not None and loaded_mods:
+            loaded_knowledge = (
+                kl.get_knowledge_by_names(loaded_mods, excluded_modules=excluded_mods)
+                or ""
+            )
+    if not loaded_knowledge:
+        loaded_knowledge = (
+            "(No domain knowledge modules loaded — rely on Original Problem and Data Engineer Output.)"
+        )
     task = (
         MODEL_EXPERT_BACKWARD_STEP
         .replace("{{", "{")
