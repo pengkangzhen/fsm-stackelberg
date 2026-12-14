@@ -22,6 +22,7 @@ Example (Batch 1 low-cost pilot on desktop-wsl):
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import subprocess
@@ -30,8 +31,71 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from fsm_stackelberg.constants import GAP_THRESHOLD
+
+CST = ZoneInfo("Asia/Shanghai")
+PEAK_BUFFER_MINUTES = 2  # stop launching new LLM jobs 2 min before peak starts
+# Optional env overrides (comma-separated YYYY-MM-DD):
+#   DEEPSEEK_CN_HOLIDAYS: statutory holidays treated as off-peak all day
+#   DEEPSEEK_CN_WORKDAYS: weekend makeup workdays treated as weekdays
+_PEAK_LOCK = threading.Lock()
+
+
+def is_deepseek_offpeak(
+    now: datetime.datetime | None = None,
+    *,
+    buffer_minutes: int = PEAK_BUFFER_MINUTES,
+) -> tuple[bool, datetime.datetime | None]:
+    """Return ``(allowed, next_offpeak_cst)`` under DeepSeek Beijing off-peak rules.
+
+    Peak (disallowed): Mon–Fri (excluding CN statutory holidays) 09:00–12:00 and
+    14:00–18:00 CST. All other times (incl. weekends & CN statutory holidays)
+    are off-peak (50% discount).
+    """
+    dt = (now or datetime.datetime.now(CST)).astimezone(CST)
+    date_str = dt.strftime("%Y-%m-%d")
+    holidays = {
+        s.strip() for s in os.environ.get("DEEPSEEK_CN_HOLIDAYS", "").split(",") if s.strip()
+    }
+    workdays = {
+        s.strip() for s in os.environ.get("DEEPSEEK_CN_WORKDAYS", "").split(",") if s.strip()
+    }
+    if date_str in holidays:
+        return True, None
+    is_weekday = (dt.weekday() < 5) or (date_str in workdays)
+    if not is_weekday:
+        return True, None
+
+    mins = dt.hour * 60 + dt.minute
+    if (9 * 60 - buffer_minutes) <= mins < 12 * 60:
+        return False, dt.replace(hour=12, minute=0, second=5, microsecond=0)
+    if (14 * 60 - buffer_minutes) <= mins < 18 * 60:
+        return False, dt.replace(hour=18, minute=0, second=5, microsecond=0)
+    return True, None
+
+
+def wait_for_deepseek_offpeak(policy: str = "wait") -> None:
+    """Enforce DeepSeek off-peak-only calling before any LLM subprocess."""
+    while True:
+        allowed, resume_at = is_deepseek_offpeak()
+        if allowed:
+            return
+        now_cst = datetime.datetime.now(CST)
+        if policy == "exit":
+            raise SystemExit(
+                f"[offpeak-gate] Refusing DeepSeek API call during peak window "
+                f"(CST {now_cst:%Y-%m-%d %H:%M:%S}; next off-peak {resume_at:%H:%M:%S})."
+            )
+        sleep_s = max(10.0, (resume_at - now_cst).total_seconds())
+        with _PEAK_LOCK:
+            print(
+                f"  [offpeak-gate] CST {now_cst:%H:%M:%S} in peak window — "
+                f"pausing {sleep_s/60:.1f} min until {resume_at:%H:%M:%S} CST...",
+                flush=True,
+            )
+        time.sleep(min(sleep_s, 300.0))
 
 REPO = Path(__file__).resolve().parent.parent
 SNAPSHOTS = REPO / "results" / "snapshots_ortools_milp"
@@ -161,7 +225,15 @@ def load_cell_summary(run_dir: Path, snap_path: Path) -> dict | None:
     }
 
 
-def run_subprocess(prob_name: str, suffix: str, extra_args: list[str], log_path: Path) -> tuple[int, float]:
+def run_subprocess(
+    prob_name: str,
+    suffix: str,
+    extra_args: list[str],
+    log_path: Path,
+    *,
+    peak_policy: str = "wait",
+) -> tuple[int, float]:
+    wait_for_deepseek_offpeak(policy=peak_policy)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     cmd = [*base_cmd(prob_name), *extra_args]
     env = {**os.environ, "MAKO_RESULT_SUFFIX": suffix}
