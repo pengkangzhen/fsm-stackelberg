@@ -360,6 +360,12 @@ def main() -> None:
                 summary = load_cell_summary(run_dir, snap)
                 if summary is None:
                     summary = {"ok": False, "rc": rc, "duration_s": dur}
+                    # Surface the concrete error line immediately on startup/API failure.
+                    lp = log_dir / f"{suffix}.log"
+                    if lp.exists():
+                        tail = [ln.strip() for ln in lp.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip()]
+                        if tail:
+                            summary["err"] = tail[-1][:180]
                 else:
                     summary["ok"] = rc == 0
                     summary["duration_s"] = dur
@@ -370,12 +376,13 @@ def main() -> None:
                 state["cells"].setdefault(f"s{seed}", {})[arm] = summary
                 save_state()
             tag = "SKIP" if skipped else f"{dur}s"
+            err_note = f" ERR={summary['err']}" if summary.get("err") else ""
             print(
                 f"  [{arm:11s} s{seed:<2d}] surf={summary.get('surface','?'):10s} "
                 f"FP={str(summary.get('first_probe_hit')):5s} "
                 f"probe1={str(summary.get('first_probe_layer')):16s} "
                 f"VA={str(summary.get('verified')):5s} SSR={str(summary.get('ssr')):5s} "
-                f"tok={summary.get('loop_tokens',0):>7d} ({tag})",
+                f"tok={summary.get('loop_tokens',0):>7d} ({tag}){err_note}",
                 flush=True,
             )
 
@@ -394,16 +401,21 @@ def main() -> None:
 
     next_seed = args.seed_start
     inflight: dict[Future, int] = {}
+    seed_attempts: dict[int, int] = {}
+    max_attempts_per_seed = 2
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         while True:
             with lock:
                 usable_cnt = len(state["usable_seeds"])
                 spend = state["est_spend_cny"]
                 tried = set(state["usable_seeds"]) | set(state["failed_freezes"])
-            # Check if existing usable seeds still need new arms
+            # Check if existing usable seeds still need new arms (bounded retries)
             need_arms_seeds = []
             with lock:
                 for sk in state["usable_seeds"]:
+                    s_int = int(sk[1:])
+                    if seed_attempts.get(s_int, 0) >= max_attempts_per_seed:
+                        continue
                     done_arms = state["cells"].get(sk, {})
                     if any(
                         a not in done_arms
@@ -413,13 +425,14 @@ def main() -> None:
                         )
                         for a in arms
                     ):
-                        need_arms_seeds.append(int(sk[1:]))
+                        need_arms_seeds.append(s_int)
 
             while len(inflight) < args.workers and spend < args.max_spend_cny:
                 # Prioritize completing missing arms on already-usable seeds
                 pending_existing = [s for s in need_arms_seeds if s not in inflight.values()]
                 if pending_existing:
                     s = pending_existing[0]
+                    seed_attempts[s] = seed_attempts.get(s, 0) + 1
                     inflight[pool.submit(process_seed, s)] = s
                     continue
                 if usable_cnt + len(inflight) >= args.target_usable:
@@ -432,6 +445,7 @@ def main() -> None:
                     break
                 s = next_seed
                 next_seed += 1
+                seed_attempts[s] = seed_attempts.get(s, 0) + 1
                 inflight[pool.submit(process_seed, s)] = s
 
             if not inflight:
