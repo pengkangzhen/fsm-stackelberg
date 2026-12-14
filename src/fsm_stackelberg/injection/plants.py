@@ -28,6 +28,14 @@ _TERMINAL_FLOOR_NAME_RE = re.compile(
     r"(inventory|safety)[_\s-]*(floor|min))",
     re.IGNORECASE,
 )
+_LAG_SEXPR_RE = re.compile(
+    r"\(\s*-\s+t\s+(?:tau|transit_time)(?:_\{[^}]*\}|_[A-Za-z0-9,]+|\[[^\]]*\])?\s*\)",
+    re.IGNORECASE,
+)
+_LAG_INFIX_RE = re.compile(
+    r"\bt\s*-\s*(?:tau|transit_time)(?:_\{[^}]*\}|_[A-Za-z0-9,]+|\[[^\]]*\])?",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -160,6 +168,79 @@ def _me_omit_terminal_floor(state: Dict[str, Any]) -> Dict[str, Any]:
         **state,
         "model_expert_output": new_me,
         "fault_plant_id": "me_omit_terminal_floor",
+        "fault_injected": True,
+        "true_root_cause": state.get("true_root_cause") or "model_expert",
+    }
+    return _strip_recovery_context(updated)
+
+
+def _strip_lag_text(text: str) -> tuple[str, int]:
+    """Replace ``(- t tau[...])`` / ``t - tau[...]`` arrival lags with ``t``."""
+    out, n1 = _LAG_SEXPR_RE.subn("t", text or "")
+    out, n2 = _LAG_INFIX_RE.subn("t", out)
+    return out, n1 + n2
+
+
+def _me_drop_transit_lag(state: Dict[str, Any]) -> Dict[str, Any]:
+    """Subtle ME indexing plant: drop transit-time lag (t - tau -> t) in balances.
+
+    Leaves ``tau`` (``transit_time``) actively used in the ``t + tau <= H``
+    departure-window domain so no parameter appears unused, and leaves all
+    constraint families intact. Solver returns OPTIMAL with a clean ~2.5%
+    suboptimal objective gap and zero synthetic giveaway artifacts.
+    """
+    me = _as_me(state)
+    new_constraints: List[Constraint] = []
+    mutated_names: List[str] = []
+    total_subs = 0
+
+    for c in me.model_components.constraints:
+        is_bal = _is_stage2_balance(c) or ("balance" in (c.name or "").lower())
+        if not is_bal:
+            new_constraints.append(c)
+            continue
+        new_expr, n_expr = _strip_lag_text(c.expression)
+        new_desc, n_desc = _strip_lag_text(c.description)
+        if n_expr > 0:
+            total_subs += n_expr
+            mutated_names.append(c.name)
+            new_desc = re.sub(r"\blagged\b", "same-period", new_desc, flags=re.IGNORECASE)
+            new_constraints.append(
+                c.model_copy(update={"expression": new_expr, "description": new_desc})
+            )
+        else:
+            new_constraints.append(c)
+
+    if total_subs == 0:
+        raise ValueError(
+            "me_drop_transit_lag: no transit-time lag (t - tau) found in "
+            "balance constraints — plant cannot guarantee a labeled ME fault"
+        )
+
+    new_assumptions = [
+        _strip_lag_text(a)[0] for a in (me.assumptions_made or [])
+    ]
+    new_components = me.model_components.model_copy(
+        update={"constraints": new_constraints}
+    )
+    new_me = me.model_copy(
+        update={
+            "model_components": new_components,
+            "knowledge_requests": [],
+            "assumptions_made": new_assumptions,
+        }
+    )
+    logger.warning(
+        "Fault plant me_drop_transit_lag: replaced %d lag expression(s) in %d "
+        "balance constraint(s): %s",
+        total_subs,
+        len(mutated_names),
+        mutated_names,
+    )
+    updated = {
+        **state,
+        "model_expert_output": new_me,
+        "fault_plant_id": "me_drop_transit_lag",
         "fault_injected": True,
         "true_root_cause": state.get("true_root_cause") or "model_expert",
     }
@@ -420,6 +501,16 @@ PLANTS: Dict[str, PlantSpec] = {
             "a large suboptimal gap and no glaring synthetic constraint."
         ),
         apply=_me_omit_terminal_floor,
+    ),
+    "me_drop_transit_lag": PlantSpec(
+        plant_id="me_drop_transit_lag",
+        true_root_cause="model_expert",
+        description=(
+            "Subtle ME indexing plant: replace arrival transit lag (t - tau) "
+            "with same-period t in inventory balance constraints while keeping "
+            "tau active in t + tau <= H, yielding OPTIMAL with ~2.5% gap."
+        ),
+        apply=_me_drop_transit_lag,
     ),
     "de_swap_demand_supply_source": PlantSpec(
         plant_id="de_swap_demand_supply_source",
