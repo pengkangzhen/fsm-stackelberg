@@ -50,7 +50,7 @@ SAFE_MODULES = {
     "gurobipy", "gp", "GRB",
 }
 
-DEFAULT_SOLVER_TIME_LIMIT_MS = 60_000
+DEFAULT_SOLVER_TIME_LIMIT_MS = 180_000
 
 
 def safe_sandbox_import(name, globals=None, locals=None, fromlist=(), level=0):
@@ -188,8 +188,10 @@ def sandbox_exec_code(data: Dict, code: str) -> Dict:
 
         def _capture_ortools_solve(self, *a, **kw):
             try:
-                if hasattr(self, "time_limit") and self.time_limit() <= 0:
-                    self.SetTimeLimit(DEFAULT_SOLVER_TIME_LIMIT_MS)
+                if hasattr(self, "time_limit"):
+                    cur_tl = self.time_limit()
+                    if cur_tl <= 0 or cur_tl < DEFAULT_SOLVER_TIME_LIMIT_MS:
+                        self.SetTimeLimit(DEFAULT_SOLVER_TIME_LIMIT_MS)
             except Exception:
                 pass
             r = _orig_ortools_solve(self, *a, **kw)
