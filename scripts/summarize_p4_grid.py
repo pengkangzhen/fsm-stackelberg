@@ -84,8 +84,29 @@ def collect_family() -> list[dict]:
     return out
 
 
+def probe_sequence(evs: list[dict]) -> list[dict]:
+    """Ordered probes with overturn flags; events are already time-ordered."""
+    probes = []
+    for idx, e in enumerate(evs):
+        if e.get("step_type") != "backward":
+            continue
+        comply_resolved = (e.get("action") == "comply"
+                           and bool(e.get("error_resolved")))
+        overturned = any(evs[j].get("step_type") == "diagnosis"
+                         for j in range(idx + 1, len(evs)))
+        probes.append({
+            "ordinal": len(probes) + 1,
+            "layer": e.get("node"),
+            "action": e.get("action"),
+            "comply_resolved": comply_resolved,
+            "overturned": comply_resolved and overturned,
+        })
+    return probes
+
+
 def load_cell(prob_name: str, suffix: str) -> dict | None:
-    mf = results_root(prob_name) / suffix / "run_manifest.json"
+    cell_dir = results_root(prob_name) / suffix
+    mf = cell_dir / "run_manifest.json"
     if not mf.exists():
         return None
     m = json.loads(mf.read_text())
@@ -101,10 +122,22 @@ def load_cell(prob_name: str, suffix: str) -> dict | None:
     practical = bool(outcome.get("solver_optimal")) and bool(
         within_threshold(outcome.get("gap_percent"),
                          bool(outcome.get("practical_optimal"))))
+    verified = bool(ep.get("verified_attribution_hit")) and practical
+    ssr_round = None
+    ef = cell_dir / "events.jsonl"
+    if practical and ef.exists():
+        evs = [json.loads(line) for line in ef.read_text().splitlines()
+               if line.strip()]
+        finals = [p for p in probe_sequence(evs)
+                  if p["comply_resolved"] and not p["overturned"]]
+        ssr_round = finals[-1]["ordinal"] if finals else None
+    ssr_at_1 = ssr_round is not None and ssr_round <= 1
     return {
         "suffix": suffix,
         "first_probe_hit": bool(insp.get("first_probe_hit")),
-        "verified": bool(ep.get("verified_attribution_hit")) and practical,
+        "verified": verified,
+        "verified_at_1": verified and ssr_at_1,
+        "ssr_at_1": ssr_at_1,
         "ssr": practical,
         "omega": insp.get("committed_omega") or [],
         "first_probe_layer": insp.get("first_probe_layer"),
@@ -178,6 +211,8 @@ def plant_table(r: dict) -> tuple[dict, list[str]]:
         agg[order] = {
             "n": n,
             "first_probe": sum(c["first_probe_hit"] for c in cs),
+            "verified_at_1": sum(c["verified_at_1"] for c in cs),
+            "ssr_at_1": sum(c["ssr_at_1"] for c in cs),
             "verified": sum(c["verified"] for c in cs),
             "ssr": sum(c["ssr"] for c in cs),
             "mean_loop_tokens": round(sum(c["loop_tokens"] for c in cs) / n),
@@ -208,8 +243,18 @@ def plant_table(r: dict) -> tuple[dict, list[str]]:
         (r["cells"][a][s]["verified"], r["cells"][b][s]["verified"])
         for s in seeds if s in r["cells"][a] and s in r["cells"][b]])
         for a, b in (("causal", "reverse"), ("causal", "random"))}
+    pairs_va1 = {f"{a}|{b}": mcnemar_exact([
+        (r["cells"][a][s]["verified_at_1"], r["cells"][b][s]["verified_at_1"])
+        for s in seeds if s in r["cells"][a] and s in r["cells"][b]])
+        for a, b in (("causal", "reverse"), ("causal", "random"))}
+    pairs_ssr = {f"{a}|{b}": mcnemar_exact([
+        (r["cells"][a][s]["ssr"], r["cells"][b][s]["ssr"])
+        for s in seeds if s in r["cells"][a] and s in r["cells"][b]])
+        for a, b in (("causal", "reverse"), ("causal", "random"))}
     return {"agg": agg, "mcnemar_first_probe": pairs_fp,
-            "mcnemar_verified": pairs_va, "notes": notes}
+            "mcnemar_verified_at_1": pairs_va1,
+            "mcnemar_verified": pairs_va, "mcnemar_ssr": pairs_ssr,
+            "notes": notes}
 
 
 def main() -> None:
@@ -257,7 +302,7 @@ def main() -> None:
                                         "failed_freezes": r["failed_freezes"],
                                         "label": r["spec"]["label"]}
         # pooled discordant pairs across instances
-        for metric in ("first_probe", "verified"):
+        for metric in ("first_probe", "verified_at_1", "verified", "ssr"):
             for a, b in (("causal", "reverse"), ("causal", "random")):
                 key = f"{metric}:{a}_vs_{b}"
                 mm = out["instances"][r["short"]][f"mcnemar_{metric}"][f"{a}|{b}"]
@@ -272,6 +317,43 @@ def main() -> None:
             slot["p"] = round(min(1.0, 2 * sum(math.comb(n, k)
                                for k in range(0, min(slot["b"], slot["c"]) + 1))
                             * 0.5 ** n), 6) if n else 1.0
+
+    # full 90-board F-ME pool (I1 + I2 + I3)
+    mefz_blocks = [
+        out["plants"]["meforcezero"],
+        out["instances"].get("famH4O10_mefz"),
+        out["instances"].get("famH6O5_mefz"),
+    ]
+    if all(b is not None for b in mefz_blocks):
+        pool_agg = {}
+        for order in ORDERS:
+            total_n = sum(b["agg"][order]["n"] for b in mefz_blocks)
+            pool_agg[order] = {
+                "n": total_n,
+                "first_probe": sum(b["agg"][order]["first_probe"] for b in mefz_blocks),
+                "verified_at_1": sum(b["agg"][order]["verified_at_1"] for b in mefz_blocks),
+                "ssr_at_1": sum(b["agg"][order]["ssr_at_1"] for b in mefz_blocks),
+                "verified": sum(b["agg"][order]["verified"] for b in mefz_blocks),
+                "ssr": sum(b["agg"][order]["ssr"] for b in mefz_blocks),
+                "mean_loop_tokens": round(
+                    sum(b["agg"][order]["mean_loop_tokens"] * b["agg"][order]["n"]
+                        for b in mefz_blocks) / total_n),
+            }
+        all_pool = {"agg": pool_agg}
+        for metric in ("first_probe", "verified_at_1", "verified", "ssr"):
+            m_out = {}
+            for a, b in (("causal", "reverse"), ("causal", "random")):
+                b_sum = sum(blk[f"mcnemar_{metric}"][f"{a}|{b}"]["b"]
+                            for blk in mefz_blocks)
+                c_sum = sum(blk[f"mcnemar_{metric}"][f"{a}|{b}"]["c"]
+                            for blk in mefz_blocks)
+                n_dc = b_sum + c_sum
+                p = min(1.0, 2 * sum(math.comb(n_dc, k)
+                        for k in range(0, min(b_sum, c_sum) + 1))
+                        * 0.5 ** n_dc) if n_dc else 1.0
+                m_out[f"{a}|{b}"] = {"b": b_sum, "c": c_sum, "p": p}
+            all_pool[f"mcnemar_{metric}"] = m_out
+        out["instances"]["_all_mefz_pooled"] = all_pool
 
     P4_ROOT.mkdir(parents=True, exist_ok=True)
     (P4_ROOT / "summary.json").write_text(json.dumps(out, indent=1))
