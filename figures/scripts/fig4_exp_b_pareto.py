@@ -1,19 +1,19 @@
-"""Fig. 9 (Exp-B) — 3D three-axis Pareto view: (Mean loop tokens, FP, VA).
+"""Fig. 9 (Exp-B) — Dual-engine Cost–Accuracy Pareto frontier (2D, no 3D).
 
-Plots all five Exp-B diagnosis protocols in 3D space over mean loop-token cost
-(x), first-probe hit rate FP (y), and verified attribution rate VA (z) with
-vertical Wilson 95% confidence intervals and floor drop lines.
+Panel (a): Primary engine (deepseek-flash, I1-F_ME, n=30).
+  Stackelberg (causal) matches top baselines in verified attribution (86.7%)
+  while cutting token cost by 21% vs. Reflexion and 39% vs. Debate, and
+  overwhelming Sequential (0% VA).
 
-Story: Stackelberg (sb_causal) occupies the non-dominated high-FP, low-cost
-corner (FP=1.00, VA=0.47, 1.0x tokens), strictly dominating Adversarial and
-Debate on all three axes. Reflexion (0.50 VA) overlaps Stackelberg's VA CI at
-2.9x token cost and lower FP (0.63); Sequential is slightly cheaper (0.8x) but
-verifies zero attributions (FP=0, VA=0).
+Panel (b): Secondary lighter engine (qwen3.8-flash, I1-F_DE, n=30).
+  Stackelberg (causal) strictly Pareto-dominates every intelligent baseline:
+  highest VA (66.7%, +13.3 to +20.0 pp) at lowest token cost (1.0x vs. 1.16x
+  Adversarial, 1.65x Reflexion, 1.81x Debate).
 
-All values are read from results/exp_b_external/summary.json (key "agg");
-nothing is hardcoded except the display mapping and the contract self-check.
+Vertical error bars show exact 95% Wilson score confidence intervals on VA.
+All values are read dynamically from results/ortools_milp_v1/summary.json.
 
-Run:  uv run --no-sync python figures/scripts/fig4_exp_b_pareto.py
+Run:  .venv/bin/python figures/scripts/fig4_exp_b_pareto.py
 """
 
 import json
@@ -24,40 +24,35 @@ from statistics import NormalDist
 
 sys.path.insert(
     0,
-    "/Users/pengkangzhen/.gemini/config/plugins/scientific-research-plugin/skills/figure-plotting/scripts",
+    "/Users/pengkangzhen/.gemini/config/plugins/scientific-research-plugin"
+    "/skills/figure-plotting/scripts",
 )
 from figstyle import load_style, save_fig
 
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 
 load_style()
 
 REPO = Path(__file__).resolve().parents[2]
-DATA = REPO / "results" / "exp_b_external" / "summary.json"
+DATA = REPO / "results" / "ortools_milp_v1" / "summary.json"
 
-Z = NormalDist().inv_cdf(0.975)  # 1.9599639..., Wilson 95%
+Z = NormalDist().inv_cdf(0.975)
 
-# key -> (display name, color, marker, markersize, is_hero)
+# arm -> (display name, color, marker, markersize, is_hero)
 STYLE = {
-    "sb_causal":   ("Stackelberg (ours)", "#0072B2", "o", 8.5, True),
-    "sequential":  ("Sequential",         "#000000", "p", 6.5, False),
-    "adversarial": ("Adversarial",        "#D55E00", "D", 6.0, False),
+    "causal":      ("Stackelberg (ours)", "#0072B2", "o", 7.5, True),
+    "adversarial": ("Adversarial",        "#D55E00", "D", 5.8, False),
     "reflexion":   ("Reflexion",          "#56B4E9", "X", 6.5, False),
     "debate":      ("Debate",             "#009E73", "P", 6.5, False),
+    "sequential":  ("Sequential",         "#000000", "s", 5.6, False),
 }
 
-# Figure-contract self-check: key -> (first_probe, verified, n, mean_loop_tokens).
-EXPECTED = {
-    "sb_causal":   (30, 14, 30, 63768),
-    "adversarial": (19, 10, 30, 136010),
-    "sequential":  (0,  0,  30, 51301),
-    "debate":      (19, 7,  30, 257924),
-    "reflexion":   (19, 15, 30, 184469),
-}
+ARMS = ["causal", "adversarial", "reflexion", "debate", "sequential"]
 
 
 def wilson_ci(k: int, n: int) -> tuple[float, float]:
-    """Wilson score interval for k successes out of n (no continuity corr.)."""
     p = k / n
     z2 = Z * Z
     denom = 1.0 + z2 / n
@@ -66,182 +61,243 @@ def wilson_ci(k: int, n: int) -> tuple[float, float]:
     return max(0.0, center - half), min(1.0, center + half)
 
 
-def load_aggregates() -> dict:
-    """Read per-method aggregates; verify against the figure contract."""
-    with open(DATA) as f:
-        agg = json.load(f)["agg"]
+def load_panel_rows(summary: dict, campaign_id: str) -> dict:
+    arms_data = summary["campaigns"][campaign_id]["arms"]
     rows = {}
-    for key, (fp, verified, n, tokens) in EXPECTED.items():
-        a = agg[key]
-        got = (
-            int(a["first_probe"]),
-            int(a["verified"]),
-            int(a["n"]),
-            int(a["mean_loop_tokens"]),
-        )
-        if got != (fp, verified, n, tokens):
-            raise ValueError(
-                f"data drift: {key} = {got}, expected {(fp, verified, n, tokens)}"
-            )
-        ci_lo, ci_hi = wilson_ci(verified, n)
-        rows[key] = {
-            "fp": fp,
-            "k": verified,
+    causal_tok = float(arms_data["causal"]["loop_tokens"]["mean"])
+    for arm in ARMS:
+        a = arms_data[arm]
+        k, n = int(a["va"]), int(a["n"])
+        fp = int(a["fp"])
+        tok = float(a["loop_tokens"]["mean"])
+        lo, hi = wilson_ci(k, n)
+        rows[arm] = {
+            "k": k,
             "n": n,
-            "fp_rate": fp / n,
-            "va_rate": verified / n,
-            "ci_lo": ci_lo,
-            "ci_hi": ci_hi,
-            "x": tokens / 1e5,
-            "tokens": tokens,
+            "fp": fp,
+            "va": k / n,
+            "ci_lo": lo,
+            "ci_hi": hi,
+            "x": tok / 1e5,
+            "tokens": tok,
+            "mult": tok / causal_tok if causal_tok > 0 else 1.0,
         }
     return rows
 
 
-def main() -> None:
-    rows = load_aggregates()
-    sb = rows["sb_causal"]
+def pareto_frontier(rows: dict) -> list[str]:
+    """Return non-dominated arm keys (minimize x, maximize va), sorted by x."""
+    keys = sorted(rows.keys(), key=lambda k: (rows[k]["x"], -rows[k]["va"]))
+    frontier = []
+    best_va = -1.0
+    for k in keys:
+        if rows[k]["va"] > best_va + 1e-9:
+            frontier.append(k)
+            best_va = rows[k]["va"]
+    return frontier
 
-    fig = plt.figure(figsize=(4.4, 3.35))
-    ax = fig.add_subplot(111, projection="3d")
-    fig.subplots_adjust(left=0.01, right=0.90, bottom=0.09, top=1.02)
 
-    ax.view_init(elev=22, azim=-72)
-    ax.set_box_aspect((1.30, 1.05, 0.85))
+def draw_pareto_panel(
+    ax,
+    rows: dict,
+    xlim: tuple[float, float],
+    xticks: list[float],
+    label_offsets: dict[str, tuple[float, float, str, str]],
+    panel_caption: str,
+    show_ylabel: bool,
+    shade_dominated: bool = False,
+):
+    # Subtle reference grid
+    for yv in (0.2, 0.4, 0.6, 0.8, 1.0):
+        ax.axhline(yv, color="0.92", lw=0.5, zorder=0.5, label="_nolegend_")
 
-    # Subtle 3D panes & gridlines
-    for axis, bg in (
-        (ax.xaxis, (0.97, 0.97, 0.985, 0.9)),
-        (ax.yaxis, (0.97, 0.97, 0.985, 0.9)),
-        (ax.zaxis, (0.945, 0.955, 0.975, 0.9)),
-    ):
-        axis.pane.set_facecolor(bg)
-        axis.pane.set_edgecolor("0.82")
-        axis._axinfo["grid"]["color"] = (0.84, 0.84, 0.86, 0.8)
-        axis._axinfo["grid"]["linewidth"] = 0.45
+    sb = rows["causal"]
+    if shade_dominated:
+        rect = Rectangle(
+            (sb["x"], 0.0),
+            xlim[1] - sb["x"],
+            sb["va"],
+            facecolor="#0072B2",
+            alpha=0.065,
+            edgecolor="none",
+            zorder=0.8,
+            label="_nolegend_",
+        )
+        ax.add_patch(rect)
+        ax.text(
+            xlim[1] - 0.05,
+            0.05,
+            "Dominated by\nStackelberg",
+            ha="right",
+            va="bottom",
+            fontsize=6.0,
+            style="italic",
+            color="#2B5B84",
+            zorder=2,
+        )
 
-    # Non-dominated Pareto frontier polyline: sequential -> sb_causal -> reflexion
-    frontier_keys = ("sequential", "sb_causal", "reflexion")
+    # Non-dominated Pareto frontier polyline
+    fr = pareto_frontier(rows)
     ax.plot(
-        [rows[k]["x"] for k in frontier_keys],
-        [rows[k]["fp_rate"] for k in frontier_keys],
-        [rows[k]["va_rate"] for k in frontier_keys],
-        color="0.35", linestyle="--", linewidth=0.95, alpha=0.8, zorder=2,
+        [rows[k]["x"] for k in fr],
+        [rows[k]["va"] for k in fr],
+        color="0.45",
+        linestyle="--",
+        linewidth=0.9,
+        zorder=2,
         label="_nolegend_",
     )
 
-    cap_dx = 0.045
-    for key, r in rows.items():
-        name, color, marker, ms, hero = STYLE[key]
-        x, y, z = r["x"], r["fp_rate"], r["va_rate"]
-
-        # Floor projection dot + dotted drop line to (x, y, 0)
-        ax.plot(
-            [x], [y], [0.0],
-            linestyle="none", marker="o", markersize=3.2,
-            color=color, alpha=0.50, zorder=1,
-        )
-        if z > 0.0:
-            ax.plot(
-                [x, x], [y, y], [0.0, z],
-                color=color, linestyle=":", linewidth=0.9, alpha=0.55, zorder=2,
-            )
-
-        # Vertical Wilson 95% CI bar along z + small x-caps
-        ax.plot(
-            [x, x], [y, y], [r["ci_lo"], r["ci_hi"]],
-            color=color, linestyle="-", linewidth=1.1,
+    for arm in ARMS:
+        r = rows[arm]
+        name, color, marker, ms, hero = STYLE[arm]
+        ax.errorbar(
+            r["x"],
+            r["va"],
+            yerr=[[max(0.0, r["va"] - r["ci_lo"])], [max(0.0, r["ci_hi"] - r["va"])]],
+            fmt="none",
+            ecolor=color,
+            elinewidth=1.05 if hero else 0.85,
+            capsize=2.4,
+            capthick=0.9,
             zorder=4 if hero else 3,
+            label="_nolegend_",
         )
-        for z_cap in (r["ci_lo"], r["ci_hi"]):
-            ax.plot(
-                [x - cap_dx, x + cap_dx], [y, y], [z_cap, z_cap],
-                color=color, linestyle="-", linewidth=1.0,
-                zorder=4 if hero else 3,
-            )
-
-        # Method marker
         ax.plot(
-            [x], [y], [z],
-            linestyle="none", marker=marker, markersize=ms,
+            r["x"],
+            r["va"],
+            linestyle="none",
+            marker=marker,
+            markersize=ms,
             markerfacecolor=color,
             markeredgecolor="white" if hero else color,
-            markeredgewidth=0.7,
-            zorder=8 if hero else 5,
+            markeredgewidth=0.75 if hero else 0.5,
+            zorder=6 if hero else 5,
+            label="_nolegend_",
         )
 
-    # Direct labels placed cleanly beside markers / CI tops
-    mult = {k: r["tokens"] / sb["tokens"] for k, r in rows.items()}
-
-    # Stackelberg (ours)
-    r = rows["sb_causal"]
-    ax.text(
-        r["x"] - 0.04, r["fp_rate"], r["ci_hi"] + 0.04,
-        "Stackelberg (ours)\n(FP=1.00, 1.0$\\times$)",
-        ha="center", va="bottom", fontsize=7.5, fontweight="bold",
-        color=STYLE["sb_causal"][1], zorder=10,
-    )
-
-    # Reflexion
-    r = rows["reflexion"]
-    ax.text(
-        r["x"] + 0.02, r["fp_rate"] + 0.02, r["ci_hi"] + 0.04,
-        f"Reflexion ({mult['reflexion']:.1f}$\\times$)",
-        ha="center", va="bottom", fontsize=7.0,
-        color=STYLE["reflexion"][1], zorder=9,
-    )
-
-    # Adversarial
-    r = rows["adversarial"]
-    ax.text(
-        r["x"] + 0.04, r["fp_rate"], r["ci_hi"] + 0.065,
-        f"Adversarial\n({mult['adversarial']:.1f}$\\times$)",
-        ha="center", va="bottom", fontsize=7.0,
-        color=STYLE["adversarial"][1], zorder=9,
-    )
-
-    # Debate
-    r = rows["debate"]
-    ax.text(
-        r["x"] + 0.02, r["fp_rate"] + 0.02, r["ci_hi"] + 0.04,
-        f"Debate ({mult['debate']:.1f}$\\times$)",
-        ha="center", va="bottom", fontsize=7.0,
-        color=STYLE["debate"][1], zorder=9,
-    )
-
-    # Sequential
-    r = rows["sequential"]
-    ax.text(
-        r["x"] + 0.05, r["fp_rate"] + 0.02, r["ci_hi"] + 0.04,
-        f"Sequential ({mult['sequential']:.1f}$\\times$)",
-        ha="left", va="bottom", fontsize=7.0,
-        color=STYLE["sequential"][1], zorder=9,
-    )
-
-    ax.set_xlim(0.25, 2.85)
-    ax.set_ylim(-0.05, 1.08)
-    ax.set_zlim(-0.02, 0.85)
-
-    ax.set_xticks([0.5, 1.0, 1.5, 2.0, 2.5])
-    ax.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_zticks([0.0, 0.2, 0.4, 0.6, 0.8])
-
-    ax.set_xlabel("Mean loop tokens ($10^{5}$)", fontsize=8.5, labelpad=6)
-    ax.set_ylabel("First-probe hit rate (FP)", fontsize=8.5, labelpad=7)
-    ax.set_zlabel("Verified attribution rate (VA)", fontsize=8.5, labelpad=6)
-    ax.tick_params(axis="both", which="major", labelsize=7.5, pad=2)
-    ax.tick_params(axis="z", which="major", labelsize=7.5, pad=3)
-
-    save_fig(fig, "fig4_exp_b_pareto", outdir="figures", check_legends=False)
-
-    print("Plotted 3D Exp-B Pareto (FP, VA, Wilson 95% CI, tokens, cost multiple):")
-    for key, r in rows.items():
-        print(
-            f"  {STYLE[key][0]:20s} FP={r['fp']}/{r['n']} ({r['fp_rate']:.2f})  "
-            f"VA={r['k']}/{r['n']} ({r['va_rate']:.2f})  "
-            f"CI=[{r['ci_lo']:.4f}, {r['ci_hi']:.4f}]  "
-            f"tokens={r['tokens']}  mult={mult[key]:.2f}x"
+        dx, dy, ha, va_align = label_offsets[arm]
+        tag = (
+            f"Stackelberg\n({100*r['va']:.0f}%, 1.0$\\times$)"
+            if hero
+            else f"{name}\n({100*r['va']:.0f}%, {r['mult']:.2f}$\\times$)"
         )
+        ax.text(
+            r["x"] + dx,
+            r["va"] + dy,
+            tag,
+            ha=ha,
+            va=va_align,
+            fontsize=6.1 if hero else 5.8,
+            fontweight="bold" if hero else "normal",
+            color=color,
+            bbox=dict(facecolor="white", edgecolor="none", pad=0.4, alpha=0.82),
+            zorder=8 if hero else 7,
+        )
+
+    ax.set_xlim(*xlim)
+    ax.set_xticks(xticks)
+    ax.set_ylim(-0.04, 1.20)
+    ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_xlabel("Mean loop tokens ($10^{5}$)", fontsize=8.0)
+    if show_ylabel:
+        ax.set_ylabel("Verified attribution rate (VA)", fontsize=8.0)
+    else:
+        ax.set_yticklabels([])
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.tick_params(labelsize=7.2)
+    ax.annotate(
+        panel_caption,
+        xy=(0.5, -0.25),
+        xycoords="axes fraction",
+        fontsize=7.8,
+        fontweight="bold",
+        annotation_clip=False,
+        ha="center",
+        va="top",
+    )
+
+
+def main() -> None:
+    summary = json.loads(DATA.read_text(encoding="utf-8"))
+    rows_a = load_panel_rows(summary, "I1_ME")
+    rows_b = load_panel_rows(summary, "ExpB_Qwen38F_DE")
+
+    fig = plt.figure(figsize=(6.4, 2.75))
+    gs = fig.add_gridspec(
+        1, 2, left=0.085, right=0.985, bottom=0.22, top=0.84, wspace=0.12
+    )
+    ax_a = fig.add_subplot(gs[0, 0])
+    ax_b = fig.add_subplot(gs[0, 1])
+
+    # Carefully placed non-overlapping direct labels
+    offsets_a = {
+        "causal":      (0.05, -0.17, "left",   "top"),
+        "adversarial": (-0.04, 0.08, "right",  "bottom"),
+        "reflexion":   (0.00,  0.07, "center", "bottom"),
+        "debate":      (-0.02, -0.14, "right", "top"),
+        "sequential":  (0.06,  0.04, "left",   "bottom"),
+    }
+    offsets_b = {
+        "causal":      (-0.05, 0.16, "center", "bottom"),
+        "adversarial": (0.04, -0.17, "left",   "top"),
+        "reflexion":   (-0.03, 0.17, "center", "bottom"),
+        "debate":      (0.03, -0.17, "center", "top"),
+        "sequential":  (0.06,  0.05, "left",   "bottom"),
+    }
+
+    draw_pareto_panel(
+        ax_a,
+        rows_a,
+        xlim=(0.35, 1.62),
+        xticks=[0.4, 0.7, 1.0, 1.3, 1.6],
+        label_offsets=offsets_a,
+        panel_caption=r"(a) Primary engine: deepseek-flash (I1-$F_{\mathrm{ME}}$)",
+        show_ylabel=True,
+        shade_dominated=False,
+    )
+    draw_pareto_panel(
+        ax_b,
+        rows_b,
+        xlim=(0.55, 3.05),
+        xticks=[0.8, 1.4, 2.0, 2.6],
+        label_offsets=offsets_b,
+        panel_caption=r"(b) Lighter engine: qwen3.8-flash (I1-$F_{\mathrm{DE}}$)",
+        show_ylabel=False,
+        shade_dominated=True,
+    )
+
+    legend_handles = [
+        Line2D(
+            [], [], linestyle="none", marker=STYLE[a][2],
+            markersize=STYLE[a][3] * 0.85,
+            markerfacecolor=STYLE[a][1], markeredgecolor=STYLE[a][1],
+            label=STYLE[a][0],
+        )
+        for a in ARMS
+    ]
+    fig.legend(
+        handles=legend_handles,
+        loc="upper center",
+        bbox_to_anchor=(0.53, 0.995),
+        ncol=5,
+        frameon=False,
+        handletextpad=0.3,
+        columnspacing=0.9,
+        fontsize=7.2,
+    )
+
+    save_fig(fig, "fig4_exp_b_pareto", outdir=str(REPO / "figures"), check_legends=False)
+
+    for title, rows in (("I1_ME (deepseek-flash)", rows_a), ("ExpB_Qwen38F_DE (qwen3.8-flash)", rows_b)):
+        print(f"=== {title} ===")
+        for arm in ARMS:
+            r = rows[arm]
+            print(
+                f"  {STYLE[arm][0]:18s} VA={r['k']:2d}/{r['n']} ({100*r['va']:5.1f}%) "
+                f"CI=[{r['ci_lo']:.3f}, {r['ci_hi']:.3f}] tok={int(round(r['tokens'])):7d} ({r['mult']:.2f}x)"
+            )
 
 
 if __name__ == "__main__":
