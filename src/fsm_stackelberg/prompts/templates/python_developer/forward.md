@@ -91,7 +91,7 @@ def optimize(data):
     solver = pywraplp.Solver.CreateSolver("HIGHS")
     if solver is None:
         solver = pywraplp.Solver.CreateSolver("CBC")
-    solver.SetTimeLimit(180000)
+    solver.SetTimeLimit(300000)
     inf = solver.infinity()
 
     # Variables:

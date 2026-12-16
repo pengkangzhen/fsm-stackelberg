@@ -50,7 +50,7 @@ SAFE_MODULES = {
     "gurobipy", "gp", "GRB",
 }
 
-DEFAULT_SOLVER_TIME_LIMIT_MS = 180_000
+DEFAULT_SOLVER_TIME_LIMIT_MS = 300_000
 
 
 def safe_sandbox_import(name, globals=None, locals=None, fromlist=(), level=0):
